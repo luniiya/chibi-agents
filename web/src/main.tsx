@@ -35,6 +35,18 @@ function App({ originals }: { originals: Sprite[] }) {
       ? localStorage.stage
       : "Auto",
   );
+  const [system] = useState(() =>
+    window.matchMedia("(prefers-color-scheme: dark)"),
+  );
+  const [systemDark, setSystemDark] = useState(system.matches);
+  useEffect(() => {
+    const update = () => setSystemDark(system.matches);
+    system.addEventListener("change", update);
+    update();
+    return () => system.removeEventListener("change", update);
+  }, [system]);
+  const light = backdrop === "Auto" ? !systemDark : backdrop === "Light";
+
   const [grid, setGrid] = useState(
     localStorage.stage === "Grid" || localStorage.grid === "true",
   );
@@ -98,12 +110,13 @@ function App({ originals }: { originals: Sprite[] }) {
     .join(", ");
 
   return (
-    <main className={mode}>
+    <main className={`${mode} ${light ? "Light" : "Dark"}`}>
       <Stage
         title={title}
         item={item}
         player={player}
         mode={mode}
+        light={light}
         grid={grid}
         backdrop={backdrop}
         zoom={zoom}

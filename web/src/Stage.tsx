@@ -39,6 +39,7 @@ export function Stage({
   item,
   player,
   mode,
+  light,
   grid,
   backdrop,
   zoom,
@@ -54,6 +55,7 @@ export function Stage({
   item: Choice;
   player: Player;
   mode: Mode;
+  light: boolean;
   grid: boolean;
   backdrop: Backdrop;
   zoom: Zoom;
@@ -73,18 +75,6 @@ export function Stage({
   const { sprite, accessory } = item;
   const worn = useMemo(() => equip(sprite, accessory), [sprite, accessory]);
   const items = useMemo(() => [item], [item]);
-  const [system] = useState(() =>
-    window.matchMedia("(prefers-color-scheme: dark)"),
-  );
-  const [systemDark, setSystemDark] = useState(system.matches);
-  useEffect(() => {
-    const update = () => setSystemDark(system.matches);
-    system.addEventListener("change", update);
-    update();
-    return () => system.removeEventListener("change", update);
-  }, [system]);
-  const light = backdrop === "Auto" ? !systemDark : backdrop === "Light";
-
   useLayoutEffect(() => {
     const el = ref.current!;
     const measure = () =>
@@ -132,7 +122,7 @@ export function Stage({
   return (
     <section
       ref={ref}
-      className={`stage ${light ? "Light" : "Dark"} ${grid && mode === "studio" ? "Grid" : ""} ${mode}`}
+      className={`stage ${grid && mode === "studio" ? "Grid" : ""} ${mode}`}
       aria-label="Character stage"
     >
       {mode === "studio" ? (
@@ -162,19 +152,6 @@ export function Stage({
               hi!
             </span>
           )}
-          <div
-            className="status"
-            style={{
-              top: Math.max(60, top - 8),
-              right: `min(calc(50% + ${Math.round(width * scale * 0.42)}px), 100% - 118px)`,
-            }}
-          >
-            <i className={player.playing ? "dot live" : "dot"} />
-            <span>
-              <small>{player.playing ? "Playing" : "Paused"}</small>
-              {player.shown}
-            </span>
-          </div>
           <Burst run={burst} />
         </div>
       ) : (
