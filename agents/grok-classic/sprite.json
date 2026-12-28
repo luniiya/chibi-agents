@@ -1,0 +1,113 @@
+{
+  "id": "grok-classic",
+  "name": "Grok Classic",
+  "family": "grok",
+  "category": "classic",
+  "size": {
+    "width": 16,
+    "height": 16
+  },
+  "author": "Luniiya",
+  "license": "MIT",
+  "tags": [
+    "grok",
+    "mascot"
+  ],
+  "palette": {
+    "A": "#3b3b46",
+    "B": "#0d0d10",
+    "C": "#ffffff"
+  },
+  "frames": {
+    "idle": [
+      "................",
+      "................",
+      ".....AAAAA......",
+      "...ABBBBBBBA....",
+      "..ABBBBBBBBBA...",
+      "..ABBBBBBCBBCA..",
+      ".ABBBBBBBCBBCBA.",
+      ".ABBBBBBCBBCBBA.",
+      ".ABBBBBBBBBBBBA.",
+      ".ABBBBBBBBBBBBA.",
+      ".ABBBBBBBBBBBBA.",
+      "..ABBBBBBBBBBA..",
+      "..ABBBBBBBBBBA..",
+      "...ABBBBBBBBA...",
+      ".....AAAAAA.....",
+      "................"
+    ],
+    "work": [
+      "................",
+      "................",
+      ".....AAAAA......",
+      "...ABBBBBBBA....",
+      "..ABBBBBBBBBA...",
+      "..ABBBBBBCBBCA..",
+      ".ABBBBBBBCBBCBA.",
+      ".ABBBBBBCBBCBBA.",
+      ".ABBBBBBBBBBBBA.",
+      ".ABBBBBBBBBBBBA.",
+      ".ABBBBBBBBBBBBA.",
+      "..ABBBBBBBBBBA..",
+      "..ABBBBBBBBBBA..",
+      "...ABBBBBBBBA...",
+      ".....AAAAAA.....",
+      "................"
+    ],
+    "sleep": [
+      "................",
+      "................",
+      ".....AAAAA......",
+      "...ABBBBBBBA....",
+      "..ABBBBBBBBBA...",
+      "..ABBBBBBBBBBA..",
+      ".ABBBBBBBBBBBBA.",
+      ".ABBBBBBCCBCCBA.",
+      ".ABBBBBBBBBBBBA.",
+      ".ABBBBBBBBBBBBA.",
+      ".ABBBBBBBBBBBBA.",
+      "..ABBBBBBBBBBA..",
+      "..ABBBBBBBBBBA..",
+      "...ABBBBBBBBA...",
+      ".....AAAAAA.....",
+      "................"
+    ],
+    "walk": [
+      "................",
+      "................",
+      ".....AAAAA......",
+      "...ABBBBBBBA....",
+      "..ABBBBBBBBBA...",
+      "..ABBBBBBCBBCA..",
+      ".ABBBBBBBCBBCBA.",
+      ".ABBBBBBCBBCBBA.",
+      ".ABBBBBBBBBBBBA.",
+      ".ABBBBBBBBBBBBA.",
+      ".ABBBBBBBBBBBBA.",
+      "..ABBBBBBBBBBA..",
+      "..ABBBBBBBBBBA..",
+      "...ABBBBBBBBA...",
+      ".....AAAAAA.....",
+      "................"
+    ],
+    "walk2": [
+      "................",
+      "................",
+      "................",
+      ".....AAAAA......",
+      "...ABBBBBBBA....",
+      "..ABBBBBBBBBA...",
+      "..ABBBBBBCBBCA..",
+      ".ABBBBBBBCBBCBA.",
+      ".ABBBBBBCBBCBBA.",
+      ".ABBBBBBBBBBBBA.",
+      ".ABBBBBBBBBBBBA.",
+      ".ABBBBBBBBBBBBA.",
+      "..ABBBBBBBBBBA..",
+      "..ABBBBBBBBBBA..",
+      "...ABBBBBBBBA...",
+      "................"
+    ]
+  }
+}

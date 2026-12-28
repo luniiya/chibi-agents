@@ -1,0 +1,72 @@
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { PNG } from "pngjs";
+import { spriteSchema, type Sprite, type Entry } from "./schema";
+import { pixels } from "../web/src/pixels";
+const order =
+  "gpt gemini glm deepseek claude qwen grok meta kimi minimax claude-classic codex-classic gemini-classic opencode-classic copilot-classic blob-classic grok-classic qwen-classic".split(
+    " ",
+  );
+const sprites: Sprite[] = [];
+for (const dir of readdirSync("agents").sort()) {
+  if (dir === "index.json") continue;
+  const file = "agents/" + dir + "/sprite.json";
+  const parsed = spriteSchema.safeParse(await Bun.file(file).json());
+  if (!parsed.success) throw Error(file + " " + parsed.error.message);
+  if (parsed.data.id !== dir) throw Error(file + " id must match directory");
+  sprites.push(parsed.data);
+}
+const rank = (s: Sprite) =>
+  order.includes(s.id) ? order.indexOf(s.id) : Infinity;
+sprites.sort((a, b) => rank(a) - rank(b));
+function png(s: Sprite, scale: number) {
+  const { width, height, data } = pixels(s, "idle", scale);
+  const out = new PNG({ width, height });
+  out.data.set(data);
+  return out;
+}
+function save(file: string, p: PNG) {
+  writeFileSync(file, PNG.sync.write(p));
+}
+const index: Entry[] = sprites.map(({ palette, frames, ...rest }) => ({
+  ...rest,
+  poses: Object.keys(frames),
+}));
+for (const s of sprites) {
+  save("agents/" + s.id + "/1x.png", png(s, 1));
+  save("agents/" + s.id + "/preview.png", png(s, 6));
+}
+writeFileSync("agents/index.json", JSON.stringify(index, null, 2) + "\n");
+mkdirSync("assets", { recursive: true });
+for (const category of ["pastel-chibi", "classic"]) {
+  const group = sprites.filter((s) => s.category === category);
+  const cols = category === "classic" ? 8 : 5;
+  const cell = category === "classic" ? 150 : 240;
+  const width = cols * cell,
+    height = Math.ceil(group.length / cols) * cell;
+  const banner = new PNG({ width, height });
+  for (let i = 0; i < width * height; i++)
+    banner.data.writeUInt32BE(
+      Math.floor(i / width) % cell >= cell - 30 ? 0x342e50ff : 0xf6f2ffff,
+      i * 4,
+    );
+  group.forEach((s, i) => {
+    const p = png(s, 6);
+    const count = Math.min(cols, group.length - Math.floor(i / cols) * cols);
+    const left =
+      (width - count * cell) / 2 + (i % cols) * cell + (cell - p.width) / 2;
+    const top = (Math.floor(i / cols) + 1) * cell - 18 - p.height;
+    for (let y = 0; y < p.height; y++)
+      for (let x = 0; x < p.width; x++) {
+        const offset = 4 * (y * p.width + x);
+        if (p.data[offset + 3])
+          banner.data.writeUInt32BE(
+            p.data.readUInt32BE(offset),
+            4 * ((top + y) * width + left + x),
+          );
+      }
+  });
+  save("assets/showcase-" + category.split("-")[0] + ".png", banner);
+}
+rmSync("web/public/agents", { recursive: true, force: true });
+cpSync("agents", "web/public/agents", { recursive: true });
+console.log("Built", sprites.length, "agents");

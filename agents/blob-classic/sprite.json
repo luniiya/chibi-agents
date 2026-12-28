@@ -1,0 +1,94 @@
+{
+  "id": "blob-classic",
+  "name": "Blob Classic",
+  "family": "blob",
+  "category": "classic",
+  "size": {
+    "width": 16,
+    "height": 16
+  },
+  "author": "Luniiya",
+  "license": "MIT",
+  "tags": [
+    "blob",
+    "mascot"
+  ],
+  "palette": {
+    "A": "#6b6378",
+    "B": "#e9e4ef"
+  },
+  "frames": {
+    "idle": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "....AAAAAAAA....",
+      "...ABBBBBBBBA...",
+      "..ABBBBBBBBBBA..",
+      "..ABBABBBBABBA..",
+      "..ABBABBBBABBA..",
+      "..ABBBBBBBBBBA..",
+      "..ABBBBBBBBBBA..",
+      "...ABBBBBBBBA...",
+      "....AAAAAAAA....",
+      "................",
+      "................",
+      "................"
+    ],
+    "work": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "....AAAAAAAA....",
+      "...ABBBBBBBBA...",
+      "..ABBBBBBBBBBA..",
+      "..ABBABBBBABBA..",
+      "..ABBABBBBABBA..",
+      "..ABBBBBBBBBBA..",
+      "..ABBBBBBBBBBA..",
+      "...ABBBBBBBBA...",
+      "....AAAAAAAA....",
+      "................",
+      "................",
+      "................"
+    ],
+    "sleep": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "....AAAAAAAA....",
+      "...ABBBBBBBBA...",
+      "..ABBBBBBBBBBA..",
+      "..ABBBBBBBBBBA..",
+      "..ABAABBBBAABA..",
+      "..ABBBBBBBBBBA..",
+      "..ABBBBBBBBBBA..",
+      "...ABBBBBBBBA...",
+      "....AAAAAAAA....",
+      "................",
+      "................",
+      "................"
+    ],
+    "walk": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "....AAAAAAAA....",
+      "...ABBBBBBBBA...",
+      "..ABBBBBBBBBBA..",
+      "..ABBABBBBABBA..",
+      "..ABBABBBBABBA..",
+      "..ABBBBBBBBBBA..",
+      "..ABBBBBBBBBBA..",
+      "...ABBBBBBBBA...",
+      "....AAAAAAAA....",
+      "................",
+      "................",
+      "................"
+    ]
+  }
+}

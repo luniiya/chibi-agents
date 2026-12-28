@@ -1,0 +1,643 @@
+[
+  {
+    "id": "gpt",
+    "name": "GPT",
+    "family": "gpt",
+    "category": "pastel-chibi",
+    "size": {
+      "width": 32,
+      "height": 34
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "gpt",
+      "pastel",
+      "openai"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "idle_left",
+      "idle_left2",
+      "idle_right",
+      "idle_right2",
+      "idle_up",
+      "work",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini",
+    "family": "gemini",
+    "category": "pastel-chibi",
+    "size": {
+      "width": 32,
+      "height": 34
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "gemini",
+      "pastel",
+      "google"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "idle_left",
+      "idle_left2",
+      "idle_right",
+      "idle_right2",
+      "idle_up",
+      "work",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "glm",
+    "name": "GLM",
+    "family": "glm",
+    "category": "pastel-chibi",
+    "size": {
+      "width": 32,
+      "height": 34
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "glm",
+      "pastel"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "idle_left",
+      "idle_left2",
+      "idle_right",
+      "idle_right2",
+      "idle_up",
+      "work",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "family": "deepseek",
+    "category": "pastel-chibi",
+    "size": {
+      "width": 32,
+      "height": 34
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "deepseek",
+      "pastel",
+      "whale",
+      "tail"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "idle3",
+      "idle_left",
+      "idle_left2",
+      "idle_left3",
+      "idle_right",
+      "idle_right2",
+      "idle_right3",
+      "idle_up",
+      "idle_up2",
+      "work",
+      "work2",
+      "work3",
+      "work4",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_right",
+      "walk_right2",
+      "walk_right3",
+      "walk_right4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "claude",
+    "name": "Claude",
+    "family": "claude",
+    "category": "pastel-chibi",
+    "size": {
+      "width": 32,
+      "height": 34
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "claude",
+      "pastel",
+      "anthropic"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "idle_left",
+      "idle_left2",
+      "idle_right",
+      "idle_right2",
+      "idle_up",
+      "work",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "qwen",
+    "name": "Qwen",
+    "family": "qwen",
+    "category": "pastel-chibi",
+    "size": {
+      "width": 32,
+      "height": 34
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "qwen",
+      "pastel",
+      "alibaba"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "idle_left",
+      "idle_left2",
+      "idle_right",
+      "idle_right2",
+      "idle_up",
+      "work",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "grok",
+    "name": "Grok",
+    "family": "grok",
+    "category": "pastel-chibi",
+    "size": {
+      "width": 32,
+      "height": 34
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "grok",
+      "pastel"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "idle_left",
+      "idle_left2",
+      "idle_right",
+      "idle_right2",
+      "idle_up",
+      "work",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "meta",
+    "name": "Meta",
+    "family": "meta",
+    "category": "pastel-chibi",
+    "size": {
+      "width": 32,
+      "height": 34
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "meta",
+      "pastel"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "idle_left",
+      "idle_left2",
+      "idle_right",
+      "idle_right2",
+      "idle_up",
+      "work",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi",
+    "family": "kimi",
+    "category": "pastel-chibi",
+    "size": {
+      "width": 32,
+      "height": 34
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "kimi",
+      "pastel"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "idle_left",
+      "idle_left2",
+      "idle_right",
+      "idle_right2",
+      "idle_up",
+      "work",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "minimax",
+    "name": "MiniMax",
+    "family": "minimax",
+    "category": "pastel-chibi",
+    "size": {
+      "width": 32,
+      "height": 34
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "minimax",
+      "pastel"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "idle_left",
+      "idle_left2",
+      "idle_right",
+      "idle_right2",
+      "idle_up",
+      "work",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "claude-classic",
+    "name": "Claude Classic",
+    "family": "claude",
+    "category": "classic",
+    "size": {
+      "width": 16,
+      "height": 16
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "claude",
+      "mascot",
+      "anthropic"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "work",
+      "work2",
+      "sleep",
+      "walk",
+      "walk2"
+    ]
+  },
+  {
+    "id": "codex-classic",
+    "name": "Codex Classic",
+    "family": "codex",
+    "category": "classic",
+    "size": {
+      "width": 16,
+      "height": 16
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "codex",
+      "mascot",
+      "openai",
+      "cloud"
+    ],
+    "poses": [
+      "idle",
+      "idle_left",
+      "idle_right",
+      "idle_up",
+      "work",
+      "work2",
+      "work_up",
+      "work_up2",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_right",
+      "walk_right2",
+      "walk_right3",
+      "walk_right4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "gemini-classic",
+    "name": "Gemini Classic",
+    "family": "gemini",
+    "category": "classic",
+    "size": {
+      "width": 16,
+      "height": 16
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "gemini",
+      "mascot",
+      "google"
+    ],
+    "poses": [
+      "idle",
+      "work",
+      "sleep",
+      "walk",
+      "walk2"
+    ]
+  },
+  {
+    "id": "opencode-classic",
+    "name": "OpenCode Classic",
+    "family": "opencode",
+    "category": "classic",
+    "size": {
+      "width": 16,
+      "height": 16
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "opencode",
+      "mascot"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "idle_left",
+      "idle_right",
+      "idle_up",
+      "work",
+      "work2",
+      "work3",
+      "work4",
+      "sleep",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "walk_right",
+      "walk_right2",
+      "walk_right3",
+      "walk_right4",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4"
+    ]
+  },
+  {
+    "id": "copilot-classic",
+    "name": "Copilot Classic",
+    "family": "copilot",
+    "category": "classic",
+    "size": {
+      "width": 16,
+      "height": 16
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "copilot",
+      "mascot",
+      "github"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "work",
+      "sleep",
+      "walk",
+      "walk2"
+    ]
+  },
+  {
+    "id": "blob-classic",
+    "name": "Blob Classic",
+    "family": "blob",
+    "category": "classic",
+    "size": {
+      "width": 16,
+      "height": 16
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "blob",
+      "mascot"
+    ],
+    "poses": [
+      "idle",
+      "work",
+      "sleep",
+      "walk"
+    ]
+  },
+  {
+    "id": "grok-classic",
+    "name": "Grok Classic",
+    "family": "grok",
+    "category": "classic",
+    "size": {
+      "width": 16,
+      "height": 16
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "grok",
+      "mascot"
+    ],
+    "poses": [
+      "idle",
+      "work",
+      "sleep",
+      "walk",
+      "walk2"
+    ]
+  },
+  {
+    "id": "qwen-classic",
+    "name": "Qwen Classic",
+    "family": "qwen",
+    "category": "classic",
+    "size": {
+      "width": 16,
+      "height": 16
+    },
+    "author": "Luniiya",
+    "license": "MIT",
+    "tags": [
+      "qwen",
+      "mascot",
+      "alibaba"
+    ],
+    "poses": [
+      "idle",
+      "work",
+      "work2",
+      "sleep",
+      "walk",
+      "walk2"
+    ]
+  }
+]
