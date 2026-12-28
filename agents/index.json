@@ -510,6 +510,7 @@
       "idle_up",
       "work",
       "work2",
+      "work3",
       "walk_down",
       "walk_down2",
       "walk_left",
@@ -582,30 +583,7 @@
     ],
     "poses": [
       "idle",
-      "work",
-      "sleep",
-      "walk",
-      "walk2"
-    ]
-  },
-  {
-    "id": "qwen-classic",
-    "name": "Qwen Classic",
-    "family": "qwen",
-    "category": "classic",
-    "size": {
-      "width": 16,
-      "height": 16
-    },
-    "author": "Luniiya",
-    "license": "MIT",
-    "tags": [
-      "qwen",
-      "mascot",
-      "alibaba"
-    ],
-    "poses": [
-      "idle",
+      "idle2",
       "work",
       "work2",
       "sleep",

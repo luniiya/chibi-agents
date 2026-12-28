@@ -298,7 +298,8 @@ export function PlayRoom({
       taps.has(dir) ||
       Array.from(pressed.values()).includes(dir);
     function loop(now: number) {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      // The first frame can be stamped before this effect ran.
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       clock += dt;
       const w = world.current;

@@ -7,14 +7,10 @@ import {
   type ReactNode,
 } from "react";
 import {
-  ArrowUpFromLine,
   Ban,
   Check,
   Download,
-  FlipHorizontal2,
-  Hand,
   Layers,
-  Moon,
   Palette,
   Pause,
   PersonStanding,
@@ -42,6 +38,7 @@ import {
 } from "./library";
 import { Burst, Pills } from "./motion";
 import type { Backdrop, Zoom } from "./Stage";
+import type { Tab } from "./share";
 import type { Motion, Player } from "./usePlayer";
 
 const pairs = <T extends string | number>(
@@ -56,7 +53,6 @@ const zooms = pairs<Zoom>(["auto", 2, 4, 6, 8, 16], (z) =>
 );
 const backdrops = pairs<Backdrop>(["Auto", "Light", "Dark"]);
 const icons = accessories.map((a) => [a, accessoryIcon(a)] as const);
-type Tab = "Agents" | "Variant" | "Poses" | "Accessories" | "Colors" | "Export";
 
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -117,6 +113,8 @@ function Card({
 }
 
 export function Inspector({
+  tab,
+  onTab,
   agents,
   agent,
   item,
@@ -142,6 +140,8 @@ export function Inspector({
   onPack,
   notify,
 }: {
+  tab: Tab;
+  onTab: (tab: Tab) => void;
   agents: Agent[];
   agent: Agent;
   item: Choice;
@@ -170,7 +170,6 @@ export function Inspector({
   onPack: (ids?: string[]) => void;
   notify: (message: string, ok?: boolean) => void;
 }) {
-  const [tab, setTab] = useState<Tab>("Agents");
   const [search, setSearch] = useState("");
   const [packBurst, setPackBurst] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
@@ -361,6 +360,7 @@ export function Inspector({
             Grid backdrop
             <input
               type="checkbox"
+              role="switch"
               checked={grid}
               onChange={(e) => onGrid(e.target.checked)}
             />
@@ -602,11 +602,11 @@ export function Inspector({
             id,
             <>
               <span className="tab-icon">{icon}</span>
-              {id}
+              {id === "Accessories" ? "Wear" : id}
             </>,
           ])}
           value={tab}
-          onPick={setTab}
+          onPick={onTab}
         />
       </div>
     </aside>
@@ -623,13 +623,13 @@ function Transport({ player }: { player: Player }) {
   return (
     <div className="transport">
       <div className="now">
-        <i className={playing ? "dot live" : "dot"} />
         <b>{anim.label}</b>
         <span>
-          → frame {Math.max(0, anim.frames.indexOf(player.shown)) + 1}
+          Frame {Math.max(0, anim.frames.indexOf(player.shown)) + 1} of{" "}
+          {anim.frames.length}
         </span>
         <small>
-          {(step * seconds).toFixed(1)} s / {(length * seconds).toFixed(1)} s
+          {(step * seconds).toFixed(1)} / {(length * seconds).toFixed(1)} s
         </small>
       </div>
       <div className="progress">
@@ -651,35 +651,24 @@ function Transport({ player }: { player: Player }) {
           </span>
         </button>
         <button
+          className="square"
           aria-pressed={player.auto}
+          aria-label="Auto"
           title="Play every animation in turn"
           onClick={player.toggleAuto}
         >
           <Repeat />
-          Auto
         </button>
         <span className="divider" />
-        <button
-          aria-pressed={player.motion === "bounce"}
-          onClick={() => toggleMotion("bounce")}
-        >
-          <ArrowUpFromLine />
-          bounce
-        </button>
-        <button
-          aria-pressed={player.motion === "flip"}
-          onClick={() => toggleMotion("flip")}
-        >
-          <FlipHorizontal2 />
-          flip
-        </button>
-        <button
-          aria-pressed={player.motion === "wave"}
-          onClick={() => toggleMotion("wave")}
-        >
-          <Hand />
-          wave
-        </button>
+        {(["bounce", "flip", "wave"] as const).map((m) => (
+          <button
+            key={m}
+            aria-pressed={player.motion === m}
+            onClick={() => toggleMotion(m)}
+          >
+            {m}
+          </button>
+        ))}
         {sleep && (
           <button
             aria-pressed={anim.id === "sleep"}
@@ -691,7 +680,6 @@ function Transport({ player }: { player: Player }) {
               )
             }
           >
-            <Moon />
             sleep
           </button>
         )}

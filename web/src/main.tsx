@@ -1,5 +1,5 @@
 import { Gallery } from "./Gallery";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Check, TriangleAlert } from "lucide-react";
 import type { Sprite, Entry } from "../../scripts/schema";
@@ -13,6 +13,13 @@ import {
   type Filter,
 } from "./library";
 import { Stage, type Backdrop, type Mode, type Zoom } from "./Stage";
+import {
+  galleryPath,
+  parseRoute,
+  studioPath,
+  tabPath,
+  type Tab,
+} from "./share";
 import { usePlayer } from "./usePlayer";
 import "./style.css";
 
@@ -30,13 +37,24 @@ async function load(): Promise<Sprite[]> {
 
 function App({ originals }: { originals: Sprite[] }) {
   const agents = useMemo(() => groupAgents(originals), [originals]);
+  const [first] = useState(() => parseRoute(location, originals));
+  const opened = first.page === "studio" ? first : undefined;
   const [choices, setChoices] = useState<Record<string, Choice>>(() =>
     Object.fromEntries(
-      originals.map((sprite) => [sprite.id, { sprite, pose: "idle", zoom: 4 }]),
+      originals.map((sprite) => [
+        sprite.id,
+        {
+          sprite,
+          pose: "idle",
+          zoom: 4,
+          ...(opened?.original === sprite && opened.look),
+        },
+      ]),
     ),
   );
-  const [gallery, setGallery] = useState(true);
-  const [mode, setMode] = useState<Mode>("studio");
+  const [gallery, setGallery] = useState(!opened);
+  const [mode, setMode] = useState<Mode>(opened?.play ? "play" : "studio");
+  const [tab, setTab] = useState<Tab>(opened?.tab ?? "Agents");
   const [zoom, setZoom] = useState<Zoom>("auto");
   const [backdrop, setBackdrop] = useState<Backdrop>(() => {
     const theme = localStorage.theme;
@@ -57,8 +75,10 @@ function App({ originals }: { originals: Sprite[] }) {
   const [grid, setGrid] = useState(
     localStorage.stage === "Grid" || localStorage.grid === "true",
   );
-  const [filter, setFilter] = useState<Filter>("classic");
-  const [id, setId] = useState(agents[0].variants[0].id);
+  const [filter, setFilter] = useState<Filter>(
+    first.page === "gallery" ? first.pack : first.original.category,
+  );
+  const [id, setId] = useState(opened?.original.id ?? agents[0].variants[0].id);
   const [packed, setPacked] = useState<string[]>([]);
   const [burst, setBurst] = useState(0);
   const [toast, setToast] = useState<{
@@ -94,15 +114,80 @@ function App({ originals }: { originals: Sprite[] }) {
     const { animations, frames } = countLabels(...originals);
     return `Open-source library: ${originals.length} sprites, ${animations}, ${frames}. MIT licensed.`;
   }, [originals]);
-  const player = usePlayer(item, change, !gallery);
+  const player = usePlayer(item, change, !gallery, opened?.view);
   const packItems = useMemo(
     () => packed.map((p) => choices[p]),
     [packed, choices],
   );
   const variant = agent.variants.find((v) => v.id === id)!;
+
+  const url = gallery
+    ? filter === "classic" && location.pathname === "/classic"
+      ? "/classic"
+      : galleryPath(filter)
+    : studioPath(
+        variant,
+        item,
+        player.view,
+        mode === "play" ? mode : tabPath(tab),
+      );
+  const lastUrl = useRef("");
+  function settle(target: string) {
+    if (target !== location.pathname + location.search)
+      history.replaceState(history.state, "", target);
+  }
+  // A new page gets a history entry, edits on the same page update it.
+  useEffect(() => {
+    const previous = lastUrl.current;
+    lastUrl.current = url;
+    const page = (path: string) => path.split("?")[0];
+    if (!previous) settle(url);
+    else if (page(url) !== location.pathname) {
+      if (page(previous) === location.pathname) settle(previous);
+      const fromStudio =
+        page(url).endsWith("/play") && previous.startsWith("/" + variant.id);
+      history.pushState({ fromStudio }, "", url);
+    } else {
+      // Dragging a color changes the link faster than browsers allow.
+      const timer = setTimeout(() => settle(url), 250);
+      return () => clearTimeout(timer);
+    }
+  }, [url]);
+  const visit = useRef(() => {});
+  visit.current = () => {
+    const route = parseRoute(location, originals);
+    setGallery(route.page === "gallery");
+    if (route.page === "gallery") return setFilter(route.pack);
+    const { original, look, view, tab, play } = route;
+    setChoices((prev) => ({
+      ...prev,
+      [original.id]: { ...prev[original.id], ...look },
+    }));
+    setId(original.id);
+    setTab(tab);
+    setMode(play ? "play" : "studio");
+    player.restore(original.id, view);
+  };
+  useEffect(() => {
+    const onVisit = () => visit.current();
+    window.addEventListener("popstate", onVisit);
+    return () => window.removeEventListener("popstate", onVisit);
+  }, []);
+  const switchMode = useCallback((next: Mode) => {
+    // Leaving the office undoes the step into it, so Back never loops.
+    if (next === "studio" && history.state?.fromStudio) history.back();
+    else setMode(next);
+  }, []);
+
   const title = [agent.name, variantLabel(agent, variant), item.accessory?.name]
     .filter(Boolean)
     .join(", ");
+
+  useEffect(() => {
+    document.title = gallery
+      ? "Chibi Agents · Open-source AI agent pixel-art sprites"
+      : variant.name + " · chibi-agents";
+  }, [gallery, variant]);
 
   const toastNode = (
     <div className="toasts" role="status">
@@ -127,6 +212,8 @@ function App({ originals }: { originals: Sprite[] }) {
           notify={notify}
           pick={(sprite) => {
             show(sprite.id);
+            setTab("Agents");
+            setMode("studio");
             setGallery(false);
           }}
           filter={filter}
@@ -149,11 +236,17 @@ function App({ originals }: { originals: Sprite[] }) {
         burst={burst}
         repo={repo}
         summary={summary}
-        onMode={setMode}
+        onMode={switchMode}
         onBackdrop={setBackdrop}
         notify={notify}
         toast={toastNode}
         onGallery={() => setGallery(true)}
+        onShare={() => {
+          settle(url);
+          // The open tab is not part of the character, so links leave it out.
+          const page = mode === "play" ? mode : "";
+          return location.origin + studioPath(variant, item, player.view, page);
+        }}
         canReset={item.sprite !== variant || !!item.accessory || player.edited}
         onReset={() => {
           change({
@@ -167,6 +260,8 @@ function App({ originals }: { originals: Sprite[] }) {
         }}
       />
       <Inspector
+        tab={tab}
+        onTab={setTab}
         agents={agents}
         agent={agent}
         item={item}

@@ -1,11 +1,11 @@
 # Chibi Agents
 
-**An open-source pixel-art sprite library for AI agents.** 16 sprites cover 11 agents, with 150 animations, 315 frames and 6 wearable accessories. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
+**An open-source pixel-art sprite library for AI agents.** 15 sprites cover 11 agents, with 146 animations, 312 frames and 6 wearable accessories. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
 
 [Run the demo](#run-the-demo) · [Pastel Chibis](#pastel-chibis) · [Classic Mascots](#classic-mascots) · [Contribute a sprite](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ![GPT, Gemini, GLM, DeepSeek, Claude, Qwen, Grok, Meta, Kimi and MiniMax](assets/showcase-pastel.png)
-![Claude, Codex, Gemini, OpenCode, Grok and Qwen Classic](assets/showcase-classic.png)
+![Claude, Codex, Gemini, OpenCode and Grok Classic](assets/showcase-classic.png)
 
 ## Run the demo
 
@@ -35,8 +35,20 @@ Visit [http://localhost:7271](http://localhost:7271). Run `bun run validate` for
 - **Pick** an agent in the gallery to open Studio, then switch between its Pastel Chibi and Classic Mascot variants where both exist.
 - **Animate** any pose from the character sheet, or hold a single frame. Zoom, speed and backdrop are under Poses.
 - **Dress up** with an accessory and click any color to change it. Edits last until you reset or reload.
+- **Share** a short link that restores the character, accessory, colors and pose. Everything lives in the URL, for example `/deepseek?a=s`.
 - **Play in Mini-Office** to walk your character around with WASD, arrow keys, a tap or the on-screen pad. Press E at the desk or couch.
 - **Export** a ZIP or a codebase prompt for one character, or collect several in a pack. A ZIP has the MIT license and a folder per sprite with every frame in `sprite.json` and the chosen frame at 1×, 4× and 8×. Accessories are drawn into every frame and included as `accessory.json`.
+
+### Links
+
+| Path | Opens |
+|:--|:--|
+| `/`, `/classic`, `/pastel`, `/all` | Gallery, by pack |
+| `/<spriteId>` | Studio |
+| `/<spriteId>/poses`, `/accessories`, `/colors`, `/export`, `/variant` | Studio on that tab |
+| `/<spriteId>/play` | Mini-Office |
+
+Studio and Mini-Office links take three optional parameters: `a` for the accessory, `p` for the pose and `c` for changed colors.
 
 Prompts embed full grids and palettes. Keep packs small if your coding tool has a limited context window.
 
@@ -65,10 +77,9 @@ Use the [manifest](agents/index.json) to discover all frame names. Each preview 
 |:--:|:--|:--|:--|:--|:--|
 | [<img src="agents/claude-classic/preview.png" width="48" alt="Claude Classic">](agents/claude-classic/1x.png) | **Claude Classic** | classic | 16×16 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/claude-classic/sprite.json) |
 | [<img src="agents/codex-classic/preview.png" width="48" alt="Codex Classic">](agents/codex-classic/1x.png) | **Codex Classic** | classic | 16×16 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/codex-classic/sprite.json) |
-| [<img src="agents/gemini-classic/preview.png" width="48" alt="Gemini Classic">](agents/gemini-classic/1x.png) | **Gemini Classic** | classic | 16×16 | Idle, work, sleep, walk | [sprite.json](agents/gemini-classic/sprite.json) |
+| [<img src="agents/gemini-classic/preview.png" width="48" alt="Gemini Classic">](agents/gemini-classic/1x.png) | **Gemini Classic** | classic | 16×16 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/gemini-classic/sprite.json) |
 | [<img src="agents/opencode-classic/preview.png" width="48" alt="OpenCode Classic">](agents/opencode-classic/1x.png) | **OpenCode Classic** | classic | 16×16 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/opencode-classic/sprite.json) |
 | [<img src="agents/grok-classic/preview.png" width="48" alt="Grok Classic">](agents/grok-classic/1x.png) | **Grok Classic** | classic | 16×16 | Idle, work, sleep, walk | [sprite.json](agents/grok-classic/sprite.json) |
-| [<img src="agents/qwen-classic/preview.png" width="48" alt="Qwen Classic">](agents/qwen-classic/1x.png) | **Qwen Classic** | classic | 16×16 | Idle, work, sleep, walk | [sprite.json](agents/qwen-classic/sprite.json) |
 
 ### Accessories
 

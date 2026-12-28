@@ -51,7 +51,7 @@ test("sprites group into one roster entry per agent", () => {
     "OpenCode",
   ]);
   expect(agents.flatMap((a) => a.variants)).toHaveLength(sprites.length);
-  for (const name of ["Claude", "Codex / GPT", "Gemini", "Grok", "Qwen"]) {
+  for (const name of ["Claude", "Codex / GPT", "Gemini", "Grok"]) {
     const a = agents.find((a) => a.name === name)!;
     expect(a.variants.map((v) => variantLabel(a, v))).toEqual([
       "Classic",
@@ -93,7 +93,7 @@ test("category and search filter agents", () => {
     agents.filter((a) => matchesAgent(a, c, q)).map((a) => a.name);
   expect(names("all")).toHaveLength(11);
   expect(names("pastel-chibi")).toHaveLength(10);
-  expect(names("classic")).toHaveLength(6);
+  expect(names("classic")).toHaveLength(5);
   expect(names("all", " OpenAI ")).toEqual(["Codex / GPT"]);
   expect(names("classic", "deepseek")).toEqual([]);
 });
@@ -146,6 +146,15 @@ test("prompt carries the pose, mirroring and edited palette", () => {
   ]);
   expect(prompt).toContain(`"${key}":"#123456"`);
   expect(prompt).toContain('"pose":"walk","zoom":6,"flip":true');
+});
+
+test("Gemini Classic idles calmly and only blinks", () => {
+  const { idle, idle2, work3 } = sprite("gemini-classic").frames;
+  // The silhouette stays put, so only the eye may differ between frames.
+  const outline = (rows: string[]) => rows.map((r) => r.replace(/[^.]/g, "#"));
+  expect(outline(idle2)).toEqual(outline(idle));
+  expect(idle2).not.toEqual(idle);
+  expect(outline(work3)).not.toEqual(outline(idle));
 });
 
 test("Gemini Classic keeps its eye and blush visible under every accessory", () => {

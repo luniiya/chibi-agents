@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronRight, Copy, Download } from "lucide-react";
+import { Check, ChevronRight, Copy, Download, Link2 } from "lucide-react";
 import { download, promptFor, type Choice } from "./export";
 import { Burst } from "./motion";
 
@@ -106,6 +106,37 @@ export function PromptButton({ items, label, className, notify }: ExportProps) {
         } catch {
           notify(
             "Clipboard blocked. Copy it from Export, Preview prompt.",
+            false,
+          );
+          return false;
+        }
+      }}
+    />
+  );
+}
+
+export function ShareButton({
+  link,
+  notify,
+}: {
+  /** Puts the current look in the address bar and returns the full link. */
+  link: () => string;
+  notify: Notify;
+}) {
+  return (
+    <ActionButton
+      className="glass round compact"
+      icon={<Link2 />}
+      label="Share"
+      done="Done"
+      action={async () => {
+        try {
+          await copyText(link());
+          notify("Short link copied!");
+          return true;
+        } catch {
+          notify(
+            "Clipboard blocked. Copy the link from the address bar.",
             false,
           );
           return false;

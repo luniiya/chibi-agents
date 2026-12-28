@@ -48,21 +48,21 @@
       "................"
     ],
     "idle2": [
+      "................",
       "......AAAA......",
       "....AARRRRAA....",
       "...ARHHRRRRrA...",
       "...ARRRWWRRrA...",
       "..AGRRWWWWYYYA..",
-      "A.AGGWWBBWWYYA.A",
-      "AAAGGWBWWBWYYAAA",
+      "..AGGWWWWWWYYA..",
+      "..AGGWBBBBWYYA..",
       "..AGPPWWWWPPYA..",
-      "..AGPPGWWYPPyA..",
-      "...AGGGGGYYyA...",
+      ".AAGPPGWWYPPyAA.",
+      "A..AGGGGGYYyA..A",
       "....AAgggyAA....",
       "......AAAA......",
+      ".....A....A.....",
       "....AA....AA....",
-      "...A........A...",
-      "..AA........AA..",
       "................"
     ],
     "idle_left": [
@@ -153,6 +153,24 @@
       ".....A....A.....",
       "....AA....AA....",
       "................",
+      "................"
+    ],
+    "work3": [
+      "......AAAA......",
+      "....AARRRRAA....",
+      "...ARHHRRRRrA...",
+      "...ARRRWWRRrA...",
+      "..AGRRWWWWYYYA..",
+      "A.AGGWWBBWWYYA.A",
+      "AAAGGWBWWBWYYAAA",
+      "..AGPPWWWWPPYA..",
+      "..AGPPGWWYPPyA..",
+      "...AGGGGGYYyA...",
+      "....AAgggyAA....",
+      "......AAAA......",
+      "....AA....AA....",
+      "...A........A...",
+      "..AA........AA..",
       "................"
     ],
     "walk_down": [

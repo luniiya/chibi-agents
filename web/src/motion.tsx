@@ -41,7 +41,8 @@ export function Pills<T extends string | number>({
   onPick,
 }: {
   label: string;
-  options: readonly (readonly [T, ReactNode])[];
+  /** Value, content and an accessible name for icon-only content. */
+  options: readonly (readonly [T, ReactNode, string?])[];
   value: T;
   className?: string;
   onPick: (value: T) => void;
@@ -72,8 +73,14 @@ export function Pills<T extends string | number>({
       aria-label={label}
     >
       <span className="thumb" aria-hidden="true" />
-      {options.map(([id, content]) => (
-        <button key={id} aria-pressed={id === value} onClick={() => onPick(id)}>
+      {options.map(([id, content, name]) => (
+        <button
+          key={id}
+          aria-label={name}
+          title={name}
+          aria-pressed={id === value}
+          onClick={() => onPick(id)}
+        >
           {content}
         </button>
       ))}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { GitPullRequest, Search } from "lucide-react";
 import type { Sprite } from "../../scripts/schema";
 import { Brand, HeaderTools, type Backdrop } from "./Stage";
@@ -7,6 +7,7 @@ import { Art, fit } from "./Art";
 import { accessories } from "./accessories";
 import {
   countLabels,
+  facingAnimation,
   frameAt,
   matchesAgent,
   poseAnimation,
@@ -15,7 +16,7 @@ import {
   previewFor,
   type Filter,
 } from "./library";
-import { reducedMotion } from "./motion";
+import { Pills, reducedMotion } from "./motion";
 
 export function Gallery({
   agents,
@@ -41,6 +42,7 @@ export function Gallery({
   setFilter: (filter: Filter) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [hovered, setHovered] = useState("");
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (reducedMotion()) return;
@@ -57,10 +59,27 @@ export function Gallery({
             a,
             sprite,
             idle: poseAnimation(sprite, "idle"),
+            walk: facingAnimation(sprite, "walk", "down"),
             animations: countLabels(...a.variants).animations,
           };
         }),
     [agents, query, filter],
+  );
+  const packs = useMemo(
+    () =>
+      filters.map(
+        ([id, label]) =>
+          [
+            id,
+            <>
+              {label}
+              <small>
+                {agents.filter((a) => matchesAgent(a, id, "")).length}
+              </small>
+            </>,
+          ] as const,
+      ),
+    [agents],
   );
   const library = useMemo(
     () => ({
@@ -76,45 +95,49 @@ export function Gallery({
         <HeaderTools {...{ repo, backdrop, onBackdrop }} />
       </header>
       <section className="hero">
-        <div>
-          <h2>Chibi Agents</h2>
-          <p>
-            {originals.length} MIT-licensed AI agent pixel sprites,{" "}
-            {library.animations}, {accessories.length} accessories
-          </p>
-          <div className="hero-actions">
-            <ZipButton
-              className="primary"
-              label="Download All ZIP"
-              items={library.items}
-              notify={notify}
-            />
-            <a href={contributeUrl} target="_blank" rel="noreferrer">
-              <GitPullRequest />
-              Contribute via PR
-            </a>
-          </div>
-        </div>
         <img
           src="/showcase-pastel.png"
           width="1920"
           height="1008"
           alt="The ten Pastel Chibi agents in a pixel art lineup"
         />
+        <div className="hero-text">
+          <div>
+            <h2>Chibi Agents</h2>
+            <p>
+              {originals.length} pixel sprites for AI agents, with{" "}
+              {library.animations} and {accessories.length} accessories. MIT
+              licensed.
+            </p>
+          </div>
+          <div className="hero-actions">
+            <ZipButton
+              className="primary round"
+              label="Download All ZIP"
+              items={library.items}
+              notify={notify}
+            />
+            <a
+              className="round"
+              href={contributeUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <GitPullRequest />
+              Contribute via PR
+            </a>
+          </div>
+        </div>
       </section>
       <div className="finder">
-        <div role="group" aria-label="Pack">
-          {filters.map(([id, label]) => (
-            <button
-              key={id}
-              aria-pressed={id === filter}
-              onClick={() => setFilter(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <label>
+        <Pills
+          className="round"
+          label="Pack"
+          options={packs}
+          value={filter}
+          onPick={setFilter}
+        />
+        <label className="glass round">
           <Search />
           <input
             type="search"
@@ -125,13 +148,24 @@ export function Gallery({
           />
         </label>
       </div>
-      <div className="agent-grid">
-        {cards.map(({ a, sprite, idle, animations }, index) => (
-          <button key={a.id} onClick={() => pick(sprite)}>
+      <div key={filter} className="agent-grid">
+        {cards.map(({ a, sprite, idle, walk, animations }, index) => (
+          <button
+            key={a.id}
+            style={{ "--i": index } as CSSProperties}
+            onClick={() => pick(sprite)}
+            onPointerEnter={(e) =>
+              e.pointerType === "mouse" && setHovered(a.id)
+            }
+            onPointerLeave={() => setHovered("")}
+          >
             <span>
               <Art
                 sprite={sprite}
-                pose={frameAt(idle, tick ? tick + index : 0)}
+                pose={frameAt(
+                  hovered === a.id && !reducedMotion() ? walk : idle,
+                  tick ? tick + index : 0,
+                )}
                 scale={fit(sprite, 3)}
               />
             </span>
@@ -144,8 +178,8 @@ export function Gallery({
         ))}
       </div>
       {!cards.length && (
-        <p role="status">
-          No agents match.{" "}
+        <p className="empty" role="status">
+          No agents match.
           <button
             onClick={() => {
               setFilter("all");

@@ -20,8 +20,8 @@ import {
 import { equip } from "./accessories";
 import { Art } from "./Art";
 import type { Choice } from "./export";
-import { PromptButton, ZipButton } from "./ExportActions";
-import { Burst } from "./motion";
+import { PromptButton, ShareButton, ZipButton } from "./ExportActions";
+import { Burst, Pills } from "./motion";
 import { PlayRoom, type PlayHandle } from "./PlayRoom";
 import type { Player } from "./usePlayer";
 
@@ -53,41 +53,42 @@ export function Brand() {
     </h1>
   );
 }
+const themes = [
+  ["Auto", <Monitor />, "Auto theme"],
+  ["Light", <Sun />, "Light theme"],
+  ["Dark", <Moon />, "Dark theme"],
+] as const;
 export function HeaderTools({
   repo,
   backdrop,
   onBackdrop,
+  children,
 }: {
   repo: string;
   backdrop: Backdrop;
   onBackdrop: (value: Backdrop) => void;
+  children?: ReactNode;
 }) {
   return (
-    <div className="glass header-tools">
-      <a aria-label="GitHub" href={repo} target="_blank" rel="noreferrer">
+    <div className="bar">
+      {children}
+      <a
+        className="glass round compact"
+        aria-label="GitHub"
+        href={repo}
+        target="_blank"
+        rel="noreferrer"
+      >
         <GitHubMark />
         <span>GitHub</span>
       </a>
-      <div className="theme" role="group" aria-label="Theme">
-        {(
-          [
-            ["Auto", Monitor],
-            ["Light", Sun],
-            ["Dark", Moon],
-          ] as const
-        ).map(([name, Icon]) => (
-          <button
-            key={name}
-            type="button"
-            aria-label={name}
-            title={name}
-            aria-pressed={backdrop === name}
-            onClick={() => onBackdrop(name)}
-          >
-            <Icon aria-hidden="true" />
-          </button>
-        ))}
-      </div>
+      <Pills
+        className="round theme"
+        label="Theme"
+        options={themes}
+        value={backdrop}
+        onPick={onBackdrop}
+      />
     </div>
   );
 }
@@ -107,6 +108,7 @@ export function Stage({
   onGallery,
   canReset,
   onReset,
+  onShare,
   onMode,
   onBackdrop,
   notify,
@@ -128,12 +130,14 @@ export function Stage({
   onGallery: () => void;
   canReset: boolean;
   onReset: () => void;
+  onShare: () => string;
   onMode: (mode: Mode) => void;
   onBackdrop: (backdrop: Backdrop) => void;
   notify: (message: string, ok?: boolean) => void;
 }) {
   const ref = useRef<HTMLElement>(null);
   const room = useRef<PlayHandle>(null);
+  const [resets, setResets] = useState(0);
   const [box, setBox] = useState({ width: 0, height: 0 });
   const { sprite, accessory } = item;
   const worn = useMemo(() => equip(sprite, accessory), [sprite, accessory]);
@@ -177,9 +181,13 @@ export function Stage({
   const gap = idle.length - 1 - idle.findLastIndex((row) => /[^.]/.test(row));
   const head = idle.findIndex((row) => /[^.]/.test(row));
   // Centers the drawn body, ignoring empty rows and whatever is worn.
-  const bottom = Math.round(
-    (box.height - (height - gap - head) * scale) / 2 - gap * scale,
-  );
+  const centered = (box.height - (height - gap - head) * scale) / 2;
+  // Tall headwear pushes the character down, away from the header.
+  const wornHead = worn.frames.idle.findIndex((row) => /[^.]/.test(row));
+  const wornTall = (worn.size.height - gap - wornHead) * scale;
+  const lowest = Math.min(centered, box.height > 560 ? 112 : 66);
+  const feet = Math.max(lowest, Math.min(centered, box.height - 64 - wornTall));
+  const bottom = Math.round(feet - gap * scale);
   const top = box.height - bottom - (height - head) * scale;
 
   return (
@@ -231,31 +239,41 @@ export function Stage({
 
       <header>
         {mode === "play" ? (
-          <button className="glass back" onClick={() => onMode("studio")}>
+          <button
+            key="studio"
+            className="glass round"
+            onClick={() => onMode("studio")}
+          >
             <ArrowLeft />
             Back to Studio
           </button>
         ) : (
-          <div className="studio-nav">
+          <div className="bar">
             <Brand />
-            <button className="glass back" onClick={onGallery}>
+            <button key="gallery" className="glass round" onClick={onGallery}>
               <ArrowLeft />
               All Agents
             </button>
-            {canReset && (
-              <button
-                className="glass back reset"
-                aria-label="Reset"
-                title="Reset to default"
-                onClick={onReset}
-              >
-                <RotateCcw />
-                <span>Reset</span>
-              </button>
-            )}
           </div>
         )}
-        <HeaderTools repo={repo} backdrop={backdrop} onBackdrop={onBackdrop} />
+        <HeaderTools repo={repo} backdrop={backdrop} onBackdrop={onBackdrop}>
+          {mode === "studio" && (
+            <button
+              className="glass round compact"
+              aria-label="Reset"
+              title="Reset to default"
+              disabled={!canReset}
+              onClick={() => {
+                setResets((n) => n + 1);
+                onReset();
+              }}
+            >
+              <RotateCcw key={resets} className={resets ? "unwind" : ""} />
+              <span>Reset</span>
+            </button>
+          )}
+          <ShareButton link={onShare} notify={notify} />
+        </HeaderTools>
       </header>
 
       {toast}
@@ -303,7 +321,7 @@ export function Stage({
               label="Copy Prompt"
               notify={notify}
             />
-            <button className="cta" onClick={() => onMode("play")}>
+            <button className="primary cta" onClick={() => onMode("play")}>
               <Play className="solid" />
               Play in Mini-Office
             </button>

@@ -18,6 +18,14 @@ export const motions = {
   wave: "Wave",
 };
 export type Motion = keyof typeof motions;
+/** What is on stage, in the form that share links carry. */
+export type View = {
+  anim: string;
+  /** Only set when it differs from the animation's own motion. */
+  motion?: Motion;
+  /** Frame of the animation to stay paused on, counting from 1. */
+  hold?: number;
+};
 
 function offsetFor(motion: Motion, tick: number) {
   if (motion === "bounce") return { x: 0, y: tick % 6 < 3 ? 0 : -1 };
@@ -32,9 +40,12 @@ export function usePlayer(
   item: Choice,
   onChange: (patch: Partial<Choice>) => void,
   enabled = true,
+  initial?: View,
 ) {
   const { sprite, pose, flip = false } = item;
-  const [playing, setPlaying] = useState(() => !reducedMotion());
+  const [playing, setPlaying] = useState(
+    () => !initial?.hold && !reducedMotion(),
+  );
   const [speed, setSpeed] = useState(1);
   const [tick, setTick] = useState(0);
   const [auto, setAuto] = useState(false);
@@ -42,7 +53,7 @@ export function usePlayer(
     sprite: string;
     anim: string;
     motion?: Motion;
-  } | null>(null);
+  } | null>(initial ? { sprite: sprite.id, ...initial } : null);
   const animations = useMemo(
     () => [...animationsOf(sprite), allFrames(sprite)],
     [sprite],
@@ -72,6 +83,13 @@ export function usePlayer(
   }, [auto, playing, loops, animations, anim, sprite.id]);
 
   const shown = playing ? frameAt(anim, tick) : pose;
+  // Reduced motion pauses everything, which is not a frame someone picked.
+  const held = !playing && !(reducedMotion() && pose === anim.frames[0]);
+  const view: View = {
+    anim: animId,
+    motion: motion === defaultMotion ? undefined : motion,
+    hold: held ? anim.frames.indexOf(pose) + 1 : undefined,
+  };
   return {
     animations,
     anim,
@@ -94,11 +112,16 @@ export function usePlayer(
       pose !== "idle" ||
       flip ||
       motion !== defaultMotion,
-    reset() {
-      setSelection(null);
-      setPlaying(!reducedMotion());
+    /** Auto tours every animation, so it has no single view to share. */
+    view: auto ? undefined : view,
+    restore(spriteId: string, next?: View) {
+      setSelection(next ? { sprite: spriteId, ...next } : null);
+      setPlaying(!next?.hold && !reducedMotion());
       setTick(0);
       setAuto(false);
+    },
+    reset() {
+      this.restore(sprite.id);
       setSpeed(1);
     },
     setSpeed,
