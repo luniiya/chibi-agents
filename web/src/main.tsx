@@ -1,3 +1,4 @@
+import { Gallery } from "./Gallery";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Check, TriangleAlert } from "lucide-react";
@@ -28,6 +29,7 @@ function App({ originals }: { originals: Sprite[] }) {
       originals.map((sprite) => [sprite.id, { sprite, pose: "idle", zoom: 4 }]),
     ),
   );
+  const [gallery, setGallery] = useState(true);
   const [mode, setMode] = useState<Mode>("studio");
   const [zoom, setZoom] = useState<Zoom>("auto");
   const [backdrop, setBackdrop] = useState<Backdrop>(
@@ -99,7 +101,7 @@ function App({ originals }: { originals: Sprite[] }) {
     const { animations, frames } = countLabels(...originals);
     return `Open-source library: ${originals.length} sprites, ${animations}, ${frames}. MIT licensed.`;
   }, [originals]);
-  const player = usePlayer(item, change);
+  const player = usePlayer(item, change, !gallery);
   const packItems = useMemo(
     () => packed.map((p) => choices[p]),
     [packed, choices],
@@ -109,6 +111,36 @@ function App({ originals }: { originals: Sprite[] }) {
     .filter(Boolean)
     .join(", ");
 
+  const toastNode = (
+    <div className="toasts" role="status">
+      {toast && (
+        <div key={toast.id} className={"toast" + (toast.ok ? "" : " bad")}>
+          {toast.ok ? <Check /> : <TriangleAlert />}
+          {toast.text}
+        </div>
+      )}
+    </div>
+  );
+  if (gallery)
+    return (
+      <main className={`gallery ${light ? "Light" : "Dark"}`}>
+        <Gallery
+          agents={agents}
+          originals={originals}
+          repo={repo}
+          contributeUrl={contributeUrl}
+          backdrop={backdrop}
+          onBackdrop={setBackdrop}
+          notify={notify}
+          pick={(a, filter) => {
+            show(a.id, variantFor(a, filter));
+            setGallery(false);
+          }}
+          variantFor={variantFor}
+        />
+        {toastNode}
+      </main>
+    );
   return (
     <main className={`${mode} ${light ? "Light" : "Dark"}`}>
       <Stage
@@ -126,19 +158,8 @@ function App({ originals }: { originals: Sprite[] }) {
         onMode={setMode}
         onBackdrop={setBackdrop}
         notify={notify}
-        toast={
-          <div className="toasts" role="status">
-            {toast && (
-              <div
-                key={toast.id}
-                className={"toast" + (toast.ok ? "" : " bad")}
-              >
-                {toast.ok ? <Check /> : <TriangleAlert />}
-                {toast.text}
-              </div>
-            )}
-          </div>
-        }
+        toast={toastNode}
+        onGallery={() => setGallery(true)}
       />
       <Inspector
         agents={agents}

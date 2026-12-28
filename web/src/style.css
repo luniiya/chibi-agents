@@ -286,17 +286,23 @@ header .glass > * {
 header .glass .theme {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 0 6px 0 10px;
-  border-left: 1px solid var(--glass-line);
-  border-radius: 0 10px 10px 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
 }
-.theme select {
-  font: inherit;
+header .theme button {
+  width: 31px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
   color: inherit;
   background: transparent;
-  border: none;
-  cursor: pointer;
+}
+header .glass .theme button[aria-pressed="true"] {
+  color: var(--surface);
+  background: var(--fg);
+  box-shadow: 0 1px 3px #15163030;
 }
 .dot {
   width: 7px;
@@ -364,7 +370,7 @@ header .glass .theme {
     transform: scale(0.96);
   }
   .stage button.glass:hover,
-  header .glass .theme:hover,
+  header .glass .theme button[aria-pressed="false"]:hover,
   header .glass a:hover {
     background: color-mix(in srgb, var(--fg) 12%, var(--glass));
   }
@@ -1274,7 +1280,9 @@ textarea {
   }
 }
 @media (max-width: 350px) {
-  header .theme svg,
+  header .theme button {
+    width: 26px;
+  }
   .studio header .glass a {
     display: none;
   }
@@ -1293,6 +1301,206 @@ textarea {
     transition: none !important;
   }
   .burst {
+    display: none;
+  }
+}
+
+/* Global sprite gallery */
+main.gallery {
+  --fg: var(--ink);
+  --fg-muted: var(--muted);
+  --glass: var(--surface);
+  --glass-line: var(--line);
+  overflow-y: auto;
+}
+.collection {
+  animation: rise 0.3s var(--out);
+  width: min(1180px, 94%);
+  margin: auto;
+  padding: 20px 0 64px;
+}
+.collection header,
+.finder,
+.hero-actions,
+.finder [role="group"],
+.finder label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.collection header,
+.finder {
+  justify-content: space-between;
+}
+.hero {
+  margin: 22px 0 28px;
+  border-radius: 24px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  background: var(--surface);
+  align-items: center;
+  border: 1px solid var(--line);
+}
+.hero > div {
+  padding: clamp(20px, 3vw, 48px);
+}
+.hero h2 {
+  font-size: clamp(36px, 4.4vw, 64px);
+  letter-spacing: -0.06em;
+  line-height: 1.04;
+}
+.hero p {
+  margin: 14px 0 24px;
+  color: var(--muted);
+  font-size: 14px;
+  text-wrap: balance;
+}
+.hero img {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+.hero-actions {
+  flex-wrap: wrap;
+}
+.hero-actions > * {
+  height: 42px;
+}
+.finder {
+  margin-bottom: 18px;
+}
+.finder button {
+  border-radius: 24px;
+  background: transparent;
+  border-color: transparent;
+}
+.finder button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.finder label {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  color: var(--muted);
+  height: 38px;
+  padding: 0 14px;
+}
+.finder input {
+  background: none;
+  border: none;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+}
+.agent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+.agent-grid button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  aspect-ratio: 1;
+  gap: 3px;
+  border-radius: 20px;
+  padding: 12px 4px 16px;
+  min-width: 0;
+}
+.agent-grid button > span {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  transition: transform 0.24s var(--spring);
+}
+.agent-grid strong {
+  font-size: 15px;
+  letter-spacing: -0.03em;
+}
+.agent-grid small {
+  font-size: 11px;
+}
+.agent-grid button:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  box-shadow: 0 6px 16px #30304a0d;
+}
+.agent-grid button:is(:hover, :focus-visible) > span {
+  transform: translateY(-5px);
+}
+@media (max-width: 940px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .hero img {
+    grid-row: 1;
+  }
+  .hero > div {
+    text-align: center;
+  }
+  .hero-actions {
+    justify-content: center;
+  }
+}
+@media (max-width: 580px) {
+  .collection {
+    padding-top: 12px;
+  }
+  .hero {
+    border-radius: 16px;
+    margin: 16px 0;
+  }
+  .hero > div {
+    padding: 18px 8px;
+  }
+  .hero p {
+    margin: 9px auto 16px;
+    font-size: 13px;
+  }
+  .hero-actions > * {
+    font-size: 12px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .finder {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .finder [role="group"] {
+    justify-content: center;
+  }
+  .agent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .agent-grid small {
+    font-size: 10px;
+  }
+  .agent-grid button {
+    min-height: 166px;
+  }
+}
+@media (max-width: 365px) {
+  .agent-grid small {
+    font-size: 9px;
+  }
+  .gallery .buddies img + img {
+    margin-left: -17px;
+  }
+  .gallery .buddies {
+    padding-right: 0;
+  }
+  .gallery h1 {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .gallery header a {
+    padding: 0 7px;
+  }
+  .hero-actions svg {
     display: none;
   }
 }

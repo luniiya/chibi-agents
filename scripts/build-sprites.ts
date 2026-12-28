@@ -1,3 +1,4 @@
+import { renderHero } from "./render-hero-banner";
 import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import {
@@ -43,10 +44,14 @@ for (const s of sprites) {
 }
 writeFileSync("agents/index.json", JSON.stringify(index, null, 2) + "\n");
 mkdirSync("assets", { recursive: true });
-for (const category of ["pastel-chibi", "classic"]) {
-  const group = sprites.filter((s) => s.category === category);
-  const cols = category === "classic" ? 6 : 5;
-  const cell = category === "classic" ? 150 : 240;
+const hero = renderHero(sprites);
+writeFileSync("assets/showcase-pastel.png", hero);
+mkdirSync("web/public", { recursive: true });
+writeFileSync("web/public/showcase-pastel.png", hero);
+{
+  const group = sprites.filter((s) => s.category === "classic");
+  const cols = 6;
+  const cell = 150;
   const width = cols * cell,
     height = Math.ceil(group.length / cols) * cell;
   const banner = new PNG({ width, height });
@@ -71,7 +76,7 @@ for (const category of ["pastel-chibi", "classic"]) {
           );
       }
   });
-  save("assets/showcase-" + category.split("-")[0] + ".png", banner);
+  save("assets/showcase-classic.png", banner);
 }
 rmSync("web/public/agents", { recursive: true, force: true });
 cpSync("agents", "web/public/agents", { recursive: true });

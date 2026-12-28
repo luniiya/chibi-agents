@@ -31,6 +31,7 @@ function offsetFor(motion: Motion, tick: number) {
 export function usePlayer(
   item: Choice,
   onChange: (patch: Partial<Choice>) => void,
+  enabled = true,
 ) {
   const { sprite, pose, flip = false } = item;
   const [playing, setPlaying] = useState(() => !reducedMotion());
@@ -55,10 +56,10 @@ export function usePlayer(
     current?.motion ?? (anim.frames.length > 1 ? "native" : "bounce");
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !enabled) return;
     const id = setInterval(() => setTick((t) => t + 1), TICK_MS / speed);
     return () => clearInterval(id);
-  }, [playing, speed]);
+  }, [playing, speed, enabled]);
 
   // Auto walks through every animation, two loops each.
   const loops = Math.floor(tick / anim.sequence.length);

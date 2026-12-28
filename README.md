@@ -1,6 +1,6 @@
 # Chibi Agents
 
-**An open-source pixel-art sprite library for AI agents.** 16 sprites cover 11 agents, with 144 animations, 304 frames and 6 wearable accessories. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
+**An open-source pixel-art sprite library for AI agents.** 16 sprites cover 11 agents, with 150 animations, 315 frames and 6 wearable accessories. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
 
 [Run the demo](#run-the-demo) · [Pastel Chibis](#pastel-chibis) · [Classic Mascots](#classic-mascots) · [Contribute a sprite](CONTRIBUTING.md) · [MIT](LICENSE)
 
@@ -32,7 +32,7 @@ Visit [http://localhost:7271](http://localhost:7271). Run `bun run validate` for
 
 ### Customize and export
 
-- **Pick** an agent, then switch between its Pastel Chibi and Classic Mascot variants where both exist.
+- **Pick** an agent in the gallery to open Studio, then switch between its Pastel Chibi and Classic Mascot variants where both exist.
 - **Animate** any pose from the character sheet, or hold a single frame. Zoom, speed and backdrop are under Poses.
 - **Dress up** with an accessory and click any color to change it. Edits last until you reset or reload.
 - **Play in Mini-Office** to walk your character around with WASD, arrow keys, a tap or the on-screen pad. Press E at the desk or couch.

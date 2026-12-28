@@ -34,6 +34,62 @@ const GitHubMark = () => (
   </svg>
 );
 
+export function Brand() {
+  return (
+    <h1>
+      <span className="buddies" role="img" aria-label="Pip, Codex and Gemini">
+        {["claude", "codex", "gemini"].map((id) => (
+          <img
+            key={id}
+            src={`/agents/${id}-classic/1x.png`}
+            width="32"
+            height="32"
+            alt=""
+          />
+        ))}
+      </span>
+      chibi-agents <span>· Sprite Library</span>
+    </h1>
+  );
+}
+export function HeaderTools({
+  repo,
+  backdrop,
+  onBackdrop,
+}: {
+  repo: string;
+  backdrop: Backdrop;
+  onBackdrop: (value: Backdrop) => void;
+}) {
+  return (
+    <div className="glass">
+      <a aria-label="GitHub" href={repo} target="_blank" rel="noreferrer">
+        <GitHubMark />
+        <span>GitHub</span>
+      </a>
+      <div className="theme" role="group" aria-label="Theme">
+        {(
+          [
+            ["Auto", Monitor],
+            ["Light", Sun],
+            ["Dark", Moon],
+          ] as const
+        ).map(([name, Icon]) => (
+          <button
+            key={name}
+            type="button"
+            aria-label={name}
+            title={name}
+            aria-pressed={backdrop === name}
+            onClick={() => onBackdrop(name)}
+          >
+            <Icon aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 export function Stage({
   title,
   item,
@@ -47,6 +103,7 @@ export function Stage({
   repo,
   toast,
   summary,
+  onGallery,
   onMode,
   onBackdrop,
   notify,
@@ -65,6 +122,7 @@ export function Stage({
   toast: ReactNode;
   /** One line about the whole library. */
   summary: string;
+  onGallery: () => void;
   onMode: (mode: Mode) => void;
   onBackdrop: (backdrop: Backdrop) => void;
   notify: (message: string, ok?: boolean) => void;
@@ -173,43 +231,12 @@ export function Stage({
             Back to Studio
           </button>
         ) : (
-          <h1>
-            <span
-              className="buddies"
-              role="img"
-              aria-label="Pip, Codex and Gemini"
-            >
-              {["claude", "codex", "gemini"].map((id) => (
-                <img
-                  key={id}
-                  src={`/agents/${id}-classic/1x.png`}
-                  width="32"
-                  height="32"
-                  alt=""
-                />
-              ))}
-            </span>
-            chibi-agents <span>Sprite Library</span>
-          </h1>
+          <button className="glass back" onClick={onGallery}>
+            <ArrowLeft />
+            All Agents
+          </button>
         )}
-        <div className="glass">
-          <a aria-label="GitHub" href={repo} target="_blank" rel="noreferrer">
-            <GitHubMark />
-            <span>GitHub</span>
-          </a>
-          <label className="theme">
-            {backdrop === "Auto" ? <Monitor /> : light ? <Sun /> : <Moon />}
-            <select
-              aria-label="Theme"
-              value={backdrop}
-              onChange={(e) => onBackdrop(e.target.value as Backdrop)}
-            >
-              <option>Auto</option>
-              <option>Light</option>
-              <option>Dark</option>
-            </select>
-          </label>
-        </div>
+        <HeaderTools repo={repo} backdrop={backdrop} onBackdrop={onBackdrop} />
       </header>
 
       {toast}
@@ -244,8 +271,8 @@ export function Stage({
             </button>
           </div>
           <p>
-            <kbd>WASD</kbd> or <kbd>Arrows</kbd> to walk <kbd>E</kbd> to
-            interact <kbd>Esc</kbd> to leave
+            <kbd>WASD</kbd>, <kbd>ZQSD</kbd> or <kbd>Arrows</kbd> to walk{" "}
+            <kbd>E</kbd> to interact <kbd>Esc</kbd> to leave
           </p>
         </footer>
       ) : (

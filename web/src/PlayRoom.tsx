@@ -65,10 +65,12 @@ type Particle = Point & {
 };
 
 const keys: Record<string, Facing> = {
+  KeyZ: "up",
   KeyW: "up",
   ArrowUp: "up",
   KeyS: "down",
   ArrowDown: "down",
+  KeyQ: "left",
   KeyA: "left",
   ArrowLeft: "left",
   KeyD: "right",
@@ -262,7 +264,7 @@ export function PlayRoom({
       if (s.seat) paintCharacter();
       drawFront(g, room, c, s.seat === "desk" && tick % 2 === 0);
       const near = nearbySpot(s, room);
-      if (near && !s.hop && !s.target) {
+      if (near && !s.hop && !s.target && !s.gesture) {
         const label = spotLabel(room, near);
         drawBubble(g, c, "e", c.ink, label.x, label.y - (tick % 4 < 2 ? 0 : 1));
       }
@@ -288,22 +290,29 @@ export function PlayRoom({
       }
     }
 
+    // A quick key tap can start and end between animation frames.
+    const taps = new Set<Facing>();
+    const pressed = new Map<string, Facing>();
+    const active = (dir: Facing) =>
+      held.current.has(dir) ||
+      taps.has(dir) ||
+      Array.from(pressed.values()).includes(dir);
     function loop(now: number) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       clock += dt;
       const w = world.current;
       if (w) {
-        const h = held.current;
         w.state = step(
           w.state,
           w.room,
           {
-            x: Number(h.has("right")) - Number(h.has("left")),
-            y: Number(h.has("down")) - Number(h.has("up")),
+            x: Number(active("right")) - Number(active("left")),
+            y: Number(active("down")) - Number(active("up")),
           },
           dt,
         );
+        taps.clear();
         emit(w.state);
         const still = reducedMotion();
         particles.current = particles.current
@@ -329,9 +338,11 @@ export function PlayRoom({
       !!e.target.closest("input, textarea, select");
     function down(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
-      const direction = keys[e.code];
+      const direction =
+        keys[e.code] ?? keys["Key" + e.key.toUpperCase()] ?? keys[e.key];
       if (direction) {
-        held.current.add(direction);
+        pressed.set(e.code || e.key, direction);
+        if (!e.repeat) taps.add(direction);
         e.preventDefault();
       } else if (e.code === "KeyE" || e.code === "Space") {
         // Space keeps its normal meaning on a focused button.
@@ -346,9 +357,13 @@ export function PlayRoom({
       }
     }
     function up(e: KeyboardEvent) {
-      if (keys[e.code]) held.current.delete(keys[e.code]);
+      pressed.delete(e.code || e.key);
     }
-    const release = () => held.current.clear();
+    const release = () => {
+      held.current.clear();
+      taps.clear();
+      pressed.clear();
+    };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", release);
@@ -396,7 +411,7 @@ export function PlayRoom({
         ref={canvasRef}
         tabIndex={0}
         role="application"
-        aria-label={`${name} in a small office. Walk with WASD or the arrow keys, press E to interact.`}
+        aria-label={`${name} in a small office. Walk with WASD, ZQSD or the arrow keys, press E to interact.`}
         onPointerDown={tap}
       />
       <div className="dpad">
