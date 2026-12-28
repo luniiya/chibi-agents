@@ -59,7 +59,7 @@ const sizes = pairs([1, 2, 4, 6, 8], times);
 const zooms = pairs<Zoom>(["auto", 2, 4, 6, 8, 16], (z) =>
   z === "auto" ? "Fit" : z + "×",
 );
-const backdrops = pairs<Backdrop>(["Dark", "Light", "Grid"]);
+const backdrops = pairs<Backdrop>(["Auto", "Light", "Dark"]);
 const icons = accessories.map((a) => [a, accessoryIcon(a)] as const);
 type Tab = "Agents" | "Variant" | "Poses" | "Accessories" | "Colors" | "Export";
 
@@ -128,6 +128,8 @@ export function Inspector({
   original,
   player,
   hidden,
+  grid,
+  onGrid,
   backdrop,
   zoom,
   packed,
@@ -151,6 +153,8 @@ export function Inspector({
   player: Player;
   /** Slides the panel away and takes it out of reach. */
   hidden: boolean;
+  grid: boolean;
+  onGrid: (grid: boolean) => void;
   backdrop: Backdrop;
   zoom: Zoom;
   packed: string[];
@@ -349,14 +353,22 @@ export function Inspector({
             <Pills label="Zoom" options={zooms} value={zoom} onPick={onZoom} />
           </div>
           <div className="setting">
-            Backdrop
+            Theme
             <Pills
-              label="Backdrop"
+              label="Theme"
               options={backdrops}
               value={backdrop}
               onPick={onBackdrop}
             />
           </div>
+          <label className="setting">
+            Grid backdrop
+            <input
+              type="checkbox"
+              checked={grid}
+              onChange={(e) => onGrid(e.target.checked)}
+            />
+          </label>
         </Card>
         <Card title="Native frames" aside={<small>{counts.frames}</small>}>
           <p className="note">Click a frame to hold it and export it.</p>

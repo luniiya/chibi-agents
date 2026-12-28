@@ -48,6 +48,8 @@ const headSchema = z.strictObject({
   ears: z.tuple([spot, spot]),
   pin: spot,
   eyes: z.tuple([spot, spot]).optional(),
+  /** The sprite already draws its own cheeks. */
+  blush: z.boolean().optional(),
 });
 const layerSchema = z.strictObject({
   at: z.enum([

@@ -52,10 +52,13 @@ function place(
     bridge: [eyeLeft[0] + 3, eyeLeft[1]],
   };
   const palette = (bright && accessory.brightPalette) || accessory.palette;
+  const hideCheeks = head.blush && accessory.id === "kawaii_bow";
   return accessory.layers
     .filter(
       (l) =>
-        (!l.views || l.views.includes(view)) && !(icon && l.icon === false),
+        (!l.views || l.views.includes(view)) &&
+        !(icon && l.icon === false) &&
+        !(hideCheeks && l.at.startsWith("eye_")),
     )
     .flatMap((l) => {
       const [ax, ay] = anchors[l.at];

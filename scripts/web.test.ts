@@ -102,7 +102,10 @@ test("missing walk right mirrors walk left, native frames win", () => {
   expect(right("claude")).toMatchObject({ flip: true, label: "Walk →" });
   expect(right("deepseek")!.flip).toBeUndefined();
   expect(right("claude-classic")!.flip).toBeUndefined();
-  expect(right("gemini-classic")).toBeUndefined();
+  expect(right("gemini-classic")?.frames).toEqual([
+    "walk_right",
+    "walk_right2",
+  ]);
 
   const s = sprite("claude");
   const plain = pixels(s, "walk_left", 1).data;
@@ -125,6 +128,17 @@ test("prompt carries the pose, mirroring and edited palette", () => {
   ]);
   expect(prompt).toContain(`"${key}":"#123456"`);
   expect(prompt).toContain('"pose":"walk","zoom":6,"flip":true');
+});
+
+test("Gemini Classic keeps its eye and blush visible under every accessory", () => {
+  const s = sprite("gemini-classic");
+  for (const accessory of accessories) {
+    const worn = equip(s, accessory);
+    for (const [pose, rows] of Object.entries(s.frames)) {
+      const expected = rows.join("").match(/[BbP]/g);
+      expect(worn.frames[pose].join("").match(/[BbP]/g)).toEqual(expected);
+    }
+  }
 });
 
 test("accessories fit every sprite, frame and direction", () => {

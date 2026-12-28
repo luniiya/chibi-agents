@@ -10,6 +10,7 @@ import {
   ArrowLeft,
   Hand,
   Laptop,
+  Monitor,
   Moon,
   Play,
   Sparkles,
@@ -24,7 +25,7 @@ import { PlayRoom, type PlayHandle } from "./PlayRoom";
 import type { Player } from "./usePlayer";
 
 export type Mode = "studio" | "play";
-export type Backdrop = "Dark" | "Light" | "Grid";
+export type Backdrop = "Auto" | "Light" | "Dark";
 export type Zoom = number | "auto";
 
 const GitHubMark = () => (
@@ -38,6 +39,7 @@ export function Stage({
   item,
   player,
   mode,
+  grid,
   backdrop,
   zoom,
   burst,
@@ -52,6 +54,7 @@ export function Stage({
   item: Choice;
   player: Player;
   mode: Mode;
+  grid: boolean;
   backdrop: Backdrop;
   zoom: Zoom;
   /** Goes up whenever the character changes, to celebrate it. */
@@ -70,7 +73,17 @@ export function Stage({
   const { sprite, accessory } = item;
   const worn = useMemo(() => equip(sprite, accessory), [sprite, accessory]);
   const items = useMemo(() => [item], [item]);
-  const light = backdrop === "Light";
+  const [system] = useState(() =>
+    window.matchMedia("(prefers-color-scheme: dark)"),
+  );
+  const [systemDark, setSystemDark] = useState(system.matches);
+  useEffect(() => {
+    const update = () => setSystemDark(system.matches);
+    system.addEventListener("change", update);
+    update();
+    return () => system.removeEventListener("change", update);
+  }, [system]);
+  const light = backdrop === "Auto" ? !systemDark : backdrop === "Light";
 
   useLayoutEffect(() => {
     const el = ref.current!;
@@ -119,7 +132,7 @@ export function Stage({
   return (
     <section
       ref={ref}
-      className={`stage ${backdrop} ${mode}`}
+      className={`stage ${light ? "Light" : "Dark"} ${grid && mode === "studio" ? "Grid" : ""} ${mode}`}
       aria-label="Character stage"
     >
       {mode === "studio" ? (
@@ -184,23 +197,41 @@ export function Stage({
           </button>
         ) : (
           <h1>
-            <img src="/logo.svg" width="32" height="32" alt="" />
+            <span
+              className="buddies"
+              role="img"
+              aria-label="Pip, Codex and Gemini"
+            >
+              {["claude", "codex", "gemini"].map((id) => (
+                <img
+                  key={id}
+                  src={`/agents/${id}-classic/1x.png`}
+                  width="32"
+                  height="32"
+                  alt=""
+                />
+              ))}
+            </span>
             chibi-agents <span>Sprite Library</span>
           </h1>
         )}
         <div className="glass">
-          <a href={repo} target="_blank" rel="noreferrer">
+          <a aria-label="GitHub" href={repo} target="_blank" rel="noreferrer">
             <GitHubMark />
-            GitHub
+            <span>GitHub</span>
           </a>
-          <button
-            aria-label={light ? "Use dark stage" : "Use light stage"}
-            onClick={() => onBackdrop(light ? "Dark" : "Light")}
-          >
-            <span key={backdrop} className="morph">
-              {light ? <Moon /> : <Sun />}
-            </span>
-          </button>
+          <label className="theme">
+            {backdrop === "Auto" ? <Monitor /> : light ? <Sun /> : <Moon />}
+            <select
+              aria-label="Theme"
+              value={backdrop}
+              onChange={(e) => onBackdrop(e.target.value as Backdrop)}
+            >
+              <option>Auto</option>
+              <option>Light</option>
+              <option>Dark</option>
+            </select>
+          </label>
         </div>
       </header>
 

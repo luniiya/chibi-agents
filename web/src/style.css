@@ -169,6 +169,12 @@ main {
     #eeeff4 100%
   );
 }
+.stage.Light.Grid {
+  background:
+    linear-gradient(#17181c10 1px, transparent 1px) center/32px 32px,
+    linear-gradient(90deg, #17181c10 1px, transparent 1px) center/32px 32px,
+    #f8f8fa;
+}
 .stage.Grid {
   background:
     linear-gradient(#ffffff0a 1px, transparent 1px) center/32px 32px,
@@ -213,9 +219,50 @@ h1 {
   font-weight: 640;
   letter-spacing: -0.1px;
 }
-h1 span {
+h1 span:not(.buddies) {
   color: var(--fg-muted);
   font-weight: 500;
+}
+.buddies {
+  display: flex;
+  padding-right: 6px;
+}
+.buddies img {
+  image-rendering: pixelated;
+  filter: grayscale(1);
+  transition:
+    transform 300ms var(--spring),
+    filter 220ms;
+}
+.buddies img + img {
+  margin-left: -6px;
+}
+.buddies img:first-child {
+  --fan: -7px;
+  --turn: -10deg;
+}
+.buddies img:nth-child(2) {
+  --fan: 0px;
+  --turn: 0deg;
+  --lift: -10px;
+  transition-delay: 55ms;
+  z-index: 1;
+}
+.buddies img:last-child {
+  --fan: 7px;
+  --turn: 10deg;
+  transition-delay: 110ms;
+}
+h1:hover .buddies img {
+  filter: grayscale(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  h1:hover .buddies img {
+    transform: translate(var(--fan), var(--lift, -5px)) rotate(var(--turn))
+      scale(1.12);
+    transition-timing-function: cubic-bezier(0.2, 1.8, 0.4, 1), ease;
+    transition-duration: 480ms, 220ms;
+  }
 }
 header .glass {
   display: flex;
@@ -228,11 +275,23 @@ header .glass > * {
   background: none;
   font-size: 12.5px;
 }
-header .glass button {
-  width: 38px;
-  padding: 0;
+header .glass .theme {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 10px;
   border-left: 1px solid var(--glass-line);
   border-radius: 0 10px 10px 0;
+}
+.theme select {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.Dark .theme select {
+  color-scheme: dark;
 }
 .dot {
   width: 7px;
@@ -324,7 +383,7 @@ header .glass button {
     transform: scale(0.96);
   }
   .stage button.glass:hover,
-  header .glass button:hover:not(:disabled),
+  header .glass .theme:hover,
   header .glass a:hover {
     background: color-mix(in srgb, var(--fg) 12%, var(--glass));
   }
@@ -1232,8 +1291,15 @@ textarea {
     grid-template-columns: repeat(10, minmax(0, 1fr));
   }
 }
-@media (max-width: 380px) {
-  h1 span {
+@media (max-width: 490px) {
+  h1 span:not(.buddies),
+  header .glass a span {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  header .theme svg,
+  .studio header .glass a {
     display: none;
   }
   .stage .game .stage-actions svg {

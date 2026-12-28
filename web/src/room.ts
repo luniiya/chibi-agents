@@ -3,56 +3,56 @@ import type { Room, SpotId } from "./play";
 type G = CanvasRenderingContext2D;
 const themes = {
   light: {
-    wall: "#ececf2",
-    trim: "#dadae3",
-    floor: "#f8f8fa",
-    tile: "#efeff4",
-    rug: "#e6e1f7",
-    rugLine: "#d5cdf0",
-    shadow: "#19191e14",
-    wood: "#e2c9a6",
-    woodSide: "#cfb08a",
-    woodDark: "#b6956f",
-    metal: "#4a4a57",
-    metalLight: "#6b6b7b",
-    couch: "#b6abe6",
-    couchLight: "#cdc5f2",
-    couchDark: "#9488cc",
-    pillow: "#ffc4da",
-    sky: "#cfe5fb",
-    cloud: "#ffffff",
-    frame: "#ffffff",
-    leaf: "#6fbf8f",
-    leafDark: "#4c9d70",
-    pot: "#eab69a",
+    wall: "#fff5df",
+    trim: "#e2bb90",
+    floor: "#edc394",
+    seam: "#d8a87a",
+    rug: "#fff0cd",
+    rugLine: "#c17c61",
+    shadow: "#532d202b",
+    wood: "#dfb07e",
+    woodSide: "#c6925e",
+    woodDark: "#8f643c",
+    metal: "#36415c",
+    metalLight: "#55627c",
+    couch: "#7383c2",
+    couchLight: "#8a99d2",
+    couchDark: "#4f5d96",
+    pillow: "#ffd389",
+    sky: "#a5dafa",
+    cloud: "#fffeff",
+    frame: "#fffff9",
+    leaf: "#78bd64",
+    leafDark: "#388657",
+    pot: "#d57a51",
     bubble: "#ffffff",
-    ink: "#19191e",
+    ink: "#332538",
   },
   dark: {
-    wall: "#1f2129",
-    trim: "#2e313b",
-    floor: "#16181d",
-    tile: "#1c1e25",
-    rug: "#25212f",
-    rugLine: "#352f45",
-    shadow: "#00000055",
-    wood: "#8d7358",
-    woodSide: "#715b46",
-    woodDark: "#574636",
-    metal: "#3a3a45",
-    metalLight: "#5b5b6a",
-    couch: "#685d99",
-    couchLight: "#7f73b4",
-    couchDark: "#4d4478",
-    pillow: "#c17d99",
-    sky: "#262c4d",
-    cloud: "#e9e4b8",
-    frame: "#3a3a44",
-    leaf: "#4c8c67",
-    leafDark: "#356a4c",
-    pot: "#96694f",
-    bubble: "#f6f6f8",
-    ink: "#111114",
+    wall: "#eed6b6",
+    trim: "#c59b76",
+    floor: "#d6a272",
+    seam: "#bd875c",
+    rug: "#f4d3a2",
+    rugLine: "#b7674d",
+    shadow: "#4b211734",
+    wood: "#d59c64",
+    woodSide: "#ae7447",
+    woodDark: "#744728",
+    metal: "#35384b",
+    metalLight: "#535971",
+    couch: "#5b6aa8",
+    couchLight: "#7383c2",
+    couchDark: "#424f81",
+    pillow: "#ffc47b",
+    sky: "#91c9ef",
+    cloud: "#fff4de",
+    frame: "#fff5df",
+    leaf: "#67af59",
+    leafDark: "#32744a",
+    pot: "#c76141",
+    bubble: "#fffbf3",
+    ink: "#30243b",
   },
 };
 export type Theme = (typeof themes)["light"];
@@ -72,9 +72,18 @@ function soft(g: G, color: string, x: number, y: number, w: number, h: number) {
 export function drawRoom(g: G, room: Room, c: Theme) {
   const { w, h, wall, floor } = room;
   box(g, c.floor, 0, 0, w, h);
-  for (let y = wall + 16; y < h; y += 16) box(g, c.tile, 0, y, w, 1);
-  for (let x = Math.floor(w / 2) % 16; x < w; x += 16)
-    box(g, c.tile, x, wall, 1, h - wall);
+  // Stagger the joints and grain so boards stay put as the room resizes.
+  for (let y = wall, row = 0; y < h; y += 10, row++) {
+    box(g, c.seam, 0, y, w, 1);
+    box(g, "#fff8dd44", 0, y + 1, w, 1);
+    for (let x = -((row * 23) % 56); x < w; x += 56) {
+      box(g, c.seam, x, y, 1, 10);
+      const grain = (x + row * 13 + 56) % 19;
+      box(g, "#9f572116", x + 5 + grain, y + 4, 10 + grain, 1);
+      box(g, "#fff8dd33", x + 31 - grain, y + 7, 15, 1);
+    }
+  }
+  box(g, c.shadow, 0, wall, w, 2);
   box(g, c.wall, 0, 0, w, wall);
   box(g, c.trim, 0, wall - 2, w, 2);
 
@@ -86,12 +95,21 @@ export function drawRoom(g: G, room: Room, c: Theme) {
   box(g, c.cloud, mid - 6, top + 6, 4, 2);
   box(g, c.frame, mid - 1, top + 2, 2, 20);
 
+  box(g, c.frame, mid - 12, top + 12, 24, 1);
+  box(g, c.wood, mid - 16, top + 24, 32, 2);
+  box(g, c.shadow, mid - 15, top + 26, 30, 1);
+  for (let i = 0; i < 16; i++) {
+    box(g, "#fff9d943", mid - 12 + i, wall + i, 11, 1);
+    box(g, "#fff9d943", mid + 1 + i, wall + i, 11, 1);
+  }
+
   const rugY = Math.round(wall + (floor - wall) * 0.62);
   soft(g, c.rugLine, mid - 34, rugY, 68, 22);
   soft(g, c.rug, mid - 32, rugY + 2, 64, 18);
 
   soft(g, c.shadow, w - 16, wall + 8, 14, 3);
   soft(g, c.pot, w - 14, wall, 10, 10);
+  box(g, c.woodDark, w - 15, wall, 12, 2);
   box(g, c.leafDark, w - 10, wall - 10, 2, 10);
   soft(g, c.leaf, w - 16, wall - 12, 7, 5);
   soft(g, c.leaf, w - 9, wall - 16, 6, 6);

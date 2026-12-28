@@ -504,10 +504,21 @@
     ],
     "poses": [
       "idle",
+      "idle2",
+      "idle_left",
+      "idle_right",
+      "idle_up",
       "work",
-      "sleep",
-      "walk",
-      "walk2"
+      "work2",
+      "walk_down",
+      "walk_down2",
+      "walk_left",
+      "walk_left2",
+      "walk_right",
+      "walk_right2",
+      "walk_up",
+      "walk_up2",
+      "sleep"
     ]
   },
   {

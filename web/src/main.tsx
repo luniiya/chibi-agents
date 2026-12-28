@@ -31,7 +31,12 @@ function App({ originals }: { originals: Sprite[] }) {
   const [mode, setMode] = useState<Mode>("studio");
   const [zoom, setZoom] = useState<Zoom>("auto");
   const [backdrop, setBackdrop] = useState<Backdrop>(
-    localStorage.stage === "Light" ? "Light" : "Dark",
+    localStorage.stage === "Light" || localStorage.stage === "Dark"
+      ? localStorage.stage
+      : "Auto",
+  );
+  const [grid, setGrid] = useState(
+    localStorage.stage === "Grid" || localStorage.grid === "true",
   );
   const [agentId, setAgentId] = useState(agents[0].id);
   // Last variant opened per agent, so coming back to one restores it.
@@ -47,7 +52,8 @@ function App({ originals }: { originals: Sprite[] }) {
 
   useEffect(() => {
     localStorage.stage = backdrop;
-  }, [backdrop]);
+    localStorage.grid = String(grid);
+  }, [backdrop, grid]);
 
   function variantFor(agent: Agent, category: Filter = "all") {
     const pool = agent.variants.filter(
@@ -98,6 +104,7 @@ function App({ originals }: { originals: Sprite[] }) {
         item={item}
         player={player}
         mode={mode}
+        grid={grid}
         backdrop={backdrop}
         zoom={zoom}
         burst={burst}
@@ -127,6 +134,8 @@ function App({ originals }: { originals: Sprite[] }) {
         original={originals.find((s) => s.id === id)!}
         player={player}
         hidden={mode === "play"}
+        grid={grid}
+        onGrid={setGrid}
         backdrop={backdrop}
         zoom={zoom}
         packed={packed}
