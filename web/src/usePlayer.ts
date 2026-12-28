@@ -52,8 +52,8 @@ export function usePlayer(
   const animId = current?.anim ?? (flip ? "walk_right" : baseOf(pose));
   const anim = animations.find((a) => a.id === animId)!;
   // Single-frame poses get a gentle bounce unless another preview is chosen.
-  const motion =
-    current?.motion ?? (anim.frames.length > 1 ? "native" : "bounce");
+  const defaultMotion = anim.frames.length > 1 ? "native" : "bounce";
+  const motion = current?.motion ?? defaultMotion;
 
   useEffect(() => {
     if (!playing || !enabled) return;
@@ -87,6 +87,20 @@ export function usePlayer(
       ? !!anim.flip !== (motion === "flip" && tick % 10 >= 5)
       : flip,
     offset: playing ? offsetFor(motion, tick) : { x: 0, y: 0 },
+    edited:
+      auto ||
+      speed !== 1 ||
+      animId !== "idle" ||
+      pose !== "idle" ||
+      flip ||
+      motion !== defaultMotion,
+    reset() {
+      setSelection(null);
+      setPlaying(!reducedMotion());
+      setTick(0);
+      setAuto(false);
+      setSpeed(1);
+    },
     setSpeed,
     toggleAuto() {
       setAuto(!auto);

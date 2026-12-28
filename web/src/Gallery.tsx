@@ -11,16 +11,12 @@ import {
   matchesAgent,
   poseAnimation,
   type Agent,
-  type Category,
+  filters,
+  previewFor,
+  type Filter,
 } from "./library";
 import { reducedMotion } from "./motion";
 
-type Filter = Category | "all";
-const filters = [
-  ["all", "All"],
-  ["pastel-chibi", "Pastel Chibi"],
-  ["classic", "Classic"],
-] as const;
 export function Gallery({
   agents,
   originals,
@@ -30,7 +26,8 @@ export function Gallery({
   onBackdrop,
   notify,
   pick,
-  variantFor,
+  filter,
+  setFilter,
 }: {
   agents: Agent[];
   originals: Sprite[];
@@ -39,11 +36,11 @@ export function Gallery({
   backdrop: Backdrop;
   onBackdrop: (value: Backdrop) => void;
   notify: (text: string, ok?: boolean) => void;
-  pick: (agent: Agent, filter: Filter) => void;
-  variantFor: (agent: Agent, filter: Filter) => string;
+  pick: (sprite: Sprite) => void;
+  filter: Filter;
+  setFilter: (filter: Filter) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (reducedMotion()) return;
@@ -55,9 +52,7 @@ export function Gallery({
       agents
         .filter((a) => matchesAgent(a, filter, query))
         .map((a) => {
-          const sprite = a.variants.find(
-            (v) => v.id === variantFor(a, filter),
-          )!;
+          const sprite = previewFor(a, filter);
           return {
             a,
             sprite,
@@ -65,7 +60,7 @@ export function Gallery({
             animations: countLabels(...a.variants).animations,
           };
         }),
-    [agents, query, filter, variantFor],
+    [agents, query, filter],
   );
   const library = useMemo(
     () => ({
@@ -108,7 +103,7 @@ export function Gallery({
         />
       </section>
       <div className="finder">
-        <div role="group" aria-label="Filter by style">
+        <div role="group" aria-label="Pack">
           {filters.map(([id, label]) => (
             <button
               key={id}
@@ -132,7 +127,7 @@ export function Gallery({
       </div>
       <div className="agent-grid">
         {cards.map(({ a, sprite, idle, animations }, index) => (
-          <button key={a.id} onClick={() => pick(a, filter)}>
+          <button key={a.id} onClick={() => pick(sprite)}>
             <span>
               <Art
                 sprite={sprite}

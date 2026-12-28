@@ -22,6 +22,8 @@ import {
   frameAt,
   groupAgents,
   matchesAgent,
+  previewFor,
+  filters,
   variantLabel,
 } from "../web/src/library";
 import index from "../agents/index.json";
@@ -52,7 +54,7 @@ test("sprites group into one roster entry per agent", () => {
   for (const name of ["Claude", "Codex / GPT", "Gemini", "Grok", "Qwen"]) {
     const a = agents.find((a) => a.name === name)!;
     expect(a.variants.map((v) => variantLabel(a, v))).toEqual([
-      "Classic Mascot",
+      "Classic",
       "Pastel Chibi",
     ]);
   }
@@ -68,6 +70,22 @@ test("contributed families and duplicate categories stay distinguishable", () =>
     "Claude",
     "Claude Alt",
   ]);
+});
+
+test("pack previews favor Classic in All and respect explicit packs", () => {
+  expect(filters.map(([id]) => id)).toEqual(["classic", "pastel-chibi", "all"]);
+  for (const agent of agents) {
+    for (const [filter] of filters) {
+      if (!matchesAgent(agent, filter, "")) continue;
+      const expected =
+        filter === "all"
+          ? agent.variants.some((v) => v.category === "classic")
+            ? "classic"
+            : "pastel-chibi"
+          : filter;
+      expect(previewFor(agent, filter).category).toBe(expected);
+    }
+  }
 });
 
 test("category and search filter agents", () => {

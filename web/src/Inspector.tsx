@@ -36,19 +36,14 @@ import {
   matchesAgent,
   variantLabel,
   type Agent,
-  type Category,
+  type Filter,
+  filters,
   countLabels,
 } from "./library";
 import { Burst, Pills } from "./motion";
 import type { Backdrop, Zoom } from "./Stage";
 import type { Motion, Player } from "./usePlayer";
 
-export type Filter = Category | "all";
-const filters: [Filter, string][] = [
-  ["all", "All"],
-  ["pastel-chibi", "Pastel Chibi"],
-  ["classic", "Classic"],
-];
 const pairs = <T extends string | number>(
   list: readonly T[],
   format: (v: T) => string = String,
@@ -136,8 +131,9 @@ export function Inspector({
   packItems,
   total,
   contributeUrl,
+  filter,
+  setFilter,
   spriteFor,
-  onAgent,
   onVariant,
   onAccessory,
   onChange,
@@ -161,9 +157,10 @@ export function Inspector({
   packItems: Choice[];
   total: number;
   contributeUrl: string;
+  filter: Filter;
+  setFilter: (filter: Filter) => void;
   /** The sprite an agent's tile shows and selects, with palette edits. */
   spriteFor: (agent: Agent, filter: Filter) => Sprite;
-  onAgent: (id: string, variant: string) => void;
   onVariant: (id: string) => void;
   onAccessory: (accessory?: Accessory) => void;
   onChange: (patch: Partial<Choice>) => void;
@@ -174,7 +171,6 @@ export function Inspector({
   notify: (message: string, ok?: boolean) => void;
 }) {
   const [tab, setTab] = useState<Tab>("Agents");
-  const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [packBurst, setPackBurst] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
@@ -248,7 +244,7 @@ export function Inspector({
         <Card title="Pick an agent" aside={<small>{shown.length}</small>}>
           <Pills
             className="fill"
-            label="Category"
+            label="Pack"
             options={filters.map(([id, label]) => [
               id,
               <>
@@ -278,11 +274,11 @@ export function Inspector({
                 <Tile
                   key={a.id}
                   index={i}
-                  active={a.id === agent.id}
+                  active={s.id === sprite.id}
                   label={a.name}
                   note={countLabels(s).animations}
                   badge={a.variants.some((v) => packed.includes(v.id))}
-                  onClick={() => onAgent(a.id, s.id)}
+                  onClick={() => onVariant(s.id)}
                 >
                   <Art sprite={s} pose="idle" scale={fit(s, 2)} />
                 </Tile>
@@ -426,7 +422,7 @@ export function Inspector({
             onClick={() => onChange({ sprite: original })}
           >
             <RotateCcw />
-            Reset
+            Reset colors
           </button>
         }
       >

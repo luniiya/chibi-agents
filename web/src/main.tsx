@@ -4,8 +4,14 @@ import { createRoot } from "react-dom/client";
 import { Check, TriangleAlert } from "lucide-react";
 import type { Sprite, Entry } from "../../scripts/schema";
 import type { Choice } from "./export";
-import { Inspector, type Filter } from "./Inspector";
-import { countLabels, groupAgents, variantLabel, type Agent } from "./library";
+import { Inspector } from "./Inspector";
+import {
+  countLabels,
+  groupAgents,
+  variantLabel,
+  previewFor,
+  type Filter,
+} from "./library";
 import { Stage, type Backdrop, type Mode, type Zoom } from "./Stage";
 import { usePlayer } from "./usePlayer";
 import "./style.css";
@@ -32,11 +38,10 @@ function App({ originals }: { originals: Sprite[] }) {
   const [gallery, setGallery] = useState(true);
   const [mode, setMode] = useState<Mode>("studio");
   const [zoom, setZoom] = useState<Zoom>("auto");
-  const [backdrop, setBackdrop] = useState<Backdrop>(
-    localStorage.stage === "Light" || localStorage.stage === "Dark"
-      ? localStorage.stage
-      : "Auto",
-  );
+  const [backdrop, setBackdrop] = useState<Backdrop>(() => {
+    const theme = localStorage.theme;
+    return theme === "Light" || theme === "Dark" ? theme : "Auto";
+  });
   const [system] = useState(() =>
     window.matchMedia("(prefers-color-scheme: dark)"),
   );
@@ -52,9 +57,8 @@ function App({ originals }: { originals: Sprite[] }) {
   const [grid, setGrid] = useState(
     localStorage.stage === "Grid" || localStorage.grid === "true",
   );
-  const [agentId, setAgentId] = useState(agents[0].id);
-  // Last variant opened per agent, so coming back to one restores it.
-  const [variants, setVariants] = useState<Record<string, string>>({});
+  const [filter, setFilter] = useState<Filter>("classic");
+  const [id, setId] = useState(agents[0].variants[0].id);
   const [packed, setPacked] = useState<string[]>([]);
   const [burst, setBurst] = useState(0);
   const [toast, setToast] = useState<{
@@ -65,31 +69,20 @@ function App({ originals }: { originals: Sprite[] }) {
   const toastTimer = useRef(0);
 
   useEffect(() => {
-    localStorage.stage = backdrop;
+    localStorage.theme = backdrop;
+    localStorage.removeItem("stage");
     localStorage.grid = String(grid);
   }, [backdrop, grid]);
 
-  function variantFor(agent: Agent, category: Filter = "all") {
-    const pool = agent.variants.filter(
-      (v) => category === "all" || v.category === category,
-    );
-    return (
-      pool.find((v) => v.id === variants[agent.id]) ??
-      pool.find((v) => v.category === "pastel-chibi") ??
-      pool[0]
-    ).id;
-  }
-  const agent = agents.find((a) => a.id === agentId)!;
-  const id = variantFor(agent);
+  const agent = agents.find((a) => a.variants.some((v) => v.id === id))!;
   const item = choices[id];
 
   function change(patch: Partial<Choice>) {
     setChoices((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
   }
-  function show(nextAgent: string, variant: string) {
+  function show(variant: string) {
     if (variant === id) return;
-    setAgentId(nextAgent);
-    setVariants((prev) => ({ ...prev, [nextAgent]: variant }));
+    setId(variant);
     setBurst((n) => n + 1);
   }
   function notify(text: string, ok = true) {
@@ -132,11 +125,12 @@ function App({ originals }: { originals: Sprite[] }) {
           backdrop={backdrop}
           onBackdrop={setBackdrop}
           notify={notify}
-          pick={(a, filter) => {
-            show(a.id, variantFor(a, filter));
+          pick={(sprite) => {
+            show(sprite.id);
             setGallery(false);
           }}
-          variantFor={variantFor}
+          filter={filter}
+          setFilter={setFilter}
         />
         {toastNode}
       </main>
@@ -160,12 +154,23 @@ function App({ originals }: { originals: Sprite[] }) {
         notify={notify}
         toast={toastNode}
         onGallery={() => setGallery(true)}
+        canReset={item.sprite !== variant || !!item.accessory || player.edited}
+        onReset={() => {
+          change({
+            sprite: variant,
+            accessory: undefined,
+            pose: "idle",
+            flip: undefined,
+          });
+          player.reset();
+          notify("Reset to default");
+        }}
       />
       <Inspector
         agents={agents}
         agent={agent}
         item={item}
-        original={originals.find((s) => s.id === id)!}
+        original={variant}
         player={player}
         hidden={mode === "play"}
         grid={grid}
@@ -176,9 +181,10 @@ function App({ originals }: { originals: Sprite[] }) {
         packItems={packItems}
         total={originals.length}
         contributeUrl={contributeUrl}
-        spriteFor={(a, filter) => choices[variantFor(a, filter)].sprite}
-        onAgent={show}
-        onVariant={(v) => show(agentId, v)}
+        filter={filter}
+        setFilter={setFilter}
+        spriteFor={(a, filter) => choices[previewFor(a, filter).id].sprite}
+        onVariant={show}
         onAccessory={(accessory) => {
           if (accessory?.id === item.accessory?.id) return;
           change({ accessory });

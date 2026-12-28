@@ -159,6 +159,7 @@ main.Dark {
 
 /* Stage */
 .stage {
+  container-type: inline-size;
   --fg: #f4f5f8;
   --fg-muted: #989ca9;
   --glass: #23262eb8;
@@ -224,12 +225,8 @@ h1 {
   gap: 9px;
   height: 36px;
   font-size: 13.5px;
-  font-weight: 640;
+  font-weight: 700;
   letter-spacing: -0.1px;
-}
-h1 span:not(.buddies) {
-  color: var(--fg-muted);
-  font-weight: 500;
 }
 .buddies {
   display: flex;
@@ -272,22 +269,22 @@ h1:hover .buddies img {
     transition-duration: 480ms, 220ms;
   }
 }
-header .glass {
+.header-tools {
   display: flex;
-  border-radius: 11px;
+  padding: 3px;
+  border-radius: 999px;
 }
-header .glass > * {
+.header-tools > * {
   height: 34px;
   border: none;
-  border-radius: 10px;
+  border-radius: 999px;
   background: none;
   font-size: 12.5px;
 }
-header .glass .theme {
+.header-tools .theme {
   display: flex;
   align-items: center;
   padding: 3px;
-  border-radius: 999px;
   background: color-mix(in srgb, var(--fg) 8%, transparent);
 }
 header .theme button {
@@ -384,6 +381,29 @@ main.play .stage {
 main.play .inspector {
   visibility: hidden;
   transform: translateX(100%);
+}
+.studio-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio-nav h1 {
+  margin-right: 10px;
+}
+@container (max-width: 700px) {
+  .studio-nav h1 {
+    display: none;
+  }
+}
+@container (max-width: 490px) {
+  .studio-nav .reset span,
+  .studio header .glass a span {
+    display: none;
+  }
+  .studio-nav .reset {
+    padding: 0;
+    width: 36px;
+  }
 }
 .stage .back {
   height: 36px;
@@ -1274,7 +1294,6 @@ textarea {
   }
 }
 @media (max-width: 490px) {
-  h1 span:not(.buddies),
   header .glass a span {
     display: none;
   }

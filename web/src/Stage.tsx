@@ -13,6 +13,7 @@ import {
   Monitor,
   Moon,
   Play,
+  RotateCcw,
   Sparkles,
   Sun,
 } from "lucide-react";
@@ -48,7 +49,7 @@ export function Brand() {
           />
         ))}
       </span>
-      chibi-agents <span>· Sprite Library</span>
+      chibi-agents
     </h1>
   );
 }
@@ -62,7 +63,7 @@ export function HeaderTools({
   onBackdrop: (value: Backdrop) => void;
 }) {
   return (
-    <div className="glass">
+    <div className="glass header-tools">
       <a aria-label="GitHub" href={repo} target="_blank" rel="noreferrer">
         <GitHubMark />
         <span>GitHub</span>
@@ -104,6 +105,8 @@ export function Stage({
   toast,
   summary,
   onGallery,
+  canReset,
+  onReset,
   onMode,
   onBackdrop,
   notify,
@@ -123,6 +126,8 @@ export function Stage({
   /** One line about the whole library. */
   summary: string;
   onGallery: () => void;
+  canReset: boolean;
+  onReset: () => void;
   onMode: (mode: Mode) => void;
   onBackdrop: (backdrop: Backdrop) => void;
   notify: (message: string, ok?: boolean) => void;
@@ -231,10 +236,24 @@ export function Stage({
             Back to Studio
           </button>
         ) : (
-          <button className="glass back" onClick={onGallery}>
-            <ArrowLeft />
-            All Agents
-          </button>
+          <div className="studio-nav">
+            <Brand />
+            <button className="glass back" onClick={onGallery}>
+              <ArrowLeft />
+              All Agents
+            </button>
+            {canReset && (
+              <button
+                className="glass back reset"
+                aria-label="Reset"
+                title="Reset to default"
+                onClick={onReset}
+              >
+                <RotateCcw />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
         )}
         <HeaderTools repo={repo} backdrop={backdrop} onBackdrop={onBackdrop} />
       </header>

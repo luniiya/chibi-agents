@@ -13,9 +13,21 @@ export type Animation = {
 };
 
 export const categoryLabel: Record<Category, string> = {
-  classic: "Classic Mascot",
+  classic: "Classic",
   "pastel-chibi": "Pastel Chibi",
 };
+
+export type Filter = Category | "all";
+export const filters = [
+  ["classic", categoryLabel.classic],
+  ["pastel-chibi", categoryLabel["pastel-chibi"]],
+  ["all", "All"],
+] as const;
+
+// Only called for agents visible in the selected pack.
+export function previewFor(agent: Agent, filter: Filter) {
+  return agent.variants.find((v) => filter === "all" || v.category === filter)!;
+}
 
 // Display order. Families missing here are appended under their sprite name.
 const names: Record<string, string> = {
@@ -48,7 +60,10 @@ export function groupAgents(sprites: Sprite[]): Agent[] {
     agents.get(id)!.variants.push(s);
   }
   for (const a of agents.values())
-    a.variants.sort((x, y) => x.category.localeCompare(y.category));
+    a.variants.sort(
+      (x, y) =>
+        Number(y.category === "classic") - Number(x.category === "classic"),
+    );
   return [...agents.values()].filter((a) => a.variants.length);
 }
 
@@ -57,11 +72,7 @@ export function variantLabel(agent: Agent, sprite: Sprite) {
   return peers.length > 1 ? sprite.name : categoryLabel[sprite.category];
 }
 
-export function matchesAgent(
-  agent: Agent,
-  category: Category | "all",
-  query: string,
-) {
+export function matchesAgent(agent: Agent, category: Filter, query: string) {
   const q = query.trim().toLowerCase();
   return (
     (category === "all" ||
