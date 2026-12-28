@@ -17,6 +17,7 @@ import {
   Sparkles,
   Sun,
 } from "lucide-react";
+import { activities, renderClip } from "./activities";
 import { equip } from "./accessories";
 import { Art } from "./Art";
 import type { Choice } from "./export";
@@ -141,6 +142,13 @@ export function Stage({
   const [box, setBox] = useState({ width: 0, height: 0 });
   const { sprite, accessory } = item;
   const worn = useMemo(() => equip(sprite, accessory), [sprite, accessory]);
+  const clip = useMemo(
+    () =>
+      activities.includes(player.anim) && player.anim.id !== "idle"
+        ? renderClip(worn, player.anim)
+        : worn,
+    [worn, player.anim],
+  );
   const items = useMemo(() => [item], [item]);
   useLayoutEffect(() => {
     const el = ref.current!;
@@ -164,7 +172,7 @@ export function Stage({
   const { width, height } = sprite.size;
   // Leaves headroom for the tallest accessory, so equipping never resizes.
   const headroom = (width / 16) * 6;
-  const scale =
+  const normalScale =
     zoom === "auto"
       ? Math.max(
           1,
@@ -177,6 +185,18 @@ export function Stage({
           ),
         )
       : zoom;
+  const scale =
+    clip !== worn && zoom === "auto"
+      ? Math.max(
+          1,
+          Math.floor(
+            Math.min(
+              (box.height - (box.height > 560 ? 208 : 128)) / clip.size.height,
+              (box.width - 24) / clip.size.width,
+            ),
+          ),
+        )
+      : normalScale;
   const idle = sprite.frames.idle;
   const gap = idle.length - 1 - idle.findLastIndex((row) => /[^.]/.test(row));
   const head = idle.findIndex((row) => /[^.]/.test(row));
@@ -187,7 +207,11 @@ export function Stage({
   const wornTall = (worn.size.height - gap - wornHead) * scale;
   const lowest = Math.min(centered, box.height > 560 ? 112 : 66);
   const feet = Math.max(lowest, Math.min(centered, box.height - 64 - wornTall));
-  const bottom = Math.round(feet - gap * scale);
+  const bottom = Math.round(
+    clip === worn
+      ? feet - gap * scale
+      : (box.height - clip.size.height * scale) / 2,
+  );
   const top = box.height - bottom - (height - head) * scale;
 
   return (
@@ -204,7 +228,7 @@ export function Stage({
             style={{ bottom }}
           >
             <Art
-              sprite={worn}
+              sprite={clip}
               pose={player.shown}
               scale={scale}
               flip={player.mirrored}

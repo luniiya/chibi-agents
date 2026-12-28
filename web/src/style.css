@@ -76,7 +76,7 @@ canvas {
   image-rendering: pixelated;
 }
 /* Dark outlines would melt into a dark card without a faint rim. */
-.Dark :is(.agent-grid, .tiles, .sheet, .frames, .character, .card li) canvas {
+.Dark :is(.agent-grid, .tiles, .character, .card li) canvas {
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.5))
     drop-shadow(0 0 1px rgba(255, 255, 255, 0.35));
 }
@@ -757,15 +757,12 @@ h3 {
 }
 /* Selected items share one look: tinted, with a crisp accent edge. */
 .tile[aria-pressed="true"],
-.sheet [aria-pressed="true"],
-.frames [aria-pressed="true"],
 .pack-toggle[aria-pressed="true"] {
   border: 1px solid var(--accent);
   background: var(--tint);
   box-shadow: inset 0 0 0 0.5px var(--accent);
 }
 .tile[aria-pressed="true"] b,
-.sheet [aria-pressed="true"],
 .pack-toggle[aria-pressed="true"] {
   color: var(--accent);
 }
@@ -794,40 +791,23 @@ h3 {
   stroke-width: 3;
 }
 
-/* Character sheet */
-.sheet {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+.activities .tile {
+  align-items: center;
+  padding: 3px 1px 7px;
+  aspect-ratio: 1;
+  width: 100%;
+  min-height: 92px;
+  border-radius: 16px;
 }
-.sheet button {
-  flex-direction: column;
-  gap: 6px;
-  height: auto;
-  padding: 9px 2px 8px;
-  border-color: transparent;
-  background: var(--hover);
-  color: var(--muted);
+.activities .tile b {
   font-size: 11px;
-  animation: tile 0.36s var(--out) backwards;
-  animation-delay: calc(min(var(--i), 14) * 14ms);
 }
-.cell {
-  display: grid;
-  place-items: center;
-  height: 38px;
+.activities canvas {
+  max-width: 100%;
+  object-fit: contain;
 }
-.frames {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-  gap: 6px;
-  margin-top: 10px;
-}
-.frames button {
-  height: 46px;
-  padding: 0;
-  border-color: transparent;
-  background: var(--hover);
+.tabbar button:nth-of-type(3) {
+  flex-grow: 1.45;
 }
 .card-head + .note {
   margin-top: 0;
@@ -1408,9 +1388,6 @@ main.gallery > .toasts {
 @media (min-width: 560px) and (max-width: 860px) {
   .tiles {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .sheet {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
   .swatches {
     grid-template-columns: repeat(10, minmax(0, 1fr));

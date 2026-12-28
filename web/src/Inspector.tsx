@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import type { Accessory, Sprite } from "../../scripts/schema";
 import { accessories, accessoryIcon } from "./accessories";
+import { groups, renderClip } from "./activities";
+import { equip } from "./accessories";
 import { Art, fit } from "./Art";
 import type { Choice } from "./export";
 import { PromptButton, PromptPreview, ZipButton } from "./ExportActions";
@@ -199,44 +201,11 @@ export function Inspector({
     </a>
   );
 
-  const counts = countLabels(sprite);
-  const sheet = (
-    <Card
-      title="Character sheet"
-      aside={
-        <small>
-          {counts.animations} · {counts.frames}
-        </small>
-      }
-    >
-      <div className="sheet">
-        {player.animations.map((a, i) => (
-          <button
-            key={a.id}
-            style={at(i)}
-            aria-pressed={a.id === player.animId}
-            title={
-              a.flip
-                ? "Mirrored from Walk ←"
-                : a.frames.length + (a.frames.length > 1 ? " frames" : " frame")
-            }
-            onClick={() => player.pickAnimation(a)}
-          >
-            <span className="cell">
-              <Art
-                sprite={sprite}
-                pose={player.playing ? frameAt(a, player.tick) : a.frames[0]}
-                scale={fit(sprite, 1)}
-                flip={a.flip}
-              />
-            </span>
-            {a.label}
-          </button>
-        ))}
-      </div>
-    </Card>
-  );
-
+  const previews = useMemo(() => {
+    if (tab !== "Animations") return [];
+    const worn = equip(sprite, item.accessory);
+    return player.animations.map((a) => ({ a, clip: renderClip(worn, a) }));
+  }, [sprite, item.accessory, tab, player.animations]);
   const panels: Record<Tab, () => ReactNode> = {
     Agents: () => (
       <>
@@ -291,7 +260,6 @@ export function Inspector({
             </p>
           )}
         </Card>
-        {sheet}
       </>
     ),
     Variant: () => (
@@ -307,13 +275,7 @@ export function Inspector({
                 index={i}
                 active={v.id === sprite.id}
                 label={variantLabel(agent, v)}
-                note={
-                  <>
-                    {countLabels(v).animations}
-                    <br />
-                    {countLabels(v).frames}
-                  </>
-                }
+                note={countLabels(v).animations}
                 badge={packed.includes(v.id)}
                 onClick={() => onVariant(v.id)}
               >
@@ -327,12 +289,33 @@ export function Inspector({
             {contribute("Add variant", agent.variants.length)}
           </div>
         </Card>
-        {sheet}
       </>
     ),
-    Poses: () => (
+    Animations: () => (
       <>
-        {sheet}
+        {Object.entries(groups).map(([title, ids]) => (
+          <Card key={title} title={title} aside={<small>{ids.length}</small>}>
+            <div className="tiles activities">
+              {previews
+                .filter(({ a }) => ids.includes(a.id))
+                .map(({ a, clip }, i) => (
+                  <Tile
+                    key={a.id}
+                    label={a.label}
+                    index={i}
+                    active={player.animId === a.id}
+                    onClick={() => player.pickAnimation(a)}
+                  >
+                    <Art
+                      sprite={clip}
+                      pose={frameAt(a, player.tick)}
+                      scale={fit(sprite, 1)}
+                    />
+                  </Tile>
+                ))}
+            </div>
+          </Card>
+        ))}
         <Card title="Preview">
           <div className="setting">
             Speed
@@ -365,22 +348,6 @@ export function Inspector({
               onChange={(e) => onGrid(e.target.checked)}
             />
           </label>
-        </Card>
-        <Card title="Native frames" aside={<small>{counts.frames}</small>}>
-          <p className="note">Click a frame to hold it and export it.</p>
-          <div className="frames">
-            {Object.keys(sprite.frames).map((k) => (
-              <button
-                key={k}
-                title={k}
-                aria-label={"Frame " + k}
-                aria-pressed={k === player.shown}
-                onClick={() => player.pickFrame(k)}
-              >
-                <Art sprite={sprite} pose={k} scale={fit(sprite, 1)} />
-              </button>
-            ))}
-          </div>
         </Card>
       </>
     ),
@@ -479,9 +446,8 @@ export function Inspector({
           </div>
           <PromptPreview items={items} />
           <p className="note">
-            The ZIP has <code>{item.pose}</code>
-            {item.flip && " (mirrored)"} as PNG at 1×, 4× and 8×, every frame in{" "}
-            <code>sprite.json</code>, and the MIT license.
+            Includes {player.anim.label} as a PNG strip with timing, a still at
+            1×, 4× and 8×, sprite JSON and the MIT license.
           </p>
         </Card>
         <Card
@@ -524,7 +490,12 @@ export function Inspector({
               <ul>
                 {packItems.map(({ sprite: s, pose, flip, accessory }) => (
                   <li key={s.id}>
-                    <Art sprite={s} pose={pose} flip={flip} scale={fit(s, 1)} />
+                    <Art
+                      sprite={s}
+                      pose={s.frames[pose] ? pose : "idle"}
+                      flip={flip}
+                      scale={fit(s, 1)}
+                    />
                     <span>
                       {s.name}
                       <small>
@@ -572,7 +543,7 @@ export function Inspector({
       </span>,
     ],
     ["Variant", <Layers />],
-    ["Poses", <PersonStanding />],
+    ["Animations", <PersonStanding />],
     ["Accessories", <Shirt />],
     ["Colors", <Palette />],
     [
@@ -619,15 +590,11 @@ function Transport({ player }: { player: Player }) {
   const step = (tick % length) + 1;
   const toggleMotion = (m: Motion) =>
     player.setMotion(player.motion === m ? "native" : m);
-  const sleep = player.animations.find((a) => a.id === "sleep");
+  const sleep = player.animations.find((a) => a.id === "sleeping");
   return (
     <div className="transport">
       <div className="now">
         <b>{anim.label}</b>
-        <span>
-          Frame {Math.max(0, anim.frames.indexOf(player.shown)) + 1} of{" "}
-          {anim.frames.length}
-        </span>
         <small>
           {(step * seconds).toFixed(1)} / {(length * seconds).toFixed(1)} s
         </small>
@@ -671,10 +638,10 @@ function Transport({ player }: { player: Player }) {
         ))}
         {sleep && (
           <button
-            aria-pressed={anim.id === "sleep"}
+            aria-pressed={anim.id === "sleeping"}
             onClick={() =>
               player.pickAnimation(
-                anim.id === "sleep"
+                anim.id === "sleeping"
                   ? player.animations.find((a) => a.id === "idle")!
                   : sleep,
               )

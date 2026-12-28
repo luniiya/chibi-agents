@@ -1,3 +1,4 @@
+import { accessories } from "./accessories";
 import { Gallery } from "./Gallery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -111,8 +112,8 @@ function App({ originals }: { originals: Sprite[] }) {
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   }
   const summary = useMemo(() => {
-    const { animations, frames } = countLabels(...originals);
-    return `Open-source library: ${originals.length} sprites, ${animations}, ${frames}. MIT licensed.`;
+    const { animations } = countLabels(...originals);
+    return `Open-source library: ${originals.length} sprites, ${animations}, ${accessories.length} accessories. MIT licensed.`;
   }, [originals]);
   const player = usePlayer(item, change, !gallery, opened?.view);
   const packItems = useMemo(

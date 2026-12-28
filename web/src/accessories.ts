@@ -102,7 +102,7 @@ function wornPixels(sprite: Sprite, accessory: Accessory, pose: string) {
 }
 
 /** Gives every color a palette key that is not taken yet. */
-function inkFor(palette: Record<string, string>) {
+export function inkFor(palette: Record<string, string>) {
   const keys = new Map<string, string>();
   return (color: string) => {
     if (!keys.has(color)) {

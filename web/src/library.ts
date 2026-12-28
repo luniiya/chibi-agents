@@ -1,3 +1,4 @@
+import { activities } from "./activities";
 import type { Sprite } from "../../scripts/schema";
 
 export type Category = Sprite["category"];
@@ -152,10 +153,7 @@ export function countLabels(...sprites: Sprite[]) {
   const sum = (count: (s: Sprite) => number) =>
     sprites.reduce((n, s) => n + count(s), 0);
   return {
-    animations: plural(
-      sum((s) => animationsOf(s).length),
-      "animation",
-    ),
+    animations: plural(sprites.length * activities.length, "animation"),
     frames: plural(
       sum((s) => Object.keys(s.frames).length),
       "frame",

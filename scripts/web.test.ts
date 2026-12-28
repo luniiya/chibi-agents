@@ -1,3 +1,4 @@
+import { activities, renderClip, tickMs } from "../web/src/activities";
 import { describe, test, expect } from "bun:test";
 import { strFromU8, strToU8, unzipSync } from "fflate";
 import { spriteSchema, type Sprite } from "./schema";
@@ -171,7 +172,9 @@ test("all 15 sprites stand still and blink for just one idle tick", () => {
         s.category === "classic" ? [4, 9, 3, 12] : [14, 18, 5, 25];
       const outsideEyes = (rows: string[]) =>
         rows.map((row, y) =>
-          y < top || y > bottom ? row : row.slice(0, left) + row.slice(right + 1),
+          y < top || y > bottom
+            ? row
+            : row.slice(0, left) + row.slice(right + 1),
         );
       expect(outsideEyes(closed), label).toEqual(outsideEyes(open));
     }
@@ -321,4 +324,67 @@ describe("playground", () => {
     expect(far.gesture?.kind).toBe("sparkle");
     expect(run(far, 2).gesture).toBeNull();
   });
+});
+
+test("every expressive clip moves and stays on its pixel grid with each accessory and custom colors", () => {
+  expect(activities).toHaveLength(20);
+  for (const s of sprites) {
+    const key = Object.keys(s.palette)[0];
+    const edited = { ...s, palette: { ...s.palette, [key]: "#123456" } };
+    for (const accessory of [undefined, ...accessories]) {
+      const worn = equip(edited, accessory);
+      const signatures = new Set<string>();
+      for (const a of activities) {
+        const clip = renderClip(worn, a);
+        expect(clip.palette[key]).toBe("#123456");
+        const drawings = a.frames.map((f) => clip.frames[f].join(""));
+        expect(new Set(drawings).size).toBeGreaterThan(1);
+        signatures.add(drawings.join(""));
+        expect(
+          Object.values(clip.frames).every(
+            (rows) =>
+              rows.length === clip.size.height &&
+              rows.every((row) => row.length === clip.size.width),
+          ),
+        ).toBe(true);
+        expect(
+          [...new Set(drawings.join(""))].every(
+            (k) => k === "." || !!clip.palette[k],
+          ),
+        ).toBe(true);
+      }
+      expect(signatures.size).toBe(20);
+    }
+  }
+}, 15000);
+
+test("ZIP strip and prompt use the same dressed animation as the player", async () => {
+  const item = {
+    sprite: sprite("codex-classic"),
+    pose: "wizard4",
+    accessory: accessories[0],
+    zoom: 4,
+  };
+  const anim = activities.find((a) => a.id === "wizard")!;
+  const clip = renderClip(equip(item.sprite, item.accessory), anim);
+  const files = unzipSync(
+    await makeZip([item], "MIT", async ({ sprite, pose }) =>
+      strToU8(sprite.frames[pose].join("\n")),
+    ),
+  );
+  const read = (name: string) => strFromU8(files["codex-classic/" + name]);
+  expect(read("wizard.png")).toBe(
+    clip.frames.wizard1
+      .map((_, y) => anim.frames.map((f) => clip.frames[f][y]).join(""))
+      .join("\n"),
+  );
+  expect(JSON.parse(read("sprite.json"))).toEqual(clip);
+  expect(JSON.parse(read("animation.json"))).toEqual({
+    id: "wizard",
+    tickMs,
+    frames: anim.frames,
+    sequence: anim.sequence,
+  });
+  expect(promptFor([item])).toContain(read("animation.json"));
+  expect(promptFor([item])).toContain(JSON.stringify(clip));
 });

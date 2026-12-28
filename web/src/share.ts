@@ -1,3 +1,4 @@
+import { activities } from "./activities";
 import type { Sprite } from "../../scripts/schema";
 import { accessories } from "./accessories";
 import type { Choice } from "./export";
@@ -23,7 +24,7 @@ export type Route =
       play: boolean;
     };
 export type Tab =
-  "Agents" | "Variant" | "Poses" | "Accessories" | "Colors" | "Export";
+  "Agents" | "Variant" | "Animations" | "Accessories" | "Colors" | "Export";
 
 const accessoryCodes: Record<string, string> = {
   sprout: "s",
@@ -36,6 +37,25 @@ const accessoryCodes: Record<string, string> = {
 // Animation and motion letters must not overlap.
 const animCodes: Record<string, string> = {
   idle: "",
+  typing: "T",
+  thinking: "H",
+  ultrathink: "V",
+  debugging: "D",
+  wizard: "Z",
+  compacting: "C",
+  building: "B",
+  juggling: "J",
+  conducting: "O",
+  carrying: "Y",
+  happy: "h",
+  reading: "e",
+  coffee: "c",
+  yawn: "y",
+  sleeping: "S",
+  alert: "A",
+  error: "E",
+  annoyed: "N",
+  celebrate: "P",
   idle_left: "L",
   idle_right: "R",
   idle_up: "U",
@@ -65,7 +85,7 @@ const packPaths: Record<Filter, string> = {
 const tabPaths: Record<Tab, string> = {
   Agents: "",
   Variant: "variant",
-  Poses: "poses",
+  Animations: "animations",
   Accessories: "accessories",
   Colors: "colors",
   Export: "export",
@@ -133,10 +153,12 @@ export function decodeView(
   code: string,
 ): { view: View; pose: string; flip?: boolean } | undefined {
   const [, name, letter = "", suffix = ""] =
-    code.match(/^(?:([a-z_]+)\.|([LRUwWkdlrusta]?))([nbofv]|[1-9]\d?)?$/) ?? [];
+    code.match(
+      /^(?:([a-z_]+)\.|([LRUwWkdlrustaTHVDZCBJOYhecySAENP]?))([nbofv]|[1-9]\d?)?$/,
+    ) ?? [];
   if (name === undefined && !letter && !suffix) return;
   const id = name ?? keyOf(animCodes, letter);
-  const anim = [...animationsOf(sprite), allFrames(sprite)].find(
+  const anim = [...activities, ...animationsOf(sprite), allFrames(sprite)].find(
     (a) => a.id === id,
   );
   if (!anim) return;
@@ -183,7 +205,7 @@ export function parseRoute(
   const read = (key: string) => params.get(key) ?? "";
   const [id, sub, ...rest] = pathname.split("/").filter(Boolean);
   const original = sprites.find((s) => s.id === id);
-  const tab = keyOf(tabPaths, sub ?? "");
+  const tab = sub === "poses" ? "Animations" : keyOf(tabPaths, sub ?? "");
   const play = sub === "play";
   if (!original || rest.length || !(tab || play))
     return {

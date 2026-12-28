@@ -1,3 +1,4 @@
+import { activities, renderClip, tickMs } from "./activities";
 import { makeZip } from "./archive";
 import type { Accessory, Sprite } from "../../scripts/schema";
 import license from "../../LICENSE?raw";
@@ -12,14 +13,25 @@ export type Choice = {
   accessory?: Accessory;
 };
 /** The choice as exported: accessories are drawn into every frame. */
-export const composed = (item: Choice): Choice => ({
-  ...item,
-  sprite: equip(item.sprite, item.accessory),
-});
+export function composed(item: Choice) {
+  const worn = equip(item.sprite, item.accessory);
+  const anim = activities.find((a) => a.frames.includes(item.pose));
+  if (!anim) return { ...item, sprite: worn };
+  return {
+    ...item,
+    sprite: anim.id === "idle" ? worn : renderClip(worn, anim),
+    animation: {
+      id: anim.id,
+      tickMs,
+      frames: anim.frames,
+      sequence: anim.sequence,
+    },
+  };
+}
 export function promptFor(items: Choice[]) {
   return `Implement these pixel sprites in the existing codebase. Inspect the stack and styling first. Use a reusable React component if available, otherwise plain HTML/CSS and Canvas. Add a visible example and verify it renders.
 
-Each entry contains a sprite.json object, initial pose and integer zoom. If flip is true, mirror that pose horizontally. If accessory is present, it is already drawn into every frame of sprite, so do not draw it again; its source layers are included for reference. Preserve every row and palette value exactly. Use size.width and size.height as native canvas dimensions. For each frame row y and column x, leave "." transparent and paint each other character as one pixel using its palette hex color. Clear between frames. Set ctx.imageSmoothingEnabled = false and CSS image-rendering: pixelated. Scale both dimensions by zoom without fractional positioning. Provide an accessible name. Support frame selection and optional looping of numbered variants of the same pose. Respect reduced motion. Keep the data local and retain the MIT license below.
+Each entry contains a sprite.json object, initial pose and integer zoom. If flip is true, mirror that pose horizontally. If accessory is present, it is already drawn into every frame of sprite, so do not draw it again; its source layers are included for reference. Preserve every row and palette value exactly. Use size.width and size.height as native canvas dimensions. For each frame row y and column x, leave "." transparent and paint each other character as one pixel using its palette hex color. Clear between frames. Set ctx.imageSmoothingEnabled = false and CSS image-rendering: pixelated. Scale both dimensions by zoom without fractional positioning. Provide an accessible name. Loop animation.sequence every animation.tickMs milliseconds, using each zero-based index to look up a pose in animation.frames and then its rows in sprite.frames. Start on the chosen pose. Respect reduced motion. Keep the data local and retain the MIT license below.
 
 ${JSON.stringify(items.map(composed))}
 

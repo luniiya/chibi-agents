@@ -9,7 +9,7 @@ import {
 } from "./library";
 import { reducedMotion } from "./motion";
 
-const TICK_MS = 200;
+import { activities, tickMs as TICK_MS } from "./activities";
 export const motions = {
   native: "Native",
   bounce: "Idle bounce",
@@ -54,16 +54,23 @@ export function usePlayer(
     anim: string;
     motion?: Motion;
   } | null>(initial ? { sprite: sprite.id, ...initial } : null);
-  const animations = useMemo(
-    () => [...animationsOf(sprite), allFrames(sprite)],
-    [sprite],
-  );
+  const animations = activities;
   // A selection only counts for the sprite it was made on.
   const current = selection?.sprite === sprite.id ? selection : null;
   const animId = current?.anim ?? (flip ? "walk_right" : baseOf(pose));
-  const anim = animations.find((a) => a.id === animId)!;
+  const anim = useMemo(
+    () =>
+      animations.find((a) => a.id === animId) ??
+      [...animationsOf(sprite), allFrames(sprite)].find(
+        (a) => a.id === animId,
+      ) ??
+      activities.find((a) => a.id === "idle")!,
+    [animations, animId, sprite],
+  );
   const defaultMotion =
-    anim.frames.length === 1 && !animId.startsWith("idle") ? "bounce" : "native";
+    anim.frames.length === 1 && !animId.startsWith("idle")
+      ? "bounce"
+      : "native";
   const motion = current?.motion ?? defaultMotion;
 
   useEffect(() => {
@@ -76,9 +83,10 @@ export function usePlayer(
   const loops = Math.floor(tick / anim.sequence.length);
   useEffect(() => {
     if (!auto || !playing || loops < 2) return;
-    const list = animations.filter((a) => a.id !== "all");
+    const list = animations;
     const next = list[(list.indexOf(anim) + 1) % list.length];
     setSelection({ sprite: sprite.id, anim: next.id });
+    onChange({ pose: next.frames[0], flip: undefined });
     setTick(0);
   }, [auto, playing, loops, animations, anim, sprite.id]);
 
@@ -145,12 +153,6 @@ export function usePlayer(
       setTick(0);
       setPlaying(true);
       onChange({ pose: a.frames[0], flip: a.flip });
-    },
-    pickFrame(frame: string) {
-      setAuto(false);
-      setSelection({ sprite: sprite.id, anim: baseOf(frame) });
-      setPlaying(false);
-      onChange({ pose: frame, flip: undefined });
     },
   };
 }

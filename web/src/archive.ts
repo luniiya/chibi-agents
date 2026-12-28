@@ -6,11 +6,31 @@ export async function makeZip(
   encode: (item: Choice, scale: number) => Promise<Uint8Array>,
 ) {
   const files: Zippable = { LICENSE: strToU8(license) };
-  for (const item of items.map(composed)) {
+  for (const source of items) {
+    const item = composed(source);
     const root = item.sprite.id + "/";
     files[root + "sprite.json"] = strToU8(
       JSON.stringify(item.sprite, null, 2) + "\n",
     );
+    if ("animation" in item) {
+      const a = item.animation;
+      files[root + "animation.json"] = strToU8(JSON.stringify(a));
+      const rows = item.sprite.frames[a.frames[0]].map((_, y) =>
+        a.frames.map((f) => item.sprite.frames[f][y]).join(""),
+      );
+      const size = {
+        width: item.sprite.size.width * a.frames.length,
+        height: item.sprite.size.height,
+      };
+      files[root + a.id + ".png"] = await encode(
+        {
+          ...item,
+          pose: "strip",
+          sprite: { ...item.sprite, size, frames: { strip: rows } },
+        },
+        1,
+      );
+    }
     if (item.accessory)
       files[root + "accessory.json"] = strToU8(
         JSON.stringify(item.accessory, null, 2) + "\n",

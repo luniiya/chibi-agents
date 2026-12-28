@@ -1,6 +1,6 @@
 # Chibi Agents
 
-**An open-source pixel-art sprite library for AI agents.** 15 sprites cover 11 agents, with 146 animations, 312 frames and 6 wearable accessories. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
+**An open-source pixel-art sprite library for AI agents.** 15 sprites, 300 animations, 6 accessories. Each of the 5 Classic Mascots and 10 Pastel Chibis has 20 expressive animations. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
 
 [Run the demo](#run-the-demo) · [Pastel Chibis](#pastel-chibis) · [Classic Mascots](#classic-mascots) · [Contribute a sprite](CONTRIBUTING.md) · [MIT](LICENSE)
 
@@ -33,11 +33,11 @@ Visit [http://localhost:7271](http://localhost:7271). Run `bun run validate` for
 ### Customize and export
 
 - **Pick** an agent in the gallery to open Studio, then switch between its Pastel Chibi and Classic Mascot variants where both exist.
-- **Animate** any pose from the character sheet, or hold a single frame. Zoom, speed and backdrop are under Poses.
+- **Animate** your character in **Animations**. Pick a live tile under Working or Moods, then adjust speed, zoom and backdrop below the tiles.
 - **Dress up** with an accessory and click any color to change it. Edits last until you reset or reload.
-- **Share** a short link that restores the character, accessory, colors and pose. Everything lives in the URL, for example `/deepseek?a=s`.
+- **Share** a short link that restores the character, accessory, colors and animation. Everything lives in the URL, for example `/deepseek?a=s`.
 - **Play in Mini-Office** to walk your character around with WASD, arrow keys, a tap or the on-screen pad. Press E at the desk or couch.
-- **Export** a ZIP or a codebase prompt for one character, or collect several in a pack. A ZIP has the MIT license and a folder per sprite with every frame in `sprite.json` and the chosen frame at 1×, 4× and 8×. Accessories are drawn into every frame and included as `accessory.json`.
+- **Export** a ZIP or a codebase prompt for one character, or collect several in a pack. A ZIP has the MIT license and a folder per sprite with frames in `sprite.json`, a horizontal PNG strip of the selected animation, playback order and timing in `animation.json`, and the chosen frame at 1×, 4× and 8×. Accessories are drawn into every frame and included as `accessory.json`.
 
 ### Links
 
@@ -45,10 +45,10 @@ Visit [http://localhost:7271](http://localhost:7271). Run `bun run validate` for
 |:--|:--|
 | `/`, `/classic`, `/pastel`, `/all` | Gallery, by pack |
 | `/<spriteId>` | Studio |
-| `/<spriteId>/poses`, `/accessories`, `/colors`, `/export`, `/variant` | Studio on that tab |
+| `/<spriteId>/animations`, `/accessories`, `/colors`, `/export`, `/variant` | Studio on that tab |
 | `/<spriteId>/play` | Mini-Office |
 
-Studio and Mini-Office links take three optional parameters: `a` for the accessory, `p` for the pose and `c` for changed colors.
+Studio and Mini-Office links take three optional parameters: `a` for the accessory, `p` for the animation and `c` for changed colors.
 
 Prompts embed full grids and palettes. Keep packs small if your coding tool has a limited context window.
 
@@ -88,6 +88,10 @@ Sprout, Star Clip, Round Glasses, Kawaii Bow, Cat Ears and Mini Halo fit every s
 ## Add Your Agent (Contribute via PR)
 
 Copy a matching `sprite.json` into `agents/<your-agent>/`, change its metadata, palette and frames, then run `bun run build:sprites`. Commit the generated previews, manifest and banners with your sprite. See the [contribution guide](CONTRIBUTING.md) for grid rules and a checklist.
+
+## Credits
+
+The Studio activities were inspired by [KebeliSamet0/clawd](https://github.com/KebeliSamet0/clawd) (MIT License). See [CREDITS.md](CREDITS.md) for attribution and license text.
 
 ## License
 
