@@ -1,0 +1,192 @@
+import type { Facing } from "./library";
+
+/** Playground rules, free of any drawing. Positions are feet, in room pixels. */
+export type SpotId = "desk" | "couch";
+export type Point = { x: number; y: number };
+export type Room = {
+  w: number;
+  h: number;
+  /** Where the back wall meets the floor. */
+  wall: number;
+  /** Lowest row the feet can reach. */
+  floor: number;
+  spots: Record<SpotId, { seat: Point; approach: Point; w: number }>;
+};
+export type Gesture = "sparkle" | "wave";
+export type State = Point & {
+  facing: Facing;
+  moving: boolean;
+  seat: SpotId | null;
+  hop: { from: Point; to: Point; t: number } | null;
+  gesture: { kind: Gesture; t: number } | null;
+  target: (Point & { spot?: SpotId }) | null;
+};
+
+const SPEED = 64;
+const HOP_SECONDS = 0.28;
+const GESTURE_SECONDS = 1.6;
+const REACH = 26;
+const MARGIN = 16;
+
+export function makeRoom(w: number, h: number, reserve = 6): Room {
+  const floor = h - reserve;
+  const wall = Math.round(floor * 0.38);
+  const spot = (at: number, width: number) => {
+    const x = Math.round(w * at);
+    return {
+      seat: { x, y: wall + 15 },
+      approach: { x, y: Math.min(floor, wall + 38) },
+      w: width,
+    };
+  };
+  return {
+    w,
+    h,
+    wall,
+    floor,
+    spots: { desk: spot(0.26, 54), couch: spot(0.73, 62) },
+  };
+}
+
+const clampTo = (room: Room, p: Point): Point => ({
+  x: Math.min(room.w - MARGIN, Math.max(MARGIN, p.x)),
+  y: Math.min(room.floor, Math.max(Math.min(room.floor, room.wall + 34), p.y)),
+});
+
+export function spawn(room: Room): State {
+  return {
+    ...clampTo(room, { x: room.w / 2, y: (room.wall + room.floor) / 2 + 14 }),
+    facing: "down",
+    moving: false,
+    seat: null,
+    hop: null,
+    gesture: null,
+    target: null,
+  };
+}
+
+/** Keeps the character in place when the room changes size. */
+export function refit(s: State, from: Room, to: Room): State {
+  const p = s.seat
+    ? to.spots[s.seat].seat
+    : clampTo(to, { x: (s.x / from.w) * to.w, y: (s.y / from.h) * to.h });
+  return { ...s, ...p, hop: null, target: null, moving: false };
+}
+
+function hopTo(s: State, to: Point): State {
+  return {
+    ...s,
+    ...to,
+    hop: { from: { x: s.x, y: s.y }, to, t: 0 },
+    facing: "down",
+    moving: false,
+    target: null,
+    gesture: null,
+  };
+}
+const stand = (s: State, room: Room): State =>
+  s.seat ? { ...hopTo(s, room.spots[s.seat].approach), seat: null } : s;
+
+export function walkTo(s: State, room: Room, point: Point): State {
+  return { ...stand(s, room), gesture: null, target: clampTo(room, point) };
+}
+
+export function useSpot(s: State, room: Room, spot: SpotId): State {
+  if (s.seat === spot) return s;
+  return {
+    ...stand(s, room),
+    gesture: null,
+    target: { ...room.spots[spot].approach, spot },
+  };
+}
+
+export function gesture(s: State, room: Room, kind: Gesture): State {
+  return {
+    ...stand(s, room),
+    moving: false,
+    target: null,
+    facing: "down",
+    gesture: { kind, t: 0 },
+  };
+}
+
+export function nearbySpot(s: State, room: Room): SpotId | null {
+  if (s.seat) return null;
+  for (const id of ["desk", "couch"] as const) {
+    const { approach } = room.spots[id];
+    if (Math.hypot(s.x - approach.x, s.y - approach.y) < REACH) return id;
+  }
+  return null;
+}
+
+/** E or Space: get up, use what is in reach, or sparkle. */
+export function interact(s: State, room: Room): State {
+  if (s.seat) return stand(s, room);
+  const spot = nearbySpot(s, room);
+  return spot ? useSpot(s, room, spot) : gesture(s, room, "sparkle");
+}
+
+/** The furniture under a point, if any. */
+export function spotAt(room: Room, p: Point): SpotId | null {
+  for (const id of ["desk", "couch"] as const) {
+    const { seat, w } = room.spots[id];
+    if (
+      Math.abs(p.x - seat.x) <= w / 2 &&
+      p.y > seat.y - 34 &&
+      p.y < seat.y + 14
+    )
+      return id;
+  }
+  return null;
+}
+
+function facingOf(dx: number, dy: number): Facing {
+  if (Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? "left" : "right";
+  return dy < 0 ? "up" : "down";
+}
+
+export function step(s: State, room: Room, input: Point, dt: number): State {
+  if (s.hop) {
+    const t = s.hop.t + dt / HOP_SECONDS;
+    return { ...s, hop: t < 1 ? { ...s.hop, t } : null };
+  }
+  const steering = input.x !== 0 || input.y !== 0;
+  if (steering && s.seat) return stand(s, room);
+  if (s.gesture && !steering) {
+    const t = s.gesture.t + dt / GESTURE_SECONDS;
+    return { ...s, gesture: t < 1 ? { ...s.gesture, t } : null };
+  }
+  const target = steering ? null : s.target;
+  const dx = target ? target.x - s.x : input.x;
+  const dy = target ? target.y - s.y : input.y;
+  const distance = Math.hypot(dx, dy);
+  if (!steering && !target) return s.moving ? { ...s, moving: false } : s;
+  const reach = SPEED * dt;
+  if (target && distance <= reach) {
+    const arrived = { ...s, x: target.x, y: target.y, target: null };
+    return target.spot
+      ? { ...hopTo(arrived, room.spots[target.spot].seat), seat: target.spot }
+      : { ...arrived, moving: false };
+  }
+  return {
+    ...s,
+    ...clampTo(room, {
+      x: s.x + (dx / distance) * reach,
+      y: s.y + (dy / distance) * reach,
+    }),
+    facing: facingOf(dx, dy),
+    moving: true,
+    gesture: null,
+    target,
+  };
+}
+
+/** Where the feet are drawn, including the arc of a hop. */
+export function drawnAt({ x, y, hop }: State): Point {
+  if (!hop) return { x: Math.round(x), y: Math.round(y) };
+  const { from, to, t } = hop;
+  return {
+    x: Math.round(from.x + (to.x - from.x) * t),
+    y: Math.round(from.y + (to.y - from.y) * t - Math.sin(Math.PI * t) * 12),
+  };
+}

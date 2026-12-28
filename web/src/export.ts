@@ -1,19 +1,32 @@
 import { makeZip } from "./archive";
-import type { Sprite } from "../../scripts/schema";
+import type { Accessory, Sprite } from "../../scripts/schema";
 import license from "../../LICENSE?raw";
+import { equip } from "./accessories";
 import { pixels } from "./pixels";
-export type Choice = { sprite: Sprite; pose: string; zoom: number };
+export type Choice = {
+  sprite: Sprite;
+  pose: string;
+  zoom: number;
+  /** Mirror the pose horizontally, for directions without native frames. */
+  flip?: boolean;
+  accessory?: Accessory;
+};
+/** The choice as exported: accessories are drawn into every frame. */
+export const composed = (item: Choice): Choice => ({
+  ...item,
+  sprite: equip(item.sprite, item.accessory),
+});
 export function promptFor(items: Choice[]) {
   return `Implement these pixel sprites in the existing codebase. Inspect the stack and styling first. Use a reusable React component if available, otherwise plain HTML/CSS and Canvas. Add a visible example and verify it renders.
 
-Each entry contains a sprite.json object, initial pose and integer zoom. Preserve every row and palette value exactly. Use size.width and size.height as native canvas dimensions. For each frame row y and column x, leave "." transparent and paint each other character as one pixel using its palette hex color. Clear between frames. Set ctx.imageSmoothingEnabled = false and CSS image-rendering: pixelated. Scale both dimensions by zoom without fractional positioning. Provide an accessible name. Support frame selection and optional looping of numbered variants of the same pose. Respect reduced motion. Keep the data local and retain the MIT license below.
+Each entry contains a sprite.json object, initial pose and integer zoom. If flip is true, mirror that pose horizontally. If accessory is present, it is already drawn into every frame of sprite, so do not draw it again; its source layers are included for reference. Preserve every row and palette value exactly. Use size.width and size.height as native canvas dimensions. For each frame row y and column x, leave "." transparent and paint each other character as one pixel using its palette hex color. Clear between frames. Set ctx.imageSmoothingEnabled = false and CSS image-rendering: pixelated. Scale both dimensions by zoom without fractional positioning. Provide an accessible name. Support frame selection and optional looping of numbered variants of the same pose. Respect reduced motion. Keep the data local and retain the MIT license below.
 
-${JSON.stringify(items)}
+${JSON.stringify(items.map(composed))}
 
 ${license}`;
 }
-export function canvasFor({ sprite, pose }: Choice, scale: number) {
-  const { width, height, data } = pixels(sprite, pose, scale);
+export function canvasFor({ sprite, pose, flip }: Choice, scale: number) {
+  const { width, height, data } = pixels(sprite, pose, scale, flip);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -39,7 +52,7 @@ export async function download(items: Choice[]) {
   const a = document.createElement("a");
   a.href = url;
   a.download =
-    (items.length === 1 ? items[0].sprite.id : "chibi-agents") + ".zip";
+    (items.length === 1 ? items[0].sprite.id : "chibi-agents-pack") + ".zip";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

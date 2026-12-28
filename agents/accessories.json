@@ -1,0 +1,355 @@
+{
+  "accessories": [
+    {
+      "id": "sprout",
+      "name": "Sprout",
+      "palette": {
+        "G": "#2c7a45",
+        "l": "#a4ec7c",
+        "g": "#5cc45f"
+      },
+      "layers": [
+        {
+          "at": "tuft",
+          "dx": -4,
+          "dy": -6,
+          "rows": [
+            ".GG...GG.",
+            "GllG.GllG",
+            "GlggGglgG",
+            ".GGgGgGG.",
+            "...GgG...",
+            "....G...."
+          ],
+          "alt": [
+            "......GG.",
+            ".GG..GllG",
+            "GllGGglgG",
+            "GlggGgGG.",
+            ".GGGgG...",
+            "....G...."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "star_clip",
+      "name": "Star Clip",
+      "palette": {
+        "a": "#a8641c",
+        "Y": "#ffd34d",
+        "y": "#ffec9e",
+        "O": "#f5a92e"
+      },
+      "layers": [
+        {
+          "at": "pin",
+          "dx": -1,
+          "dy": -4,
+          "rows": [
+            "...a...",
+            "..aYa..",
+            "aayyYaa",
+            "aYyYYOa",
+            ".aYYOa.",
+            ".aOaOa.",
+            ".aa.aa."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "round_glasses",
+      "name": "Round Glasses",
+      "palette": {
+        "#": "#33264a"
+      },
+      "brightPalette": {
+        "#": "#ff6b7f"
+      },
+      "layers": [
+        {
+          "at": "eye_left",
+          "dx": -2,
+          "dy": -2,
+          "rows": [".###.", "#...#", "#...#", "#...#", ".###."],
+          "views": ["front", "side"]
+        },
+        {
+          "at": "eye_right",
+          "dx": -2,
+          "dy": -2,
+          "rows": [".###.", "#...#", "#...#", "#...#", ".###."],
+          "views": ["front", "side"]
+        },
+        {
+          "at": "bridge",
+          "dx": 0,
+          "dy": -1,
+          "rows": ["#"],
+          "views": ["front", "side"]
+        },
+        {
+          "at": "eye_left",
+          "dx": -5,
+          "dy": -1,
+          "rows": ["###"],
+          "views": ["side"]
+        }
+      ]
+    },
+    {
+      "id": "kawaii_bow",
+      "name": "Kawaii Bow",
+      "palette": {
+        "m": "#b03a6e",
+        "P": "#ffa6cd",
+        "p": "#f57fb3",
+        "W": "#fff0f7",
+        "R": "#e85a98",
+        "B": "#ff8fb4"
+      },
+      "layers": [
+        {
+          "at": "pin",
+          "dx": -5,
+          "dy": -4,
+          "rows": [
+            ".......mmm.",
+            ".mmm..mWPPm",
+            "mWPPmRRpPPm",
+            "mPPpRRRpPPm",
+            "mPPpRm.mpPm",
+            "mPpm....mm.",
+            ".mm........"
+          ]
+        },
+        {
+          "at": "eye_left",
+          "dx": -2,
+          "rows": ["BB"],
+          "dy": 2,
+          "views": ["front", "side"],
+          "icon": false
+        },
+        {
+          "at": "eye_right",
+          "dx": 1,
+          "rows": ["BB"],
+          "dy": 2,
+          "views": ["front", "side"],
+          "icon": false
+        }
+      ]
+    },
+    {
+      "id": "cat_ears",
+      "name": "Cat Ears",
+      "palette": {
+        "K": "#3a2c4f",
+        "f": "#d9c8f7",
+        "i": "#ff9ec4"
+      },
+      "layers": [
+        {
+          "at": "ear_left",
+          "dx": 0,
+          "dy": -3,
+          "rows": [".K..", "KfK.", "KfiK", "KiiK"]
+        },
+        {
+          "at": "ear_right",
+          "dx": -3,
+          "dy": -3,
+          "rows": ["..K.", ".KfK", "KifK", "KiiK"]
+        }
+      ]
+    },
+    {
+      "id": "mini_halo",
+      "name": "Mini Halo",
+      "palette": {
+        "A": "#d9871f",
+        "Y": "#ffd34d",
+        "O": "#f5a92e"
+      },
+      "layers": [
+        {
+          "at": "top",
+          "dx": -4,
+          "dy": -6,
+          "rows": ["..YYYYY..", "YO.....OY", "OA.....AO", "..AAAAA.."]
+        }
+      ]
+    }
+  ],
+  "heads": {
+    "pastel-chibi": {
+      "brightRims": true,
+      "front": {
+        "top": [7, 0],
+        "ears": [
+          [2, 3],
+          [13, 3]
+        ],
+        "pin": [12, 3],
+        "eyes": [
+          [5, 8],
+          [10, 8]
+        ]
+      }
+    },
+    "deepseek": {
+      "brightRims": true,
+      "front": {
+        "top": [7, 0],
+        "ears": [
+          [2, 3],
+          [13, 3]
+        ],
+        "pin": [12, 3],
+        "eyes": [
+          [4, 8],
+          [8, 8]
+        ]
+      },
+      "side": {
+        "top": [7, 0],
+        "ears": [
+          [2, 3],
+          [13, 3]
+        ],
+        "pin": [12, 3],
+        "eyes": [
+          [4, 8],
+          [9, 8]
+        ]
+      }
+    },
+    "claude-classic": {
+      "front": {
+        "top": [7, 0],
+        "ears": [
+          [3, 0],
+          [12, 0]
+        ],
+        "pin": [11, 0],
+        "eyes": [
+          [4, 3],
+          [11, 3]
+        ]
+      },
+      "side": {
+        "top": [7, 0],
+        "ears": [
+          [3, 0],
+          [12, 0]
+        ],
+        "pin": [2, 0],
+        "eyes": [
+          [8, 3],
+          [12, 3]
+        ]
+      }
+    },
+    "codex-classic": {
+      "brightRims": true,
+      "front": {
+        "top": [7, 1],
+        "ears": [
+          [1, 2],
+          [14, 2]
+        ],
+        "pin": [12, 1],
+        "eyes": [
+          [4, 7],
+          [11, 7]
+        ]
+      },
+      "side": {
+        "top": [7, 1],
+        "ears": [
+          [1, 2],
+          [14, 2]
+        ],
+        "pin": [4, 1],
+        "eyes": [
+          [7, 7],
+          [11, 7]
+        ]
+      }
+    },
+    "gemini-classic": {
+      "brightRims": true,
+      "front": {
+        "top": [11, 1],
+        "tuft": [12, 0],
+        "ears": [
+          [5, 4],
+          [13, 2]
+        ],
+        "pin": [12, 2],
+        "eyes": [
+          [6, 6],
+          [10, 6]
+        ]
+      }
+    },
+    "grok-classic": {
+      "brightRims": true,
+      "front": {
+        "top": [6, 0],
+        "ears": [
+          [2, 1],
+          [10, 1]
+        ],
+        "pin": [3, 1],
+        "eyes": [
+          [7, 4],
+          [11, 4]
+        ]
+      }
+    },
+    "qwen-classic": {
+      "front": {
+        "top": [7, 1],
+        "ears": [
+          [1, 1],
+          [14, 1]
+        ],
+        "pin": [12, 1],
+        "eyes": [
+          [4, 5],
+          [11, 5]
+        ]
+      }
+    },
+    "opencode-classic": {
+      "brightRims": true,
+      "front": {
+        "top": [7, 0],
+        "ears": [
+          [2, 0],
+          [13, 0]
+        ],
+        "pin": [12, 0],
+        "eyes": [
+          [5, 5],
+          [10, 5]
+        ]
+      },
+      "side": {
+        "top": [7, 0],
+        "ears": [
+          [2, 0],
+          [13, 0]
+        ],
+        "pin": [4, 0],
+        "eyes": [
+          [8, 5],
+          [12, 5]
+        ]
+      }
+    }
+  }
+}

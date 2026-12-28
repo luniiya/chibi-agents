@@ -40,3 +40,66 @@ export const spriteSchema = z
   });
 export type Sprite = z.infer<typeof spriteSchema>;
 export type Entry = Omit<Sprite, "palette" | "frames"> & { poses: string[] };
+
+const spot = z.tuple([z.int(), z.int()]);
+const headSchema = z.strictObject({
+  top: spot,
+  tuft: spot.optional(),
+  ears: z.tuple([spot, spot]),
+  pin: spot,
+  eyes: z.tuple([spot, spot]).optional(),
+});
+const layerSchema = z.strictObject({
+  at: z.enum([
+    "top",
+    "tuft",
+    "pin",
+    "ear_left",
+    "ear_right",
+    "eye_left",
+    "eye_right",
+    "bridge",
+  ]),
+  dx: z.int(),
+  dy: z.int(),
+  rows: z.array(z.string().min(1)).min(1),
+  /** Used on every other walk step. */
+  alt: z.array(z.string().min(1)).optional(),
+  views: z.array(z.enum(["front", "side", "back"])).optional(),
+  icon: z.boolean().optional(),
+});
+const inks = z.record(
+  z.string().regex(/^[!-~]$/),
+  z.string().regex(/^#[\da-f]{6}$/i),
+);
+const accessorySchema = z
+  .strictObject({
+    id: z.string().regex(/^[a-z]+(_[a-z]+)*$/),
+    name: label,
+    palette: inks,
+    /** Replaces the palette on characters with dark or busy eyes. */
+    brightPalette: inks.optional(),
+    layers: z.array(layerSchema).min(1),
+  })
+  .superRefine(({ layers, palette }, ctx) => {
+    for (const { rows, alt = [] } of layers)
+      for (const k of new Set([...rows, ...alt].join("")))
+        if (k !== "." && !Object.hasOwn(palette, k))
+          ctx.addIssue({ code: "custom", message: "Missing color " + k });
+  });
+/** Coordinates are on a 16px grid, relative to the first row of the head. */
+export const accessoriesSchema = z.strictObject({
+  accessories: z.array(accessorySchema),
+  /** Keyed by sprite id, or by category as a fallback. */
+  heads: z.record(
+    z.string(),
+    z.strictObject({
+      front: headSchema,
+      side: headSchema.optional(),
+      brightRims: z.boolean().optional(),
+    }),
+  ),
+});
+export type Head = z.infer<typeof headSchema>;
+export type Layer = z.infer<typeof layerSchema>;
+export type Accessory = z.infer<typeof accessorySchema>;

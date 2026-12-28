@@ -1,20 +1,26 @@
 import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { PNG } from "pngjs";
-import { spriteSchema, type Sprite, type Entry } from "./schema";
+import {
+  accessoriesSchema,
+  spriteSchema,
+  type Sprite,
+  type Entry,
+} from "./schema";
 import { pixels } from "../web/src/pixels";
 const order =
-  "gpt gemini glm deepseek claude qwen grok meta kimi minimax claude-classic codex-classic gemini-classic opencode-classic copilot-classic blob-classic grok-classic qwen-classic".split(
+  "gpt gemini glm deepseek claude qwen grok meta kimi minimax claude-classic codex-classic gemini-classic opencode-classic grok-classic qwen-classic".split(
     " ",
   );
 const sprites: Sprite[] = [];
 for (const dir of readdirSync("agents").sort()) {
-  if (dir === "index.json") continue;
+  if (dir.endsWith(".json")) continue;
   const file = "agents/" + dir + "/sprite.json";
   const parsed = spriteSchema.safeParse(await Bun.file(file).json());
   if (!parsed.success) throw Error(file + " " + parsed.error.message);
   if (parsed.data.id !== dir) throw Error(file + " id must match directory");
   sprites.push(parsed.data);
 }
+accessoriesSchema.parse(await Bun.file("agents/accessories.json").json());
 const rank = (s: Sprite) =>
   order.includes(s.id) ? order.indexOf(s.id) : Infinity;
 sprites.sort((a, b) => rank(a) - rank(b));
@@ -39,7 +45,7 @@ writeFileSync("agents/index.json", JSON.stringify(index, null, 2) + "\n");
 mkdirSync("assets", { recursive: true });
 for (const category of ["pastel-chibi", "classic"]) {
   const group = sprites.filter((s) => s.category === category);
-  const cols = category === "classic" ? 8 : 5;
+  const cols = category === "classic" ? 6 : 5;
   const cell = category === "classic" ? 150 : 240;
   const width = cols * cell,
     height = Math.ceil(group.length / cols) * cell;

@@ -1,0 +1,413 @@
+import {
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  type PointerEvent as ReactPointerEvent,
+  type Ref,
+} from "react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+} from "lucide-react";
+import type { Sprite } from "../../scripts/schema";
+import {
+  facingAnimation,
+  frameAt,
+  poseAnimation,
+  type Facing,
+} from "./library";
+import { reducedMotion } from "./motion";
+import { pixels } from "./pixels";
+import {
+  drawnAt,
+  gesture,
+  interact,
+  makeRoom,
+  nearbySpot,
+  refit,
+  spawn,
+  spotAt,
+  step,
+  useSpot,
+  walkTo,
+  type Gesture,
+  type Point,
+  type Room,
+  type SpotId,
+  type State,
+} from "./play";
+import {
+  drawBehind,
+  drawBubble,
+  drawFront,
+  drawGlyph,
+  drawRoom,
+  drawShadow,
+  spotLabel,
+  themeFor,
+  type Glyph,
+} from "./room";
+
+export type PlayHandle = {
+  gesture: (kind: Gesture) => void;
+  use: (spot: SpotId) => void;
+};
+type Particle = Point & {
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  glyph: Glyph;
+  color: string;
+};
+
+const keys: Record<string, Facing> = {
+  KeyW: "up",
+  ArrowUp: "up",
+  KeyS: "down",
+  ArrowDown: "down",
+  KeyA: "left",
+  ArrowLeft: "left",
+  KeyD: "right",
+  ArrowRight: "right",
+};
+const confetti = ["#ffd34d", "#ff9ec4", "#a99bf5", "#7fd8f5", "#8fdc9a"];
+const codeInk = ["#5fc9a8", "#8f80ec", "#f09a5a"];
+const pick = <T,>(list: readonly T[]) =>
+  list[Math.floor(Math.random() * list.length)];
+const between = (a: number, b: number) => a + Math.random() * (b - a);
+
+export function PlayRoom({
+  sprite,
+  /** Feet of a 16px sprite are drawn at double size, to match pastel ones. */
+  spriteScale,
+  dark,
+  name,
+  ref,
+}: {
+  sprite: Sprite;
+  spriteScale: number;
+  dark: boolean;
+  name: string;
+  ref: Ref<PlayHandle>;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const world = useRef<{ room: Room; state: State; zoom: number } | null>(null);
+  const particles = useRef<Particle[]>([]);
+  const held = useRef(new Set<Facing>());
+  const look = useMemo(() => {
+    const cache = new Map<string, HTMLCanvasElement>();
+    const idle = sprite.frames.idle;
+    const lastRow = idle.findLastIndex((row) => /[^.]/.test(row));
+    const firstRow = idle.findIndex((row) => /[^.]/.test(row));
+    return {
+      feet: (lastRow + 1) * spriteScale,
+      tall: (lastRow + 1 - firstRow) * spriteScale,
+      frame(pose: string, flip: boolean) {
+        const key = pose + flip;
+        let canvas = cache.get(key);
+        if (!canvas) {
+          const art = pixels(sprite, pose, spriteScale, flip);
+          canvas = document.createElement("canvas");
+          canvas.width = art.width;
+          canvas.height = art.height;
+          canvas
+            .getContext("2d")!
+            .putImageData(new ImageData(art.data, art.width, art.height), 0, 0);
+          cache.set(key, canvas);
+        }
+        return canvas;
+      },
+    };
+  }, [sprite, spriteScale]);
+  // The loop reads these, so restyling the character never restarts it.
+  const live = useRef({ sprite, look, dark });
+  live.current = { sprite, look, dark };
+
+  function act(change: (s: State, room: Room) => State) {
+    if (world.current)
+      world.current.state = change(world.current.state, world.current.room);
+  }
+  function burst() {
+    const w = world.current;
+    if (!w) return;
+    const at = drawnAt(w.state);
+    for (let i = 0; i < 16; i++) {
+      const angle = (i / 16) * Math.PI * 2;
+      particles.current.push({
+        x: at.x + Math.cos(angle) * 12,
+        y: at.y - 18 + Math.sin(angle) * 12,
+        vx: Math.cos(angle) * between(14, 32),
+        vy: Math.sin(angle) * between(14, 32),
+        age: 0,
+        life: between(0.6, 1.2),
+        glyph: i % 3 ? "plus" : "dot",
+        color: pick(confetti),
+      });
+    }
+  }
+  function perform(kind: Gesture) {
+    act((s, room) => gesture(s, room, kind));
+    if (kind === "sparkle") burst();
+  }
+  function use() {
+    act(interact);
+    if (world.current?.state.gesture?.kind === "sparkle") burst();
+  }
+  useImperativeHandle(ref, () => ({
+    gesture(kind) {
+      perform(kind);
+      canvasRef.current?.focus({ preventScroll: true });
+    },
+    use(spot) {
+      act((s, room) => useSpot(s, room, spot));
+      canvasRef.current?.focus({ preventScroll: true });
+    },
+  }));
+
+  useEffect(() => {
+    const canvas = canvasRef.current!,
+      wrap = wrapRef.current!;
+    const g = canvas.getContext("2d")!;
+    canvas.focus({ preventScroll: true });
+
+    function resize() {
+      const { clientWidth, clientHeight } = wrap;
+      if (!clientWidth || !clientHeight) return;
+      const zoom = Math.min(
+        6,
+        Math.max(
+          2,
+          Math.floor(Math.min(clientWidth / 220, clientHeight / 165)),
+        ),
+      );
+      const room = makeRoom(
+        Math.ceil(clientWidth / zoom),
+        Math.ceil(clientHeight / zoom),
+        // Keep the feet clear of the buttons along the bottom.
+        Math.round((clientWidth >= 640 ? 100 : 76) / zoom),
+      );
+      canvas.width = room.w;
+      canvas.height = room.h;
+      canvas.style.width = room.w * zoom + "px";
+      canvas.style.height = room.h * zoom + "px";
+      const old = world.current;
+      world.current = {
+        room,
+        zoom,
+        state: old ? refit(old.state, old.room, room) : spawn(room),
+      };
+      // Resizing clears the canvas, so fill it before the next paint.
+      draw(world.current.state, room);
+    }
+    let last = performance.now(),
+      clock = 0,
+      nextParticle = 0,
+      raf = 0;
+
+    function emit(s: State) {
+      if (clock < nextParticle || s.hop) return;
+      if (s.seat === "couch") {
+        nextParticle = clock + 0.9;
+        particles.current.push({
+          x: s.x + 14,
+          y: s.y - live.current.look.tall - 1,
+          vx: 5,
+          vy: -11,
+          age: 0,
+          life: 2,
+          glyph: "z",
+          color: live.current.dark ? "#b9aefa" : "#7a6bd0",
+        });
+      } else if (s.seat === "desk") {
+        nextParticle = clock + 0.3;
+        particles.current.push({
+          x: s.x + between(-20, 18),
+          y: s.y - between(8, 26),
+          vx: between(-3, 3),
+          vy: between(-16, -9),
+          age: 0,
+          life: between(0.9, 1.5),
+          glyph: pick(["lt", "gt", "slash", "plus", "dot"] as const),
+          color: pick(codeInk),
+        });
+      }
+    }
+
+    function draw(s: State, room: Room) {
+      const { sprite, look, dark } = live.current;
+      const c = themeFor(dark);
+      const at = drawnAt(s);
+      const seated = s.seat && !s.hop;
+      const anim = seated
+        ? poseAnimation(sprite, s.seat === "desk" ? "work" : "sleep")
+        : facingAnimation(sprite, s.moving ? "walk" : "idle", s.facing);
+      const tick = Math.floor(clock / (s.moving ? 0.14 : 0.2));
+      const image = look.frame(frameAt(anim, tick), !!anim.flip);
+      const sway = s.gesture ? [0, 1, 0, -1][tick % 4] : 0;
+      const bob = s.gesture && tick % 2 ? 1 : 0;
+
+      const paintCharacter = () =>
+        g.drawImage(
+          image,
+          at.x - Math.floor(image.width / 2) + sway,
+          at.y - look.feet - bob,
+        );
+      drawRoom(g, room, c);
+      drawBehind(g, room, c);
+      if (s.seat) paintCharacter();
+      drawFront(g, room, c, s.seat === "desk" && tick % 2 === 0);
+      const near = nearbySpot(s, room);
+      if (near && !s.hop && !s.target) {
+        const label = spotLabel(room, near);
+        drawBubble(g, c, "e", c.ink, label.x, label.y - (tick % 4 < 2 ? 0 : 1));
+      }
+      if (!s.seat) {
+        const ground = s.hop ? s.hop.to.y : at.y;
+        drawShadow(g, c, at.x, ground);
+        paintCharacter();
+      }
+      if (s.gesture)
+        drawBubble(
+          g,
+          c,
+          s.gesture.kind === "wave" ? "hi" : "heart",
+          s.gesture.kind === "wave" ? c.ink : "#f0679b",
+          at.x,
+          at.y - look.tall - 3 - bob,
+        );
+      for (const p of particles.current) {
+        // Fade by blinking out, so every pixel stays fully opaque.
+        const left = 1 - p.age / p.life;
+        if (left < 0.3 && Math.floor(p.age * 16) % 2) continue;
+        drawGlyph(g, p.glyph, p.color, p.x, p.y);
+      }
+    }
+
+    function loop(now: number) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      clock += dt;
+      const w = world.current;
+      if (w) {
+        const h = held.current;
+        w.state = step(
+          w.state,
+          w.room,
+          {
+            x: Number(h.has("right")) - Number(h.has("left")),
+            y: Number(h.has("down")) - Number(h.has("up")),
+          },
+          dt,
+        );
+        emit(w.state);
+        const still = reducedMotion();
+        particles.current = particles.current
+          .map((p) => ({
+            ...p,
+            age: p.age + dt,
+            x: still ? p.x : p.x + p.vx * dt,
+            y: still ? p.y : p.y + p.vy * dt,
+          }))
+          .filter((p) => p.age < p.life);
+        draw(w.state, w.room);
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    const observer = new ResizeObserver(resize);
+    observer.observe(wrap);
+    resize();
+
+    raf = requestAnimationFrame(loop);
+
+    const typing = (e: KeyboardEvent) =>
+      e.target instanceof Element &&
+      !!e.target.closest("input, textarea, select");
+    function down(e: KeyboardEvent) {
+      if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
+      const direction = keys[e.code];
+      if (direction) {
+        held.current.add(direction);
+        e.preventDefault();
+      } else if (e.code === "KeyE" || e.code === "Space") {
+        // Space keeps its normal meaning on a focused button.
+        if (
+          e.code === "Space" &&
+          e.target instanceof Element &&
+          e.target.closest("button, a, summary")
+        )
+          return;
+        e.preventDefault();
+        if (!e.repeat) use();
+      }
+    }
+    function up(e: KeyboardEvent) {
+      if (keys[e.code]) held.current.delete(keys[e.code]);
+    }
+    const release = () => held.current.clear();
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", release);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", release);
+    };
+    // The loop only touches refs.
+  }, []);
+
+  function tap(e: ReactPointerEvent<HTMLCanvasElement>) {
+    const w = world.current;
+    if (!w) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const point = {
+      x: (e.clientX - rect.left) / w.zoom,
+      y: (e.clientY - rect.top) / w.zoom,
+    };
+    const spot = spotAt(w.room, point);
+    act((s, room) => (spot ? useSpot(s, room, spot) : walkTo(s, room, point)));
+  }
+  const pad = (direction: Facing, Icon: typeof ChevronUp) => (
+    <button
+      type="button"
+      className={"pad-" + direction}
+      aria-label={"Walk " + direction}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        held.current.add(direction);
+      }}
+      onPointerUp={() => held.current.delete(direction)}
+      onPointerCancel={() => held.current.delete(direction)}
+      onLostPointerCapture={() => held.current.delete(direction)}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <Icon />
+    </button>
+  );
+  return (
+    <div className="playroom" ref={wrapRef}>
+      <canvas
+        ref={canvasRef}
+        tabIndex={0}
+        role="application"
+        aria-label={`${name} in a small office. Walk with WASD or the arrow keys, press E to interact.`}
+        onPointerDown={tap}
+      />
+      <div className="dpad">
+        {pad("up", ChevronUp)}
+        {pad("left", ChevronLeft)}
+        {pad("right", ChevronRight)}
+        {pad("down", ChevronDown)}
+      </div>
+      <button className="interact" aria-label="Interact" onClick={use}>
+        E
+      </button>
+    </div>
+  );
+}

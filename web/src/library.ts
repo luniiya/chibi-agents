@@ -1,0 +1,199 @@
+import type { Sprite } from "../../scripts/schema";
+
+export type Category = Sprite["category"];
+export type Agent = { id: string; name: string; variants: Sprite[] };
+export type Animation = {
+  id: string;
+  label: string;
+  frames: string[];
+  /** Frame index per tick, so blinks stay short and idles stay calm. */
+  sequence: number[];
+  /** Drawn mirrored because the sprite has no native frames for it. */
+  flip?: boolean;
+};
+
+export const categoryLabel: Record<Category, string> = {
+  classic: "Classic Mascot",
+  "pastel-chibi": "Pastel Chibi",
+};
+
+// Display order. Families missing here are appended under their sprite name.
+const names: Record<string, string> = {
+  claude: "Claude",
+  codex: "Codex / GPT",
+  gemini: "Gemini",
+  deepseek: "DeepSeek",
+  grok: "Grok",
+  qwen: "Qwen",
+  glm: "GLM",
+  meta: "Meta",
+  kimi: "Kimi",
+  minimax: "MiniMax",
+  opencode: "OpenCode",
+};
+const aliases: Record<string, string> = { gpt: "codex" };
+
+export function groupAgents(sprites: Sprite[]): Agent[] {
+  const agents = new Map<string, Agent>(
+    Object.entries(names).map(([id, name]) => [id, { id, name, variants: [] }]),
+  );
+  for (const s of sprites) {
+    const id = aliases[s.family] ?? s.family;
+    if (!agents.has(id))
+      agents.set(id, {
+        id,
+        name: s.name.replace(/ Classic$/, ""),
+        variants: [],
+      });
+    agents.get(id)!.variants.push(s);
+  }
+  for (const a of agents.values())
+    a.variants.sort((x, y) => x.category.localeCompare(y.category));
+  return [...agents.values()].filter((a) => a.variants.length);
+}
+
+export function variantLabel(agent: Agent, sprite: Sprite) {
+  const peers = agent.variants.filter((v) => v.category === sprite.category);
+  return peers.length > 1 ? sprite.name : categoryLabel[sprite.category];
+}
+
+export function matchesAgent(
+  agent: Agent,
+  category: Category | "all",
+  query: string,
+) {
+  const q = query.trim().toLowerCase();
+  return (
+    (category === "all" ||
+      agent.variants.some((v) => v.category === category)) &&
+    [agent.name, ...agent.variants.flatMap((v) => [v.name, ...v.tags])]
+      .join(" ")
+      .toLowerCase()
+      .includes(q)
+  );
+}
+
+export const baseOf = (pose: string) => pose.replace(/\d+$/, "");
+
+const arrows: Record<string, string> = {
+  down: "↓",
+  left: "←",
+  right: "→",
+  up: "↑",
+};
+function labelOf(base: string) {
+  return base
+    .split("_")
+    .map((w) => arrows[w] ?? w[0].toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+function sequenceOf(base: string, count: number) {
+  if (base.startsWith("idle")) {
+    if (count === 2) return [0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
+    if (count === 3) return [0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 2];
+  }
+  const hold = base.startsWith("walk") ? 1 : 2;
+  return Array.from({ length: count * hold }, (_, i) => Math.floor(i / hold));
+}
+
+const order = [
+  "idle",
+  "work",
+  "walk",
+  "walk_down",
+  "walk_left",
+  "walk_right",
+  "walk_up",
+  "sleep",
+  "tail_wag",
+];
+const rank = (id: string) => {
+  const i = order.indexOf(id);
+  return i < 0 ? order.length : i;
+};
+
+export function animationsOf(sprite: Sprite): Animation[] {
+  const groups = new Map<string, string[]>();
+  for (const pose of Object.keys(sprite.frames)) {
+    const base = baseOf(pose);
+    groups.set(base, [...(groups.get(base) ?? []), pose]);
+  }
+  const list: Animation[] = [...groups].map(([id, frames]) => ({
+    id,
+    label: labelOf(id),
+    frames,
+    sequence: sequenceOf(id, frames.length),
+  }));
+  const left = groups.get("walk_left");
+  if (left && !groups.has("walk_right"))
+    list.push({
+      id: "walk_right",
+      label: "Walk →",
+      frames: left,
+      sequence: sequenceOf("walk_right", left.length),
+      flip: true,
+    });
+  if (sprite.tags.includes("tail") && sprite.frames.idle2)
+    list.push({
+      id: "tail_wag",
+      label: "Tail Wag",
+      frames: ["idle", "idle2"],
+      sequence: [0, 0, 1, 1],
+    });
+  return list.sort((a, b) => rank(a.id) - rank(b.id));
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+/** "9 animations" and "21 frames", summed over the given sprites. */
+export function countLabels(...sprites: Sprite[]) {
+  const sum = (count: (s: Sprite) => number) =>
+    sprites.reduce((n, s) => n + count(s), 0);
+  return {
+    animations: plural(
+      sum((s) => animationsOf(s).length),
+      "animation",
+    ),
+    frames: plural(
+      sum((s) => Object.keys(s.frames).length),
+      "frame",
+    ),
+  };
+}
+
+export function allFrames(sprite: Sprite): Animation {
+  const frames = Object.keys(sprite.frames);
+  return {
+    id: "all",
+    label: "All Frames",
+    frames,
+    sequence: sequenceOf("all", frames.length),
+  };
+}
+
+export const frameAt = (a: Animation, tick: number) =>
+  a.frames[a.sequence[tick % a.sequence.length]];
+
+export type Facing = "down" | "left" | "right" | "up";
+
+/** The best animation a sprite has for moving or standing in a direction. */
+export function facingAnimation(
+  sprite: Sprite,
+  kind: "walk" | "idle",
+  facing: Facing,
+): Animation {
+  const list = animationsOf(sprite);
+  const find = (id: string) => list.find((a) => a.id === id);
+  const native =
+    find(kind + "_" + facing) ?? (facing === "down" ? find(kind) : undefined);
+  if (native) return native;
+  const mirror = facing === "right" && find(kind + "_left");
+  if (mirror) return { ...mirror, flip: true };
+  const plain = find(kind) ?? find(kind + "_down") ?? find("idle")!;
+  return { ...plain, flip: facing === "left" };
+}
+
+export const poseAnimation = (sprite: Sprite, id: string) => {
+  const list = animationsOf(sprite);
+  return list.find((a) => a.id === id) ?? list.find((a) => a.id === "idle")!;
+};

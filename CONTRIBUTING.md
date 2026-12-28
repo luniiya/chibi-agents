@@ -9,7 +9,7 @@ Fork the project, clone your fork and create a branch. From the repository root,
 ```sh
 bun install
 mkdir -p agents/my-agent
-cp agents/blob-classic/sprite.json agents/my-agent/sprite.json
+cp agents/claude-classic/sprite.json agents/my-agent/sprite.json
 ```
 
 For a 32×34 grid, copy [GPT](agents/gpt/sprite.json) instead. Use a unique lowercase, hyphen-separated folder name and set `id` to match it.
@@ -26,6 +26,8 @@ For a 32×34 grid, copy [GPT](agents/gpt/sprite.json) instead. Use a unique lowe
 
 Use lowercase names like `work`, `sleep` and `walk_down`. Group animation steps in order, for example `walk_left`, `walk_left2`, `walk_left3`. Add other directions when available. The [validator](scripts/schema.ts) checks the source data.
 
+Sprites with the same `family` share one tile in the demo, so use an existing family to add a variant. Accessories are placed from the sprite's outline. For an exact fit, add head anchors under your sprite's `id` in [accessories.json](agents/accessories.json), measured on a 16px grid from the first row of the head.
+
 ## 3. Generate and review
 
 ```sh
@@ -35,7 +37,7 @@ bun run build
 bun run dev
 ```
 
-Review your card at [http://localhost:7271](http://localhost:7271) on light and dark backgrounds. Check the edges, palette and animation. After editing JSON, rerun `bun run build:sprites` and reload the page.
+Review your sprite at [http://localhost:7271](http://localhost:7271) on light and dark backgrounds. Check the edges, palette and animation. After editing JSON, rerun `bun run build:sprites` and reload the page.
 
 ## 4. Open a pull request
 

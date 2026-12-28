@@ -425,11 +425,20 @@
     "poses": [
       "idle",
       "idle2",
+      "idle_left",
+      "idle_right",
+      "idle_up",
       "work",
       "work2",
       "sleep",
       "walk",
-      "walk2"
+      "walk2",
+      "walk_left",
+      "walk_left2",
+      "walk_right",
+      "walk_right2",
+      "walk_up",
+      "walk_up2"
     ]
   },
   {
@@ -543,53 +552,6 @@
       "walk_up2",
       "walk_up3",
       "walk_up4"
-    ]
-  },
-  {
-    "id": "copilot-classic",
-    "name": "Copilot Classic",
-    "family": "copilot",
-    "category": "classic",
-    "size": {
-      "width": 16,
-      "height": 16
-    },
-    "author": "Luniiya",
-    "license": "MIT",
-    "tags": [
-      "copilot",
-      "mascot",
-      "github"
-    ],
-    "poses": [
-      "idle",
-      "idle2",
-      "work",
-      "sleep",
-      "walk",
-      "walk2"
-    ]
-  },
-  {
-    "id": "blob-classic",
-    "name": "Blob Classic",
-    "family": "blob",
-    "category": "classic",
-    "size": {
-      "width": 16,
-      "height": 16
-    },
-    "author": "Luniiya",
-    "license": "MIT",
-    "tags": [
-      "blob",
-      "mascot"
-    ],
-    "poses": [
-      "idle",
-      "work",
-      "sleep",
-      "walk"
     ]
   },
   {
