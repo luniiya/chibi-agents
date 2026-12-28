@@ -62,8 +62,8 @@ export function usePlayer(
   const current = selection?.sprite === sprite.id ? selection : null;
   const animId = current?.anim ?? (flip ? "walk_right" : baseOf(pose));
   const anim = animations.find((a) => a.id === animId)!;
-  // Single-frame poses get a gentle bounce unless another preview is chosen.
-  const defaultMotion = anim.frames.length > 1 ? "native" : "bounce";
+  const defaultMotion =
+    anim.frames.length === 1 && !animId.startsWith("idle") ? "bounce" : "native";
   const motion = current?.motion ?? defaultMotion;
 
   useEffect(() => {

@@ -100,10 +100,8 @@ function labelOf(base: string) {
 }
 
 function sequenceOf(base: string, count: number) {
-  if (base.startsWith("idle")) {
-    if (count === 2) return [0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
-    if (count === 3) return [0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 2];
-  }
+  if (base.startsWith("idle") && count === 2)
+    return [0, 0, 0, 0, 0, 0, 0, 0, 1];
   const hold = base.startsWith("walk") ? 1 : 2;
   return Array.from({ length: count * hold }, (_, i) => Math.floor(i / hold));
 }
@@ -144,13 +142,6 @@ export function animationsOf(sprite: Sprite): Animation[] {
       frames: left,
       sequence: sequenceOf("walk_right", left.length),
       flip: true,
-    });
-  if (sprite.tags.includes("tail") && sprite.frames.idle2)
-    list.push({
-      id: "tail_wag",
-      label: "Tail Wag",
-      frames: ["idle", "idle2"],
-      sequence: [0, 0, 1, 1],
     });
   return list.sort((a, b) => rank(a.id) - rank(b.id));
 }

@@ -148,12 +148,38 @@ test("prompt carries the pose, mirroring and edited palette", () => {
   expect(prompt).toContain('"pose":"walk","zoom":6,"flip":true');
 });
 
-test("Gemini Classic idles calmly and only blinks", () => {
-  const { idle, idle2, work3 } = sprite("gemini-classic").frames;
-  // The silhouette stays put, so only the eye may differ between frames.
-  const outline = (rows: string[]) => rows.map((r) => r.replace(/[^.]/g, "#"));
-  expect(outline(idle2)).toEqual(outline(idle));
-  expect(idle2).not.toEqual(idle);
+const outline = (rows: string[]) => rows.map((r) => r.replace(/[^.]/g, "#"));
+
+test("all 15 sprites stand still and blink for just one idle tick", () => {
+  expect(sprites).toHaveLength(15);
+  for (const s of sprites) {
+    const idles = animationsOf(s).filter((a) => a.id.startsWith("idle"));
+    expect(idles.map((a) => a.id)).toContain("idle");
+    for (const a of idles) {
+      const label = s.id + "/" + a.id;
+      if (a.id === "idle_up") {
+        expect(a.frames, label).toEqual(["idle_up"]);
+        continue;
+      }
+      expect(a.frames, label).toEqual([a.id, a.id + "2"]);
+      expect(a.sequence, label).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 1]);
+      const [open, closed] = a.frames.map((name) => s.frames[name]);
+      expect(outline(closed), label).toEqual(outline(open));
+      expect(closed, label).not.toEqual(open);
+      // Also catch movement inside the silhouette, including clothing and feet.
+      const [top, bottom, left, right] =
+        s.category === "classic" ? [4, 9, 3, 12] : [14, 18, 5, 25];
+      const outsideEyes = (rows: string[]) =>
+        rows.map((row, y) =>
+          y < top || y > bottom ? row : row.slice(0, left) + row.slice(right + 1),
+        );
+      expect(outsideEyes(closed), label).toEqual(outsideEyes(open));
+    }
+  }
+});
+
+test("Gemini Classic can still move while working", () => {
+  const { idle, work3 } = sprite("gemini-classic").frames;
   expect(outline(work3)).not.toEqual(outline(idle));
 });
 

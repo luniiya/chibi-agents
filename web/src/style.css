@@ -476,6 +476,9 @@ input::placeholder {
     linear-gradient(90deg, var(--soft) 1px, transparent 1px) center/32px 32px,
     var(--panel);
 }
+.studio .view {
+  animation-name: fade-in;
+}
 .view {
   position: absolute;
   inset: 0;
@@ -487,8 +490,7 @@ input::placeholder {
   right: 0;
   display: grid;
   justify-content: center;
-  transform-origin: 50% 100%;
-  animation: pop 0.55s var(--out);
+  animation: fade-in 0.35s var(--out);
 }
 .stage header {
   position: absolute;
@@ -1188,20 +1190,9 @@ main.gallery > .toasts {
   color: #d0533f;
 }
 
-@keyframes pop {
-  0% {
+@keyframes fade-in {
+  from {
     opacity: 0;
-    transform: scale(0.82, 0.7);
-  }
-  35% {
-    opacity: 1;
-    transform: scale(0.95, 1.08);
-  }
-  60% {
-    transform: scale(1.04, 0.96);
-  }
-  80% {
-    transform: scale(0.99, 1.01);
   }
 }
 @keyframes view {
