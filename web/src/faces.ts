@@ -428,8 +428,6 @@ function gradientFace(left: number, right: number): Face {
 }
 
 const classics: Record<string, Face> = {
-  "agy-classic": gradientFace(5, 9),
-  "copilot-classic": gradientFace(4, 9),
   "claude-classic": pip,
   "codex-classic": codex,
   "gemini-classic": gemini,

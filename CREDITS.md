@@ -2,7 +2,7 @@
 
 ## haloHive
 
-Antigravity Classic and Copilot Classic adapt Luniiya’s MIT-licensed mascot art in haloHive’s `chibis.ts`. Reindeer Antlers, Devil Horns, Royal Crown, Elf Hat, Pumpkin Hat, Party Hat, Pride Rainbow, Miku Twintails and Helmet adapt the pixel art in `seasonArt.ts`.
+Reindeer Antlers, Devil Horns, Royal Crown, Elf Hat, Pumpkin Hat, Party Hat, Pride Rainbow, Miku Twintails and Helmet adapt Luniiya's MIT-licensed pixel art in haloHive's `seasonArt.ts`.
 
 ## Qwen Classic
 

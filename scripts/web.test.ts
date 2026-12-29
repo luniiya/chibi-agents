@@ -82,8 +82,6 @@ test("sprites group into one roster entry per agent", () => {
     "Kimi",
     "MiniMax",
     "OpenCode",
-    "Antigravity",
-    "Copilot",
   ]);
   const qwen = agents.find((a) => a.name === "Qwen")!;
   expect(qwen.variants.map((v) => variantLabel(qwen, v))).toEqual([
@@ -138,9 +136,9 @@ test("pack previews favor Classic in All and respect explicit packs", () => {
 test("category and search filter agents", () => {
   const names = (c: "all" | "classic" | "pastel-chibi", q = "") =>
     agents.filter((a) => matchesAgent(a, c, q)).map((a) => a.name);
-  expect(names("all")).toHaveLength(13);
+  expect(names("all")).toHaveLength(11);
   expect(names("pastel-chibi")).toHaveLength(10);
-  expect(names("classic")).toHaveLength(8);
+  expect(names("classic")).toHaveLength(6);
   expect(names("all", " OpenAI ")).toEqual(["Codex / GPT"]);
   expect(names("classic", "deepseek")).toEqual([]);
 });
@@ -211,7 +209,7 @@ test("prompt carries the pose, mirroring and edited palette", () => {
 const outline = (rows: string[]) => rows.map((r) => r.replace(/[^.]/g, "#"));
 
 test("all sprites stand still and blink for just one idle tick", () => {
-  expect(sprites).toHaveLength(25);
+  expect(sprites).toHaveLength(23);
   for (const s of sprites) {
     const idles = animationsOf(s).filter((a) => a.id.startsWith("idle"));
     expect(idles.map((a) => a.id)).toContain("idle");
@@ -322,8 +320,6 @@ test("wearables leave the visible eyes intact in every direction", () => {
     "codex-classic": "E",
     "gemini-classic": "Bb",
     "grok-classic": "C",
-    "agy-classic": "k",
-    "copilot-classic": "kw",
     "opencode-classic": "FG",
   };
   for (const s of sprites) {
@@ -1251,8 +1247,6 @@ test("pants skip bodyless mascots and sit below the face on eligible sprites", (
     const excluded = [
       "gemini-classic",
       "grok-classic",
-      "agy-classic",
-      "copilot-classic",
     ].includes(s.id);
     expect(accessoriesFor(s).includes(pants)).toBe(!excluded);
     if (excluded) {

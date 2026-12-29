@@ -20,7 +20,7 @@ This library is community-built and we want to grow it together. Missing your fa
 
 ## Classic Mascots
 
-**25 sprites, 1243 animations, 19 accessories.** [Classic Mascots](https://chibi.luniiya.me/classic) are the core pack: Claude's Pip, Codex, Gemini, Grok, OpenCode, Antigravity, Copilot and the Qwen capybara (with eight outfits in the Variant tab). Every Classic sprite supports **Compacting** (squeeze and pop back into shape), full directional walks and custom colors.
+**23 sprites, 1143 animations, 19 accessories.** [Classic Mascots](https://chibi.luniiya.me/classic) are the core pack: Claude's Pip, Codex, Gemini, Grok, OpenCode and the Qwen capybara (with eight outfits in the Variant tab). Every Classic sprite supports **Compacting** (squeeze and pop back into shape), full directional walks and custom colors.
 
 ![The Classic mascots hanging out in the Cozy Office: Claude Pip, Codex and Grok on the rug, Gemini sipping coffee on the couch, OpenCode working at the desk and Qwen nearby](assets/showcase-classic.png)
 
