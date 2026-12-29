@@ -1,33 +1,42 @@
-# <img src="web/public/logo.svg" width="48" alt=""> Chibi Agents
+<div align="center">
+  <img src="web/public/logo.svg" width="96" alt="Chibi Agents logo">
+  <h1>Chibi Agents</h1>
+  <p>Pixel art for AI agents. Give yours a desk, a silly hat and something to do while the tests run.</p>
+  <p>
+    <strong><a href="https://chibi.luniiya.me">Open Chibi Agents</a></strong> ·
+    <a href="https://chibi.luniiya.me/claude-classic/play">Play Mini-Office</a> ·
+    <a href="CONTRIBUTING.md">Contribute</a>
+  </p>
+</div>
 
-Pixel art for AI agents. Give yours a desk, a silly hat and something to do while the tests run.
+![The Classic AI agent mascot lineup: Claude Pip, Codex, Gemini, OpenCode, Grok and Qwen](assets/showcase-classic.png)
 
-**[Open Chibi Agents](https://chibi.luniiya.me)** · **[View on GitHub](https://github.com/luniiya/chibi-agents)** · [Play Mini-Office](https://chibi.luniiya.me/deepseek/play)
+## Classic Mascots
 
-![The ten Pastel Chibis lined up under a sky of pixel stars](assets/showcase-pastel.png)
+**23 sprites, 1143 animations, 10 accessories.** [Classic Mascots](https://chibi.luniiya.me/classic) are the core pack: Claude's Pip, Codex, Gemini, OpenCode, Grok and the Qwen capybara in eight outfits. Every Classic sprite supports **Compacting** (squeeze and pop back into shape), full directional walks and all 10 wearables.
 
 ## The Studio
 
-**23 sprites, 1143 animations, 10 accessories.** Pick a character. Change a color, try a hat and watch the animation update. **Share** saves the look and the move in a short link you can open on your phone.
+Pick any agent. Change a color, try a hat and watch the animation update live. **Share** saves the look and the move in a short link you can open on your phone.
 
 <p>
-  <img src="docs/screenshots/studio.png" width="75%" alt="DeepSeek in a propeller cap beside the desktop palette editor">
+  <img src="docs/screenshots/studio.png" width="75%" alt="Agent customizer beside the desktop palette editor">
   <img src="docs/screenshots/phone.png" width="22%" alt="Trying a witch hat on Claude in the phone Studio">
 </p>
 
 ## Five worlds in Mini-Office
 
-[Walk into Cozy Office](https://chibi.luniiya.me/deepseek/play) with the arrow keys or WASD. On a phone, tap the floor or use the joystick. Press **E** by the desk to sit down.
-
-![DeepSeek on the rug between the desk and the paint bucket in Cozy Office](docs/screenshots/office.png)
-
-Tap the paint bucket to swap the office for Sunny Field, IKEA Showroom, Late-Night Café or Lo-Fi Rooftop. Your agent can take a picnic break, mix beats or figure out which way up the shelf goes.
+[Walk into Cozy Office](https://chibi.luniiya.me/claude-classic/play) with the arrow keys or WASD. On a phone, tap the floor or use the joystick. Press **E** by the desk to sit down.
 
 ![Pip at the IKEA Showroom with a half-built shelf](docs/screenshots/ikea.png)
 
+Tap the paint bucket to swap the office for Sunny Field, IKEA Showroom, Late-Night Café or Lo-Fi Rooftop. Your agent can take a picnic break, mix beats or figure out which way up the shelf goes.
+
+![Agent on the rug between the desk and the paint bucket in Cozy Office](docs/screenshots/office.png)
+
 ## States and one-shot animations
 
-**Working** is a state. Gemini keeps typing until you pick something else.
+**Working** is a state. Your agent keeps typing until you pick something else.
 
 ![Gemini working at a laptop with the States panel open](docs/screenshots/states.png)
 
@@ -35,21 +44,19 @@ Tap the paint bucket to swap the office for Sunny Field, IKEA Showroom, Late-Nig
 
 ![Claude slamming the table beside the one-shot animation picker](docs/screenshots/event.png)
 
-All 23 sprites share 29 office emotes. Try [Delegating](https://chibi.luniiya.me/gemini/animations?p=0D) to bring in two tiny helpers.
+All 23 sprites share 29 office emotes. Try [Delegating](https://chibi.luniiya.me/claude-classic/animations?p=0D) to bring in two tiny helpers.
 
 ## Wearables and pixel bubbles
 
-All 10 wearables fit every sprite. Give Pip a spinning Propeller Cap, then open **Animations** and choose **Speech** or **Thought**. Your message follows you into Mini-Office and stays out of shared links.
+All 10 wearables fit every sprite. Give Pip a spinning Propeller Cap or Pants + Belt, then open **Animations** and choose **Speech** or **Thought**. Your message follows you into Mini-Office and stays out of shared links.
 
 ![Pip wearing a propeller cap and saying Tests passed! beside the wearables picker](docs/screenshots/bubble.png)
 
-## Classic Mascots and Pastel Chibis
+## Pastel Chibis
 
-[Classic Mascots](https://chibi.luniiya.me/classic) include Claude’s Pip, Codex, Gemini, OpenCode, Grok and the Qwen capybara in eight looks. Try Compacting to see them squeeze and pop back into shape.
+Also included as a bonus pack: [10 Pastel Chibis](https://chibi.luniiya.me/pastel) (GPT, Gemini, GLM, DeepSeek, Claude, Qwen, Grok, Meta, Kimi and MiniMax), walking in all four directions with full back views. See the [sprite manifest](agents/index.json) for frame names and [accessories](agents/accessories.json) for hat positions.
 
-![The Classic lineup and all seven extra Qwen outfits](assets/showcase-classic.png)
-
-The [10 Pastel Chibis](https://chibi.luniiya.me/pastel) at the top of the page walk in all four directions, with full back views. See the [sprite manifest](agents/index.json) for frame names and [accessories](agents/accessories.json) for hat positions.
+![The ten Pastel Chibis lined up under a sky of pixel stars](assets/showcase-pastel.png)
 
 ## Quick Start / Exports
 
