@@ -14,6 +14,12 @@ import classic from "../../assets/showcase-classic.png";
 import pastel from "../../assets/showcase-pastel.png";
 import "./docs.css";
 
+const screenshots = import.meta.glob<string>("../../docs/screenshots/*.png", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
 const pages = [
   ["/docs", "README.md", "Readme", readme],
   ["/docs/contributing", "CONTRIBUTING.md", "Contributing", contributing],
@@ -29,6 +35,8 @@ function resolve(url: string) {
     return url;
   if (url === "assets/showcase-classic.png") return classic;
   if (url === "assets/showcase-pastel.png") return pastel;
+  if (url === "web/public/logo.svg") return "/logo.svg";
+  if (url.startsWith("docs/screenshots/")) return screenshots["../../" + url];
   if (url.startsWith("agents/")) return "/" + url;
   return (
     pages.find(([, file]) => file === url)?.[0] ?? repo + "/blob/main/" + url

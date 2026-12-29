@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { GitPullRequest, Search } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import type { Sprite } from "../../scripts/schema";
 import { Brand, HeaderTools, type Backdrop } from "./Stage";
 import { ZipButton } from "./ExportActions";
 import { Art, fit } from "./Art";
-import { accessories } from "./accessories";
+import { renderClip } from "./activities";
+import office from "../../assets/cozy-office.png";
+import pastel from "../../assets/showcase-pastel.png";
+import classic from "../../assets/showcase-classic.png";
 import {
   countLabels,
   facingAnimation,
   frameAt,
   matchesAgent,
   poseAnimation,
+  replayFrameAt,
   type Agent,
   filters,
   previewFor,
@@ -18,11 +22,138 @@ import {
 } from "./library";
 import { Pills, reducedMotion } from "./motion";
 
+const slides = [
+  {
+    tag: "New · Mini-Office",
+    title: "5 playable worlds",
+    text: "Tap the paint bucket to jump from Cozy Office to Sunny Field, IKEA Showroom, Late-Night Café or Lo‑Fi Rooftop.",
+    href: "/deepseek/play",
+    image: office,
+  },
+  {
+    tag: "New · 1,143+ animations",
+    title: "29 office emotes",
+    text: "Loop a state or fire a one-shot. Try Table Slam, Hot Bath, Deploy or Rubber Duck. Delegating calls in mini-clones.",
+    href: "/gemini/animations?p=0D",
+  },
+  {
+    tag: "Pastel collection",
+    title: "10 Pastel Chibis",
+    text: "Walk in all four directions. Turn around for full back views, right down to DeepSeek’s tail.",
+    href: "/pastel",
+    image: pastel,
+  },
+  {
+    tag: "Classic mascots",
+    title: "10 wearables",
+    text: "Give Pip a spinning Propeller Cap, Codex a Witch Hat or Qwen a Santa Hat. Even Pants + Belt fit the whole crew.",
+    href: "/claude-classic/accessories?a=p",
+    image: classic,
+  },
+];
+
+function Hero({ originals, tick }: { originals: Sprite[]; tick: number }) {
+  const [index, setIndex] = useState(0);
+  const [hover, setHover] = useState(false);
+  const [focus, setFocus] = useState(false);
+  useEffect(() => {
+    if (hover || focus) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number;
+    function sync() {
+      clearInterval(timer);
+      if (!motion.matches)
+        timer = window.setInterval(
+          () => setIndex((i) => (i + 1) % slides.length),
+          5500,
+        );
+    }
+    sync();
+    motion.addEventListener("change", sync);
+    return () => {
+      clearInterval(timer);
+      motion.removeEventListener("change", sync);
+    };
+  }, [hover, focus]);
+  const demos = useMemo(
+    () =>
+      [
+        ["claude", "slamming"],
+        ["gemini", "delegating"],
+        ["deepseek", "bathing"],
+      ].map(([id, pose]) => {
+        const sprite = originals.find((s) => s.id === id)!;
+        const anim = poseAnimation(sprite, pose);
+        return { anim, clip: renderClip(sprite, anim) };
+      }),
+    [originals],
+  );
+  return (
+    <section
+      className="hero"
+      aria-label="What's new"
+      aria-roledescription="carousel"
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onFocus={() => setFocus(true)}
+      onBlur={(e) => setFocus(e.currentTarget.contains(e.relatedTarget))}
+    >
+      {slides.map(({ tag, title, text, href, image }, i) => (
+        <a key={title} className="feature" href={href} inert={i !== index}>
+          <div className="feature-art">
+            {image ? (
+              <img src={image} alt="" />
+            ) : (
+              demos.map(({ anim, clip }) => (
+                <Art
+                  key={anim.id}
+                  sprite={clip}
+                  pose={replayFrameAt(anim, i === index ? tick : 0)}
+                  scale={2}
+                />
+              ))
+            )}
+          </div>
+          <div className="feature-copy">
+            <strong>{tag}</strong>
+            <h2>
+              {title} <ArrowUpRight />
+            </h2>
+            <p>{text}</p>
+          </div>
+        </a>
+      ))}
+      <div className="hero-controls">
+        <button
+          aria-label="Previous slide"
+          onClick={() => setIndex((index + slides.length - 1) % slides.length)}
+        >
+          <ChevronLeft />
+        </button>
+        {slides.map(({ title }, i) => (
+          <button
+            className="dot"
+            key={title}
+            aria-label={title}
+            aria-current={index === i ? "true" : undefined}
+            onClick={() => setIndex(i)}
+          />
+        ))}
+        <button
+          aria-label="Next slide"
+          onClick={() => setIndex((index + 1) % slides.length)}
+        >
+          <ChevronRight />
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function Gallery({
   agents,
   originals,
   repo,
-  contributeUrl,
   backdrop,
   onBackdrop,
   notify,
@@ -33,7 +164,6 @@ export function Gallery({
   agents: Agent[];
   originals: Sprite[];
   repo: string;
-  contributeUrl: string;
   backdrop: Backdrop;
   onBackdrop: (value: Backdrop) => void;
   notify: (text: string, ok?: boolean) => void;
@@ -95,7 +225,6 @@ export function Gallery({
       items: originals
         .filter((s) => s.license === "MIT")
         .map((sprite) => ({ sprite, pose: "idle", zoom: 4 })),
-      animations: countLabels(...originals).animations,
     }),
     [originals],
   );
@@ -105,41 +234,7 @@ export function Gallery({
         <Brand />
         <HeaderTools {...{ repo, backdrop, onBackdrop }} />
       </header>
-      <section className="hero">
-        <img
-          src="/showcase-pastel.png"
-          width="1920"
-          height="1008"
-          alt="The ten Pastel Chibi agents in a pixel art lineup"
-        />
-        <div className="hero-text">
-          <div>
-            <h2>Chibi Agents</h2>
-            <p>
-              {originals.length} pixel sprites for AI agents, with{" "}
-              {library.animations} and {accessories.length} accessories. The MIT
-              ZIP excludes Qwen Classic (CC-BY-NC-SA-4.0).
-            </p>
-          </div>
-          <div className="hero-actions">
-            <ZipButton
-              className="primary round"
-              label="Download All (MIT)"
-              items={library.items}
-              notify={notify}
-            />
-            <a
-              className="round"
-              href={contributeUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <GitPullRequest />
-              Contribute via PR
-            </a>
-          </div>
-        </div>
-      </section>
+      <Hero originals={originals} tick={tick} />
       <div className="finder">
         <Pills
           className="round"
@@ -153,11 +248,17 @@ export function Gallery({
           <input
             type="search"
             aria-label="Search agents"
-            placeholder="Search agents"
+            placeholder="Search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
+        <ZipButton
+          className="primary round"
+          label="Download All (MIT)"
+          items={library.items}
+          notify={notify}
+        />
       </div>
       <div key={filter} className="agent-grid" data-pack={filter}>
         {cards.map(({ a, sprite, idle, walk, count, animations }, index) => (

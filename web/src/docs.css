@@ -86,7 +86,6 @@
 }
 .docs article img {
   max-width: 100%;
-  image-rendering: pixelated;
   vertical-align: middle;
   border-radius: 8px;
   margin: 4px 0;
@@ -146,5 +145,15 @@
   }
   .docs article {
     font-size: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .docs article img[width$="%"] {
+    display: block;
+    width: 100%;
+    margin: 12px auto;
+  }
+  .docs article img[width="22%"] {
+    width: 70%;
   }
 }

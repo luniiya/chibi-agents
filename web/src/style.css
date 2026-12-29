@@ -9,7 +9,7 @@ body {
 /*
  * Corners are concentric: an outer radius is always the inner radius plus the
  * gap between them, border included. Cards 22 = 10 + 12, the dock 22 = 14 + 8,
- * the hero 28 = 20 + 8, segmented controls 10 = 7 + 3.
+ * segmented controls 10 = 7 + 3.
  */
 :root {
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -337,29 +337,68 @@ main.gallery {
   gap: 8px;
 }
 .hero {
-  margin: 16px 0 28px;
-  padding: 7px;
-  border: 1px solid var(--line);
-  border-radius: 28px;
+  position: relative;
+  margin: 16px 0 22px;
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: var(--float);
   background: var(--surface);
-  box-shadow: var(--lift);
+  display: grid;
 }
-/* Cropped to the lineup, above the white mist at the foot of the artwork. */
-.hero img {
-  display: block;
-  width: 100%;
+.hero .feature {
+  grid-area: 1/1;
+  display: grid;
+  grid-template-columns: 44% 56%;
+  padding: 0;
+  gap: 0;
+  border: 0;
   height: auto;
-  aspect-ratio: 960 / 296;
-  border-radius: 20px;
-  object-fit: cover;
-  object-position: 50% 40%;
+  min-height: 260px;
+  white-space: normal;
+  transition: opacity 0.42s ease;
 }
-.hero-text {
+.feature[inert] {
+  opacity: 0;
+}
+.feature:focus-visible {
+  outline-offset: -4px;
+}
+.feature-copy {
+  grid-area: 1/1;
+  padding: 24px 28px 74px;
+}
+.feature strong {
+  color: var(--accent);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+.feature-art {
+  grid-area: 1/2;
+  position: relative;
+  align-self: stretch;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 22px 16px 20px 20px;
+  justify-content: space-evenly;
+  background:
+    radial-gradient(#9b8ddd44 1px, transparent 1px) 0 0/14px 14px,
+    linear-gradient(125deg, #d9efff, #f4ddff, #ffead6);
+}
+.feature-art img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 56%;
+  image-rendering: pixelated;
+}
+.feature:last-of-type img {
+  object-fit: contain;
+  background: #f6f3ff;
+}
+.feature-art canvas {
+  max-width: 33%;
+  height: auto !important;
 }
 h2 {
   font-weight: 620;
@@ -367,21 +406,95 @@ h2 {
   line-height: 1.15;
 }
 .hero h2 {
-  font-size: 32px;
+  margin: 7px 0;
+  font-size: clamp(23px, 3.2vw, 33px);
+  font-weight: 730;
+}
+.hero h2 svg {
+  width: 0.68em;
+  height: 0.68em;
+  color: var(--accent);
 }
 .hero p {
-  margin-top: 5px;
+  font-size: 14px;
   color: var(--muted);
-  font-size: 13.5px;
-  text-wrap: pretty;
+  font-weight: 450;
 }
-.hero-actions {
+.hero-controls {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  position: absolute;
+  bottom: 20px;
+  left: 28px;
 }
-.hero-actions > * {
-  height: 40px;
-  padding: 0 16px;
+.hero-controls button {
+  border-radius: 24px;
+  width: 36px;
+  padding: 0;
+  background: var(--soft);
+}
+.hero-controls button:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+.hero-controls .dot {
+  width: 24px;
+  background: transparent;
+  border: none;
+}
+.dot:after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--edge);
+  transition: width 0.25s;
+}
+.dot[aria-current]:after,
+.dot:hover:after {
+  background: var(--accent);
+}
+.dot[aria-current]:after {
+  width: 22px;
+}
+.hero-controls button:first-child {
+  margin-right: 8px;
+}
+.hero-controls button:last-child {
+  margin-left: 8px;
+}
+.finder label {
+  margin-left: auto;
+}
+@media (max-width: 740px) {
+  .hero .feature {
+    grid-template-columns: 100%;
+    grid-template-rows: clamp(126px, 40vw, 215px) 1fr;
+  }
+  .feature-art {
+    grid-area: 1/1;
+  }
+  .feature-copy {
+    grid-area: 2/1;
+    padding: 14px 18px 58px;
+  }
+  .hero-controls {
+    bottom: 12px;
+    left: 18px;
+  }
+  .hero p {
+    font-size: 13px;
+  }
+  .hero h2 {
+    margin: 4px 0;
+  }
+  .finder {
+    flex-wrap: wrap;
+  }
+  .finder label {
+    flex: 1;
+    min-width: 145px;
+  }
 }
 .finder {
   margin-bottom: 16px;
@@ -1531,12 +1644,6 @@ main.gallery > .toasts {
   .tabbar button {
     height: 46px;
   }
-  .hero-text {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 18px 13px 13px;
-  }
   .agent-grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
@@ -1565,22 +1672,18 @@ main.gallery > .toasts {
   .collection header .compact span {
     display: none;
   }
-  .hero {
-    margin: 14px 0 20px;
-  }
-  .hero h2 {
-    font-size: 28px;
-  }
-  .hero-actions {
+  .finder .pills {
     width: 100%;
   }
-  .hero-actions > * {
-    flex: 1 1 0;
-    padding: 0 6px;
+  .finder .primary {
+    font-size: 11px;
+    padding: 0 10px;
+    height: 40px;
   }
-  .finder {
-    flex-direction: column;
-    align-items: stretch;
+  .finder label {
+    min-width: 0;
+    margin: 0;
+    padding: 0 8px;
   }
   .finder .pills {
     display: flex;
@@ -1642,7 +1745,6 @@ main.gallery > .toasts {
   .theme button {
     width: 26px;
   }
-  .hero-actions svg,
   .stage .game .stage-actions svg {
     display: none;
   }

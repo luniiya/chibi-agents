@@ -230,7 +230,6 @@ function App({ originals }: { originals: Sprite[] }) {
           agents={agents}
           originals={originals}
           repo={repo}
-          contributeUrl={contributeUrl}
           backdrop={backdrop}
           onBackdrop={setBackdrop}
           notify={notify}
