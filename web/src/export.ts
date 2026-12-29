@@ -1,9 +1,9 @@
-import { activities, renderClip, tickMs } from "./activities";
+import { activities, clipDrop, renderClip, tickMs } from "./activities";
 import { messageFor, type BubbleMessage } from "./bubble.ts";
 import { bubbleSources, makeZip } from "./archive";
 import type { Accessory, Sprite } from "../../scripts/schema";
 import license from "../../LICENSE?raw";
-import { equip } from "./accessories";
+import { equip, inkFor } from "./accessories";
 import { spinningIdle } from "./library";
 import { pixels } from "./pixels";
 export type Choice = {
@@ -15,30 +15,58 @@ export type Choice = {
   flip?: boolean;
   accessory?: Accessory;
 };
+// Scene effects and accessories can allocate different keys for the same ink.
+function withIdle(clip: Sprite, item: Choice, id: string): Sprite {
+  if (clip.frames.idle) return clip;
+  const worn = equip(item.sprite, item.accessory);
+  const palette = { ...clip.palette };
+  const ink = inkFor(palette);
+  const { width, height } = clip.size;
+  const side = ".".repeat((width - worn.size.width) / 2);
+  const top = height - clipDrop(item.sprite, id) - worn.size.height;
+  const idle = Array.from({ length: height }, (_, y) => {
+    const row = worn.frames.idle[y - top];
+    if (!row) return ".".repeat(width);
+    return (
+      side +
+      [...row]
+        .map((k) =>
+          k === "." || palette[k] === worn.palette[k]
+            ? k
+            : ink(worn.palette[k]),
+        )
+        .join("") +
+      side
+    );
+  });
+  return { ...clip, palette, frames: { ...clip.frames, idle } };
+}
+
 /** The choice as exported: accessories are drawn into every frame. */
 export function composed(item: Choice) {
   const anim = activities.find((a) => a.frames.includes(item.pose));
   if (!anim) return { ...item, sprite: equip(item.sprite, item.accessory) };
   const spin = item.accessory?.id === "propeller_cap" && anim.id === "idle";
+  const clip =
+    anim.id === "idle" || anim.frames.every((f) => item.sprite.frames[f])
+      ? equip(item.sprite, item.accessory)
+      : renderClip(item.sprite, anim, item.accessory, true);
   return {
     ...item,
     bubble: messageFor(item.bubble, anim.id),
-    sprite:
-      anim.id === "idle" || anim.frames.every((f) => item.sprite.frames[f])
-        ? equip(item.sprite, item.accessory)
-        : renderClip(item.sprite, anim, item.accessory, true),
+    sprite: anim.loop ? clip : withIdle(clip, item, anim.id),
     animation: {
       id: anim.id,
       tickMs,
       frames: spin ? spinningIdle.frames : anim.frames,
       sequence: spin ? spinningIdle.sequence : anim.sequence,
       loop: anim.loop,
+      ...(!anim.loop && { returnTo: "idle" }),
     },
   };
 }
 function licenseFor(items: Choice[]) {
-  if (!items.some(({ sprite }) => sprite.id.startsWith("qwen-classic")))
-    return license;
+  if (!items.some(({ sprite }) => sprite.license !== "MIT")) return license;
   return `Qwen Classic artwork is excluded from MIT. Adapted into palette-indexed frames from tungsten-w/clawd-office (ada8592):
 https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js
 Unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.
@@ -91,7 +119,11 @@ export async function download(items: Choice[]) {
   const a = document.createElement("a");
   a.href = url;
   a.download =
-    (items.length === 1 ? items[0].sprite.id : "chibi-agents-pack") + ".zip";
+    (items.length === 1
+      ? items[0].sprite.id
+      : items.every((i) => i.sprite.id === items[0].sprite.id)
+        ? items[0].sprite.id + "-animations"
+        : "chibi-agents-pack") + ".zip";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

@@ -777,16 +777,39 @@ test("ZIP strip and prompt use the same dressed animation as the player", async 
       .map((_, y) => anim.frames.map((f) => clip.frames[f][y]).join(""))
       .join("\n"),
   );
-  expect(JSON.parse(read("sprite.json"))).toEqual(clip);
+  const exported: Sprite = JSON.parse(read("sprite.json"));
+  const worn = equip(item.sprite, item.accessory);
+  const pad = ".".repeat((clip.size.width - worn.size.width) / 2);
+  const colors = (s: Sprite, rows: string[]) =>
+    rows.map((row) => [...row].map((k) => s.palette[k] ?? "."));
+  const drop = clipDrop(item.sprite, anim.id);
+  expect(
+    colors(
+      exported,
+      exported.frames.idle.slice(-drop - worn.size.height, -drop),
+    ),
+  ).toEqual(
+    colors(
+      worn,
+      worn.frames.idle.map((row) => pad + row + pad),
+    ),
+  );
+  expect(
+    read("sheet.png")
+      .split("\n")
+      .map((row) => row.slice(-clip.size.width)),
+  ).toEqual(exported.frames.idle);
+  expect(files["README.md"]).toBeDefined();
   expect(JSON.parse(read("animation.json"))).toEqual({
     id: "wizard",
     tickMs,
     frames: anim.frames,
     sequence: anim.sequence,
     loop: false,
+    returnTo: "idle",
   });
   expect(promptFor([item])).toContain(read("animation.json"));
-  expect(promptFor([item])).toContain(JSON.stringify(clip));
+  expect(promptFor([item])).toContain(JSON.stringify(exported));
 });
 
 test("expressions only change the face, never the body or outline", () => {

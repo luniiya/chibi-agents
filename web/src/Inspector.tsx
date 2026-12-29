@@ -27,6 +27,7 @@ import type { Accessory, Sprite } from "../../scripts/schema";
 import { accessories, accessoryIcon } from "./accessories";
 import {
   activitiesFor,
+  clipsFor,
   emotionsFor,
   oneShotsFor,
   statesFor,
@@ -423,7 +424,16 @@ export function Inspector({
             <ZipButton
               className="primary"
               items={items}
-              label="Download ZIP"
+              label="Download Current ZIP"
+              notify={notify}
+            />
+            <ZipButton
+              items={clipsFor(sprite).map((a) => ({
+                ...item,
+                pose: a.frames[0],
+                flip: false,
+              }))}
+              label="Download All Animations ZIP"
               notify={notify}
             />
             <PromptButton
@@ -443,8 +453,8 @@ export function Inspector({
           </div>
           <PromptPreview items={items} />
           <p className="note">
-            Includes {player.anim.label} as a PNG strip with timing, a still at
-            1×, 4× and 8×, sprite JSON and license information.
+            Current ZIP includes {player.anim.label} as a PNG strip with timing,
+            a still at 1×, 4× and 8×, sprite JSON and license information.
             {sprite.license === "CC-BY-NC-SA-4.0" &&
               " Qwen Classic by tungsten-w/clawd-office is for noncommercial use under CC BY-NC-SA 4.0."}
           </p>

@@ -83,7 +83,9 @@ export function Gallery({
   );
   const library = useMemo(
     () => ({
-      items: originals.map((sprite) => ({ sprite, pose: "idle", zoom: 4 })),
+      items: originals
+        .filter((s) => s.license === "MIT")
+        .map((sprite) => ({ sprite, pose: "idle", zoom: 4 })),
       animations: countLabels(...originals).animations,
     }),
     [originals],
@@ -106,13 +108,14 @@ export function Gallery({
             <h2>Chibi Agents</h2>
             <p>
               {originals.length} pixel sprites for AI agents, with{" "}
-              {library.animations} and {accessories.length} accessories.
+              {library.animations} and {accessories.length} accessories. The MIT
+              ZIP excludes Qwen Classic (CC-BY-NC-SA-4.0).
             </p>
           </div>
           <div className="hero-actions">
             <ZipButton
               className="primary round"
-              label="Download All ZIP"
+              label="Download All (MIT)"
               items={library.items}
               notify={notify}
             />

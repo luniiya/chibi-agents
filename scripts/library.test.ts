@@ -61,7 +61,7 @@ test("selected ZIP embeds license, JSON and three transparent frame renders per 
       return PNG.sync.write(p);
     }),
   );
-  expect(Object.keys(files)).toHaveLength(11);
+  expect(Object.keys(files)).toHaveLength(12);
   for (const name of ["bubble.ts", "Bubble.tsx"])
     expect(strFromU8(files[name])).toBe(
       await Bun.file("web/src/" + name).text(),
