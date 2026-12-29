@@ -24,7 +24,7 @@ import {
   X,
 } from "lucide-react";
 import type { Accessory, Sprite } from "../../scripts/schema";
-import { accessories, accessoryIcon, canWear } from "./accessories";
+import { accessories, accessoryIcon, canWear, itemsOf } from "./accessories";
 import {
   activitiesFor,
   clipsFor,
@@ -427,7 +427,7 @@ export function Inspector({
             <Tile
               key={a.id}
               index={i + 1}
-              active={item.accessory?.id === a.id}
+              active={itemsOf(item.accessory).some((w) => w.id === a.id)}
               label={a.name}
               onClick={() => onAccessory(a)}
             >
@@ -436,7 +436,8 @@ export function Inspector({
           ))}
         </div>
         <p className="note">
-          Exports include the accessory in every frame, plus its own JSON.
+          Select multiple items to stack them. Conflicting items swap
+          automatically. Select an item again to remove it.
         </p>
       </Card>
     ),
@@ -571,7 +572,13 @@ export function Inspector({
                     <span>
                       {s.name}
                       <small>
-                        {[pose, flip && "mirrored", accessory?.name]
+                        {[
+                          pose,
+                          flip && "mirrored",
+                          itemsOf(accessory)
+                            .map((a) => a.name)
+                            .join(" + "),
+                        ]
                           .filter(Boolean)
                           .join(" · ")}
                       </small>

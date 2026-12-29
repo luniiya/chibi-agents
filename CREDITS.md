@@ -1,5 +1,9 @@
 # Credits
 
+## haloHive
+
+Antigravity Classic and Copilot Classic adapt Luniiya’s MIT-licensed mascot art in haloHive’s `chibis.ts`. Reindeer Antlers, Devil Horns, Royal Crown, Elf Hat, Pumpkin Hat, Party Hat, Pride Rainbow, Miku Twintails and Helmet adapt the pixel art in `seasonArt.ts`.
+
 ## Qwen Classic
 
 Qwen Classic and its seven outfit variants adapt the capybara from [tungsten-w/clawd-office](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js) at commit `ada8592`. This is unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.

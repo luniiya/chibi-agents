@@ -7,9 +7,9 @@ import {
   type PointerEvent as ReactPointerEvent,
   type Ref,
 } from "react";
-import type { Accessory, Sprite } from "../../scripts/schema";
+import type { Sprite } from "../../scripts/schema";
 import { facingAnimation, frameAt, type Facing } from "./library";
-import { equip } from "./accessories";
+import { equip, type Outfit } from "./accessories";
 import { drawBubble, messageFor, type BubbleSetting } from "./bubble.ts";
 import { activitiesFor, clipDrop, renderClip, tickMs } from "./activities";
 import { reducedMotion } from "./motion";
@@ -114,7 +114,7 @@ export function PlayRoom({
 }: {
   sprite: Sprite;
   bubble?: BubbleSetting;
-  accessory?: Accessory;
+  accessory?: Outfit;
   spriteScale: number;
   dark: boolean;
   name: string;

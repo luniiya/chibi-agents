@@ -7,6 +7,33 @@ const { accessories, heads } = source as unknown as ReturnType<
   typeof accessoriesSchema.parse
 >;
 export { accessories };
+export type Outfit = Accessory | Accessory[];
+export const itemsOf = (value?: Outfit) =>
+  value ? (Array.isArray(value) ? value : [value]) : [];
+export const spins = (value?: Outfit) =>
+  itemsOf(value).some((a) => a.id === "propeller_cap");
+export function headAnchor(id: string) {
+  return structuredClone(heads[id] ?? heads["pastel-chibi"]);
+}
+const hats = new Set([
+  "antlers",
+  "horns",
+  "crown",
+  "elf",
+  "pumpkin",
+  "party",
+  "rainbow",
+  "twintails",
+  "helmet",
+  "santa_hat",
+  "witch_hat",
+  "propeller_cap",
+]);
+function slot(a: Accessory) {
+  if (hats.has(a.id)) return "hat";
+  if (a.waist) return "waist";
+  return a.layers[0]?.at;
+}
 
 export const canWear = (sprite: Sprite, accessory: Accessory) =>
   !accessory.exclude?.includes(sprite.id);
@@ -402,15 +429,15 @@ export function inkFor(palette: Record<string, string>) {
  * Draws an accessory into every frame. The canvas grows at the top and evenly
  * at the sides when something sticks out, so the feet stay bottom center.
  */
-export function equip(sprite: Sprite, accessory?: Accessory): Sprite {
-  if (!accessory || !canWear(sprite, accessory)) return sprite;
-  if (tuckedHats.has(accessory.id)) sprite = bareheaded(sprite);
-  if (accessory.waist) sprite = dress(sprite, accessory, accessory.waist);
-  if (!accessory.layers.length) return sprite;
+export function equip(sprite: Sprite, outfit?: Outfit): Sprite {
+  const items = itemsOf(outfit).filter((a) => canWear(sprite, a));
+  if (items.some((a) => hats.has(a.id))) sprite = bareheaded(sprite);
+  for (const a of items) if (a.waist) sprite = dress(sprite, a, a.waist);
+  if (!items.some((a) => a.layers.length)) return sprite;
   const cell = sprite.size.width / GRID;
   // Keep the original poses addressable. Short loops need enough distinct
   // poses for a full turn even when the body is stationary or has two steps.
-  if (accessory.id === "propeller_cap") {
+  if (spins(items)) {
     const frames = { ...sprite.frames };
     for (const pose of Object.keys(frames)) {
       if (!/^(idle|walk|sleep|work)(_[a-z]+)?$/.test(pose)) continue;
@@ -422,7 +449,8 @@ export function equip(sprite: Sprite, accessory?: Accessory): Sprite {
     sprite = { ...sprite, frames };
   }
   const worn = Object.keys(sprite.frames).map(
-    (pose) => [pose, wornPixels(sprite, accessory, pose)] as const,
+    (pose) =>
+      [pose, items.flatMap((a) => wornPixels(sprite, a, pose))] as const,
   );
   const all = worn.flatMap(([, pixels]) => pixels);
   const padTop = Math.max(0, ...all.map((p) => -p.y));
@@ -454,6 +482,64 @@ export function equip(sprite: Sprite, accessory?: Accessory): Sprite {
     palette,
     frames,
   };
+}
+
+// Only new palette keys are paint. This excludes transparent holes, protected
+// eyes and the hair revealed by removing native headwear. Align by the feet.
+function footprint(sprite: Sprite, item: Accessory) {
+  const worn = equip(sprite, item);
+  const dx = (worn.size.width - sprite.size.width) / 2,
+    dy = worn.size.height - sprite.size.height;
+  const points = new Set<string>();
+  for (const [pose, rows] of Object.entries(worn.frames)) {
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const ink = row[x];
+        if (ink !== "." && !Object.hasOwn(sprite.palette, ink))
+          points.add(pose + ":" + (x - dx) + "," + (y - dy));
+      }
+    });
+  }
+  return points;
+}
+function overlap(a: Set<string>, b: Set<string>) {
+  for (const key of a) if (b.has(key)) return true;
+  return false;
+}
+export function collisions(sprite: Sprite, items: Accessory[]) {
+  const conflicts: [string, string][] = [];
+  const masks = new Map<Accessory, Set<string>>();
+  function pixels(a: Accessory) {
+    if (!masks.has(a)) masks.set(a, footprint(sprite, a));
+    return masks.get(a)!;
+  }
+  for (const [i, a] of items.entries())
+    for (const b of items.slice(i + 1)) {
+      if (slot(a) === slot(b) || overlap(pixels(a), pixels(b)))
+        conflicts.push([a.id, b.id]);
+    }
+  return {
+    ok: !conflicts.length && items.every((a) => canWear(sprite, a)),
+    conflicts,
+  };
+}
+// The last selection wins, leaving unrelated pieces in place.
+export function combine(
+  sprite: Sprite,
+  items: Accessory[],
+): Outfit | undefined {
+  const { conflicts } = collisions(sprite, items);
+  let kept: Accessory[] = [];
+  for (const a of items) {
+    if (!canWear(sprite, a)) continue;
+
+    kept = kept.filter(
+      (b) =>
+        !conflicts.some(([left, right]) => left === b.id && right === a.id),
+    );
+    kept.push(a);
+  }
+  return kept.length > 1 ? kept : kept[0];
 }
 
 /** The accessory on its own, cropped, as a one-frame sprite. */

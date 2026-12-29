@@ -1,5 +1,5 @@
 import { activitiesFor } from "./activities";
-import { accessories } from "./accessories";
+import { accessories, itemsOf, combine } from "./accessories";
 import { Gallery } from "./Gallery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -206,7 +206,13 @@ function App({ originals }: { originals: Sprite[] }) {
     else setMode(next);
   }, []);
 
-  const title = [agent.name, variantLabel(agent, variant), item.accessory?.name]
+  const title = [
+    agent.name,
+    variantLabel(agent, variant),
+    itemsOf(item.accessory)
+      .map((a) => a.name)
+      .join(" + "),
+  ]
     .filter(Boolean)
     .join(", ");
 
@@ -242,7 +248,9 @@ function App({ originals }: { originals: Sprite[] }) {
         return;
       case "theme":
         setBackdrop(a.theme);
-        return a.theme === "Auto" ? "Theme follows the system" : a.theme + " theme";
+        return a.theme === "Auto"
+          ? "Theme follows the system"
+          : a.theme + " theme";
       case "tab":
         setTab(a.tab);
         setGallery(false);
@@ -257,9 +265,13 @@ function App({ originals }: { originals: Sprite[] }) {
       }
       case "side":
         if (gallery)
-          return setFilter(packs[cycle(packs.length, packs.indexOf(filter), a.dir)]);
+          return setFilter(
+            packs[cycle(packs.length, packs.indexOf(filter), a.dir)],
+          );
         if (mode === "studio")
-          return setTab(dockTabs[cycle(dockTabs.length, dockTabs.indexOf(tab), a.dir)]);
+          return setTab(
+            dockTabs[cycle(dockTabs.length, dockTabs.indexOf(tab), a.dir)],
+          );
         return;
       case "docs":
         return location.assign(a.path);
@@ -285,7 +297,9 @@ function App({ originals }: { originals: Sprite[] }) {
         let link = location.href;
         if (!gallery) {
           settle(url);
-          link = location.origin + studioPath(variant, item, player.view, mode === "play" ? mode : "");
+          link =
+            location.origin +
+            studioPath(variant, item, player.view, mode === "play" ? mode : "");
         }
         try {
           await copyText(link);
@@ -404,8 +418,13 @@ function App({ originals }: { originals: Sprite[] }) {
         spriteFor={(a, filter) => choices[previewFor(a, filter).id].sprite}
         onVariant={show}
         onAccessory={(accessory) => {
-          if (accessory?.id === item.accessory?.id) return;
-          change({ accessory });
+          const current = itemsOf(item.accessory);
+          const next = accessory
+            ? current.some((a) => a.id === accessory.id)
+              ? current.filter((a) => a.id !== accessory.id)
+              : [...current, accessory]
+            : [];
+          change({ accessory: combine(item.sprite, next) });
           setBurst((n) => n + 1);
         }}
         onChange={change}

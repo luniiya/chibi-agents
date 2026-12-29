@@ -31,7 +31,7 @@ const slides = [
     image: office,
   },
   {
-    tag: "New · 1,143+ animations",
+    tag: "New · 1,243+ animations",
     title: "29 office emotes",
     text: "Loop a state or fire a one-shot. Try Table Slam, Hot Bath, Deploy or Rubber Duck. Delegating calls in mini-clones.",
     href: "/gemini/animations?p=0D",
@@ -45,9 +45,9 @@ const slides = [
   },
   {
     tag: "Classic mascots",
-    title: "10 wearables",
-    text: "Give Pip a spinning Propeller Cap, Codex a Witch Hat, Qwen a Santa Hat, or OpenCode Pants + Belt.",
-    href: "/claude-classic/accessories?a=p",
+    title: `${accessories.length} wearables`,
+    text: "Try Pants + Belt, Round Glasses and Reindeer Antlers on Pip. Pick another hat to swap it in.",
+    href: "/claude-classic/accessories?a=jga",
     wearables: true,
   },
 ];

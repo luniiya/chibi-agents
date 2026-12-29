@@ -82,6 +82,8 @@ test("sprites group into one roster entry per agent", () => {
     "Kimi",
     "MiniMax",
     "OpenCode",
+    "Antigravity",
+    "Copilot",
   ]);
   const qwen = agents.find((a) => a.name === "Qwen")!;
   expect(qwen.variants.map((v) => variantLabel(qwen, v))).toEqual([
@@ -136,9 +138,9 @@ test("pack previews favor Classic in All and respect explicit packs", () => {
 test("category and search filter agents", () => {
   const names = (c: "all" | "classic" | "pastel-chibi", q = "") =>
     agents.filter((a) => matchesAgent(a, c, q)).map((a) => a.name);
-  expect(names("all")).toHaveLength(11);
+  expect(names("all")).toHaveLength(13);
   expect(names("pastel-chibi")).toHaveLength(10);
-  expect(names("classic")).toHaveLength(6);
+  expect(names("classic")).toHaveLength(8);
   expect(names("all", " OpenAI ")).toEqual(["Codex / GPT"]);
   expect(names("classic", "deepseek")).toEqual([]);
 });
@@ -209,7 +211,7 @@ test("prompt carries the pose, mirroring and edited palette", () => {
 const outline = (rows: string[]) => rows.map((r) => r.replace(/[^.]/g, "#"));
 
 test("all sprites stand still and blink for just one idle tick", () => {
-  expect(sprites).toHaveLength(23);
+  expect(sprites).toHaveLength(25);
   for (const s of sprites) {
     const idles = animationsOf(s).filter((a) => a.id.startsWith("idle"));
     expect(idles.map((a) => a.id)).toContain("idle");
@@ -281,6 +283,15 @@ test("accessories fit every eligible sprite, frame and direction", () => {
     "witch_hat",
     "propeller_cap",
     "pants_belt",
+    "antlers",
+    "horns",
+    "crown",
+    "elf",
+    "pumpkin",
+    "party",
+    "rainbow",
+    "twintails",
+    "helmet",
   ]);
   for (const s of sprites)
     for (const a of accessoriesFor(s)) {
@@ -311,6 +322,8 @@ test("wearables leave the visible eyes intact in every direction", () => {
     "codex-classic": "E",
     "gemini-classic": "Bb",
     "grok-classic": "C",
+    "agy-classic": "k",
+    "copilot-classic": "kw",
     "opencode-classic": "FG",
   };
   for (const s of sprites) {
@@ -391,7 +404,20 @@ test("a hat replaces the beret DeepSeek was drawn with", () => {
   expect(beret(s.frames.idle)).toBeGreaterThan(100);
   for (const a of accessoriesFor(s)) {
     const worn = equip(s, a);
-    const isHat = ["santa_hat", "witch_hat", "propeller_cap"].includes(a.id);
+    const isHat = [
+      "antlers",
+      "horns",
+      "crown",
+      "elf",
+      "pumpkin",
+      "party",
+      "rainbow",
+      "twintails",
+      "helmet",
+      "santa_hat",
+      "witch_hat",
+      "propeller_cap",
+    ].includes(a.id);
     for (const pose of Object.keys(s.frames))
       if (isHat) expect(beret(worn.frames[pose]), a.id + pose).toBe(0);
     if (!isHat) expect(beret(worn.frames.idle)).toBeGreaterThan(50);
@@ -747,7 +773,10 @@ test("every clip moves and stays on its pixel grid with each accessory and custo
         expect(Object.keys(clip.frames)).toEqual(a.frames);
         expect(clip.palette[key]).toBe("#123456");
         const drawings = a.frames.map((f) => clip.frames[f].join(""));
-        expect(new Set(drawings).size, s.id + " " + a.id).toBeGreaterThan(1);
+        expect(
+          new Set(drawings).size,
+          s.id + " " + a.id + " " + accessory?.id,
+        ).toBeGreaterThan(1);
         const signature = drawings.join("");
         signatures.add(signature);
         for (const rows of Object.values(clip.frames)) {
@@ -762,7 +791,7 @@ test("every clip moves and stays on its pixel grid with each accessory and custo
       expect(signatures.size).toBe(clips.length);
     }
   }
-}, 15000);
+}, 60000);
 
 test("ZIP strip and prompt use the same dressed animation as the player", async () => {
   const item = {
@@ -889,7 +918,7 @@ test("scenes keep the body whole, at its idle size, standing on the idle baselin
         });
       }
     }
-}, 15000);
+}, 60000);
 
 test("activities are universal, plus a signature move for some", () => {
   const universal = [
@@ -1213,13 +1242,18 @@ test("states loop and animations play once", () => {
     expect(replayFrameAt(reading, t)).toBe(frameAt(reading, t));
 });
 
-test("pants skip the two spheres and sit below the face on eligible sprites", () => {
+test("pants skip bodyless mascots and sit below the face on eligible sprites", () => {
   const pants = accessories.find((a) => a.id === "pants_belt")!;
   expect(pants.layers).toHaveLength(0);
   const belt = pants.palette[pants.waist!.belt];
   for (const s of sprites) {
     const worn = equip(s, pants);
-    const excluded = ["gemini-classic", "grok-classic"].includes(s.id);
+    const excluded = [
+      "gemini-classic",
+      "grok-classic",
+      "agy-classic",
+      "copilot-classic",
+    ].includes(s.id);
     expect(accessoriesFor(s).includes(pants)).toBe(!excluded);
     if (excluded) {
       expect(worn).toBe(s);

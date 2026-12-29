@@ -31,6 +31,11 @@
       "types": "./dist/react.d.ts",
       "import": "./dist/react.js",
       "default": "./dist/react.js"
+    },
+    "./sprites/*": {
+      "types": "./dist/sprites/*.d.ts",
+      "import": "./dist/sprites/*.js",
+      "default": "./dist/sprites/*.js"
     }
   },
   "files": [
@@ -42,7 +47,7 @@
     "validate": "bun run build:sprites && bun test && tsc --noEmit",
     "build": "bun run build:sprites && bun --bun vite build web",
     "dev": "bun run build:sprites && bun --bun vite web",
-    "build:lib": "bun build src/index.ts src/react.ts --outdir dist --target browser --external react --minify && cp src/types/*.d.ts dist/"
+    "build:lib": "bun build src/index.ts src/react.ts --outdir dist --target browser --external react --minify --splitting --chunk-naming shared.js && bun scripts/build-modules.ts && cp src/types/*.d.ts dist/"
   },
   "peerDependencies": {
     "react": ">=18"

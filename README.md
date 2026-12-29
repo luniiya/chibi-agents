@@ -20,7 +20,7 @@ This library is community-built and we want to grow it together. Missing your fa
 
 ## Classic Mascots
 
-**23 sprites, 1143 animations, 10 accessories.** [Classic Mascots](https://chibi.luniiya.me/classic) are the core pack: Claude's Pip, Codex, Gemini, Grok, OpenCode and the Qwen capybara (with eight outfits in the Variant tab). Every Classic sprite supports **Compacting** (squeeze and pop back into shape), full directional walks and custom colors.
+**25 sprites, 1243 animations, 19 accessories.** [Classic Mascots](https://chibi.luniiya.me/classic) are the core pack: Claude's Pip, Codex, Gemini, Grok, OpenCode, Antigravity, Copilot and the Qwen capybara (with eight outfits in the Variant tab). Every Classic sprite supports **Compacting** (squeeze and pop back into shape), full directional walks and custom colors.
 
 ![The Classic mascots hanging out in the Cozy Office: Claude Pip, Codex and Grok on the rug, Gemini sipping coffee on the couch, OpenCode working at the desk and Qwen nearby](assets/showcase-classic.png)
 
@@ -28,7 +28,7 @@ This library is community-built and we want to grow it together. Missing your fa
 
 Every sprite ships with looping **States** (Working, Thinking, Ultrathink, Sleeping, Eating, Coffee Break, Beats, Hot Bath, 10 subtle face emotions and more) and **one-shot Animations** that play once and return cleanly to idle (Compacting, Celebrate, Hello, Table Slam, Deploy, Delegating, Fired, LGTM, Rubber Duck and more).
 
-Mix in 10 pixel wearables (Santa Hat, Witch Hat, spinning Propeller Cap, Pants + Belt, Kawaii Bow, Cat Ears, Glasses, Sprout, Star Clip, Mini Halo) and live speech or thought bubbles.
+Stack compatible items from 19 pixel wearables and add live speech or thought bubbles.
 
 ## Pastel Chibis
 
@@ -52,6 +52,21 @@ const sprite = renderClip(pip, idle, getAccessory("sprout"));
 const rows = idle.sequence.map(i => sprite.frames[idle.frames[i]]);
 console.log(rows, sprite.palette, tickMs);
 ```
+
+To bundle just one sprite, import its default export. Each subpath contains only that sprite’s data.
+
+```ts
+import pip from "chibi-agents/sprites/claude-classic";
+import { canCombine, equip, type AccessoryId } from "chibi-agents";
+
+const outfit: AccessoryId[] = ["pants_belt", "round_glasses", "antlers"];
+const { ok, conflicts } = canCombine(pip, outfit);
+const dressed = equip(pip, outfit);
+```
+
+`canCombine` (also exported as `checkWearableCollision`) reports pairs that share a slot or overlap in any native frame. An excluded item also makes `ok` false. Studio, `equip` and `renderClip` skip excluded items and let the last selection replace conflicting pieces. A single ID or accessory object still works.
+
+Use `SpriteId` and `AccessoryId` for catalog keys. `getHeadAnchor(id)` returns front and optional side coordinates on the 16-cell grid, relative to the first occupied row. `readSprite` and `readAccessory` share deeply frozen data across calls. The original getters return editable copies.
 
 Each row uses palette keys, with `.` for transparency. Play one grid per `tickMs`. The data ships with the package and needs no fetch.
 

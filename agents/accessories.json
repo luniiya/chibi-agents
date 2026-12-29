@@ -308,7 +308,12 @@
     {
       "id": "pants_belt",
       "name": "Pants + Belt",
-      "exclude": ["gemini-classic", "grok-classic"],
+      "exclude": [
+        "gemini-classic",
+        "grok-classic",
+        "agy-classic",
+        "copilot-classic"
+      ],
       "palette": {
         "K": "#1f2747",
         "N": "#5a3622",
@@ -340,6 +345,220 @@
           "KKKKKKKKKK"
         ]
       }
+    },
+    {
+      "id": "antlers",
+      "name": "Reindeer Antlers",
+      "palette": {
+        "N": "#9a6a44",
+        "n": "#7a4f33"
+      },
+      "layers": [
+        {
+          "at": "top",
+          "dx": -5,
+          "dy": -4,
+          "rows": [
+            "N.N......N.N",
+            "NNN......NNN",
+            ".NN......NN.",
+            "..NN....NN..",
+            "..nnnnnnnn.."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horns",
+      "name": "Devil Horns",
+      "palette": {
+        "R": "#ff5f7a"
+      },
+      "layers": [
+        {
+          "at": "top",
+          "dx": -4,
+          "dy": -2,
+          "rows": ["R........R", "RR......RR", ".RR....RR."]
+        }
+      ]
+    },
+    {
+      "id": "crown",
+      "name": "Royal Crown",
+      "palette": {
+        "Y": "#ffd56b",
+        "o": "#e0762a",
+        "P": "#ff9ec7",
+        "B": "#8fd0ff"
+      },
+      "layers": [
+        {
+          "at": "top",
+          "dx": -4,
+          "dy": -3,
+          "rows": [
+            "Y...Y...Y",
+            "YY.YYY.YY",
+            "YYYYYYYYY",
+            "YPYYBYYPY",
+            "ooooooooo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elf",
+      "name": "Elf Hat",
+      "palette": {
+        "R": "#ff5f7a",
+        "G": "#4fbf7f",
+        "Y": "#ffd56b"
+      },
+      "layers": [
+        {
+          "at": "top",
+          "dx": -4,
+          "dy": -4,
+          "rows": [
+            "....Y.....",
+            "....GG....",
+            "...GGGG...",
+            "..GGGGGG..",
+            ".GGGGGGGG.",
+            "RRRRRRRRRR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pumpkin",
+      "name": "Pumpkin Hat",
+      "palette": {
+        "g": "#2f8f63",
+        "Y": "#ffd56b",
+        "O": "#ff9a3c",
+        "o": "#e0762a"
+      },
+      "layers": [
+        {
+          "at": "top",
+          "dx": -4,
+          "dy": -3,
+          "rows": [
+            "....g.....",
+            "..OOgOOO..",
+            ".OOOOOOOO.",
+            "OOYOOOOYOO",
+            "OOOOOOOOOO",
+            ".ooooooo.."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "party",
+      "name": "Party Hat",
+      "palette": {
+        "Y": "#ffd56b",
+        "P": "#ff9ec7",
+        "B": "#8fd0ff"
+      },
+      "layers": [
+        {
+          "at": "top",
+          "dx": -4,
+          "dy": -5,
+          "rows": [
+            "....Y....",
+            "....P....",
+            "...PBP...",
+            "...BPP...",
+            "..PPPBP..",
+            "..PBPPP..",
+            ".YYYYYYY."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rainbow",
+      "name": "Pride Rainbow",
+      "palette": {
+        "R": "#ff5f7a",
+        "G": "#4fbf7f",
+        "Y": "#ffd56b",
+        "O": "#ff9a3c",
+        "V": "#8a63d8",
+        "B": "#8fd0ff"
+      },
+      "layers": [
+        {
+          "at": "top",
+          "dx": -5,
+          "dy": -4,
+          "rows": [
+            "....RRRR....",
+            "..OOOOOOOO..",
+            "..YYYYYYYY..",
+            ".GGGGGGGGGG.",
+            ".BBBBBBBBBB.",
+            "VVVVVVVVVVVV"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twintails",
+      "name": "Miku Twintails",
+      "palette": {
+        "K": "#3a2c4f",
+        "T": "#39c5bb"
+      },
+      "layers": [
+        {
+          "at": "top",
+          "dx": -7,
+          "dy": -5,
+          "rows": [
+            ".KK..........KK.",
+            "TTTT........TTTT",
+            "TTT..........TTT",
+            "TT............TT",
+            "TT............TT",
+            "T..............T"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helmet",
+      "name": "Helmet",
+      "palette": {
+        "W": "#ffffff",
+        "B": "#8fd0ff"
+      },
+      "layers": [
+        {
+          "at": "top",
+          "dx": -6,
+          "dy": 0,
+          "rows": [
+            "...BBBBBBBB...",
+            "..BW........B.",
+            ".BW..........B",
+            "B............B",
+            "B............B",
+            "B............B",
+            "B............B",
+            "B............B",
+            "B............B",
+            "B............B",
+            ".B..........B.",
+            "..BBBBBBBBBB.."
+          ]
+        }
+      ]
     }
   ],
   "heads": {
@@ -747,6 +966,62 @@
         ]
       },
       "eyeInk": "FG"
+    },
+    "agy-classic": {
+      "front": {
+        "top": [8, 1],
+        "ears": [
+          [5, 4],
+          [13, 2]
+        ],
+        "pin": [12, 2],
+        "eyes": [
+          [6, 7],
+          [10, 7]
+        ]
+      },
+      "side": {
+        "top": [8, 1],
+        "ears": [
+          [5, 4],
+          [13, 2]
+        ],
+        "pin": [12, 2],
+        "eyes": [
+          [11, 7],
+          [11, 7]
+        ]
+      },
+      "brightRims": true,
+      "eyeInk": "kw"
+    },
+    "copilot-classic": {
+      "front": {
+        "top": [7, 0],
+        "ears": [
+          [3, 1],
+          [12, 1]
+        ],
+        "pin": [12, 2],
+        "eyes": [
+          [5, 6],
+          [11, 6]
+        ]
+      },
+      "side": {
+        "top": [7, 0],
+        "ears": [
+          [3, 1],
+          [12, 1]
+        ],
+        "pin": [12, 2],
+        "eyes": [
+          [11, 7],
+          [11, 7]
+        ]
+      },
+      "brightRims": true,
+      "eyeInk": "kw"
     }
   }
 }

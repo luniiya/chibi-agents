@@ -1,7 +1,7 @@
 import { bubbleFrame } from "./bubble.ts";
-import type { Accessory, Sprite } from "../../scripts/schema";
+import type { Sprite } from "../../scripts/schema";
 import { facingAnimation, frameAt, type Animation } from "./library";
-import { equip, inkFor } from "./accessories";
+import { equip, inkFor, type Outfit, spins } from "./accessories";
 import { emotions, expressions, faceOf } from "./faces";
 import { office, officeColors, officeIds, type Scene } from "./office";
 import {
@@ -232,7 +232,7 @@ function bodyFor(id: string, i: number, frames: Sprite["frames"]) {
 export function renderClip(
   sprite: Sprite,
   anim: Animation,
-  accessory?: Accessory,
+  accessory?: Outfit,
   liveBubble = false,
 ): Sprite {
   const { id } = anim;
@@ -306,8 +306,7 @@ export function renderClip(
           ]),
         )
       : { ...drawn.frames, ...native(["idle", "idle2", "sleep"]) };
-  const spinningScene =
-    accessory?.id === "propeller_cap" && scenes.includes(id);
+  const spinningScene = spins(accessory) && scenes.includes(id);
   const framesToWear = spinningScene
     ? Object.fromEntries(
         anim.frames.map((name, i) => [name, bodyFor(id, i, own)]),

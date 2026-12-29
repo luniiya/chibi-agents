@@ -1,13 +1,13 @@
 import { clipsFor } from "./activities";
 import type { Sprite } from "../../scripts/schema";
-import { accessoriesFor } from "./accessories";
+import { accessoriesFor, itemsOf, combine } from "./accessories";
 import type { Choice } from "./export";
 import { animationsOf, allFrames, type Filter } from "./library";
 import type { Motion, View } from "./usePlayer";
 
 /*
  * Links hold only what differs from the default character:
- *   a  accessory, one letter
+ *   a  accessories, one letter each
  *   p  animation letter, or 0 and a letter for the office clips, then a motion letter or a held frame number
  *   c  changed colors, each a palette slot plus 24-bit RGB in base64url
  */
@@ -37,6 +37,15 @@ const accessoryCodes: Record<string, string> = {
   witch_hat: "w",
   propeller_cap: "p",
   pants_belt: "j",
+  antlers: "a",
+  horns: "d",
+  crown: "c",
+  elf: "f",
+  pumpkin: "k",
+  party: "y",
+  rainbow: "r",
+  twintails: "m",
+  helmet: "l",
 };
 // Animation and motion letters must not overlap.
 const animCodes: Record<string, string> = {
@@ -230,7 +239,12 @@ export function studioPath(
   page = "",
 ) {
   const params = [
-    ["a", accessory && (accessoryCodes[accessory.id] ?? accessory.id)],
+    [
+      "a",
+      itemsOf(accessory)
+        .map((a) => accessoryCodes[a.id])
+        .join(""),
+    ],
     ["p", view && encodeView(view)],
     ["c", encodeColors(original, sprite)],
   ]
@@ -267,8 +281,11 @@ export function parseRoute(
     original,
     look: {
       sprite: decodeColors(original, read("c")),
-      accessory: accessoriesFor(original).find(
-        (a) => (accessoryCodes[a.id] ?? a.id) === worn,
+      accessory: combine(
+        original,
+        [...new Set(worn)].flatMap((code) =>
+          accessoriesFor(original).filter((a) => accessoryCodes[a.id] === code),
+        ),
       ),
       pose: shared?.pose ?? "idle",
       flip: shared?.flip,
