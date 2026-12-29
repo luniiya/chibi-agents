@@ -6,10 +6,17 @@
 
 <p align="center">
   <strong>Open-source pixel-art sprites, animations, wearables and speech bubbles for AI agents.</strong><br>
-  <a href="https://chibi.luniiya.me">Try every agent live at chibi.luniiya.me</a> · <a href="CONTRIBUTING.md">Contribute a sprite</a>
+  <a href="https://chibi.luniiya.me">Try every agent live at chibi.luniiya.me</a> · <a href="CONTRIBUTING.md">Contribute a PR</a>
 </p>
 
 [![Try Chibi Agents live at chibi.luniiya.me](assets/try-live-poster.png)](https://chibi.luniiya.me)
+
+## Contribute (PRs are very welcome!)
+
+This library is community-built and we want to grow it together. Missing your favorite AI mascot, want to design a new pastel chibi, add a silly hat, or animate a new emote? **Please open a pull request!**
+
+- Check [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for the sprite format, preview flow and rules (single-character and pack-specific animations are totally welcome).
+- Preview locally with [Bun](https://bun.sh): `bun install && bun run dev` (and `bun run validate` before opening your PR).
 
 ## Classic Mascots
 
@@ -66,18 +73,6 @@ Status text stays separate from the sprite pixels so you can update it dynamical
 ### 4. Consume raw sprite data directly
 
 Every sprite lives in [`agents/<id>/sprite.json`](agents/index.json) as a plain palette-indexed pixel grid (`"."` is transparent), and wearables live in [`agents/accessories.json`](agents/accessories.json). Recolor any slot at runtime without touching an image editor.
-
-## Contribute
-
-PRs are wide open! Want to add a new AI mascot, pastel chibi, wearable or animation? Check [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for the sprite format and rules.
-
-To preview locally while contributing (requires [Bun](https://bun.sh)):
-
-```sh
-bun install
-bun run dev        # local preview on localhost:7271
-bun run validate   # schema checks, tests and TypeScript
-```
 
 ## Credits
 
