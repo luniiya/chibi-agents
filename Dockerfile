@@ -5,7 +5,8 @@ RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
 
-FROM nginx:alpine
+FROM nginxinc/nginx-unprivileged:alpine
+COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/web/dist/ /usr/share/nginx/html/
-EXPOSE 80
+EXPOSE 8080

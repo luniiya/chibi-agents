@@ -1,5 +1,10 @@
 import { z } from "zod";
-const label = z.string().trim().min(1);
+const label = z
+  .string()
+  .max(40)
+  .regex(/^[a-zA-Z0-9 ·+_./()-]+$/)
+  .trim()
+  .min(1);
 export const spriteSchema = z
   .strictObject({
     id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 import { ArrowLeft } from "lucide-react";
 import { HeaderTools } from "./Stage";
 import { useTheme, repo } from "./main";
@@ -20,7 +21,11 @@ const pages = [
   ["/docs/license", "LICENSE", "License", license],
 ] as const;
 function resolve(url: string) {
-  if (url.startsWith("#") || url.startsWith("/") || url.includes(":"))
+  if (
+    url.startsWith("#") ||
+    url.startsWith("/") ||
+    /^(https?:|mailto:)/i.test(url)
+  )
     return url;
   if (url === "assets/showcase-classic.png") return classic;
   if (url === "assets/showcase-pastel.png") return pastel;
@@ -61,7 +66,7 @@ export function Docs() {
       <article>
         <Markdown
           remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeRaw]}
+          rehypePlugins={[rehypeRaw, rehypeSanitize]}
           components={{
             a: ({ href = "", children }) => (
               <a href={resolve(href)}>{children}</a>

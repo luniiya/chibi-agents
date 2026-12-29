@@ -1,4 +1,11 @@
 .git
+.github
+.halohive
+.claude
+.env*
+**/.env*
 node_modules
-web/public
+**/node_modules
+web/public/agents
 web/dist
+**/*.map
