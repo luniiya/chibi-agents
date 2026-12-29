@@ -1,6 +1,7 @@
+import { type Outfit } from "./accessories";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { Check } from "lucide-react";
-import type { Accessory, Sprite } from "../../scripts/schema";
+import type { Sprite } from "../../scripts/schema";
 import { renderClip } from "./activities";
 import { Art, fit } from "./Art";
 import { replayFrameAt, type Animation } from "./library";
@@ -61,7 +62,7 @@ export function ClipTiles({
   children,
 }: {
   sprite: Sprite;
-  accessory?: Accessory;
+  accessory?: Outfit;
   anims: Animation[];
   tick: number;
   active?: string;

@@ -60,14 +60,14 @@ test("every accessory takes one letter", () => {
     return path;
   });
   expect(paths).toEqual(
-    [..."stgbehxwpj"].map((letter) => "/deepseek?a=" + letter),
+    [..."stgbehxwpjadcfkyrml"].map((letter) => "/deepseek?a=" + letter),
   );
 });
 
 test("excluded accessories are ignored in Studio links", () => {
   for (const id of ["gemini-classic", "grok-classic"])
     expect(studio("/" + id + "?a=j").look.accessory).toBeUndefined();
-  expect(studio("/claude-classic?a=j").look.accessory?.id).toBe("pants_belt");
+  expect(studio("/claude-classic?a=j").look.accessory).toBe(accessories[9]);
 });
 
 test("changed colors take five characters each", () => {
@@ -233,4 +233,12 @@ test("packs, unknown paths and broken parameters resolve safely", () => {
     "c=A!AAA",
   ])
     expect(studio("/gpt?" + query).look).toEqual({ sprite: gpt, pose: "idle" });
+});
+
+test("stacked wearables round-trip and conflicting hats swap in shared links", () => {
+  const s = sprite("claude-classic");
+  const path = "/claude-classic?a=jga";
+  const look = studio(path).look;
+  expect(studioPath(s, look)).toBe(path);
+  expect(studioPath(s, studio(path + "d").look)).toBe("/claude-classic?a=jgd");
 });

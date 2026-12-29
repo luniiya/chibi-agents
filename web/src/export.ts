@@ -1,9 +1,9 @@
 import { activities, clipDrop, renderClip, tickMs } from "./activities";
 import { messageFor, type BubbleSetting } from "./bubble.ts";
 import { bubbleSources, makeZip } from "./archive";
-import type { Accessory, Sprite } from "../../scripts/schema";
+import type { Sprite } from "../../scripts/schema";
 import license from "../../LICENSE?raw";
-import { equip, inkFor } from "./accessories";
+import { equip, inkFor, type Outfit, spins } from "./accessories";
 import { spinningIdle } from "./library";
 import { pixels } from "./pixels";
 export type Choice = {
@@ -13,7 +13,7 @@ export type Choice = {
   zoom: number;
   /** Mirror the pose horizontally, for directions without native frames. */
   flip?: boolean;
-  accessory?: Accessory;
+  accessory?: Outfit;
 };
 // Scene effects and accessories can allocate different keys for the same ink.
 function withIdle(clip: Sprite, item: Choice, id: string): Sprite {
@@ -46,7 +46,7 @@ function withIdle(clip: Sprite, item: Choice, id: string): Sprite {
 export function composed(item: Choice) {
   const anim = activities.find((a) => a.frames.includes(item.pose));
   if (!anim) return { ...item, sprite: equip(item.sprite, item.accessory) };
-  const spin = item.accessory?.id === "propeller_cap" && anim.id === "idle";
+  const spin = spins(item.accessory) && anim.id === "idle";
   const clip =
     anim.id === "idle" || anim.frames.every((f) => item.sprite.frames[f])
       ? equip(item.sprite, item.accessory)

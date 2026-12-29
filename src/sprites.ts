@@ -21,6 +21,8 @@ import qwen_classic_natural from "../agents/qwen-classic-natural/sprite.json";
 import qwen_classic_sailor from "../agents/qwen-classic-sailor/sprite.json";
 import qwen_classic_winter from "../agents/qwen-classic-winter/sprite.json";
 import qwen_classic_yukata from "../agents/qwen-classic-yukata/sprite.json";
+import agy from "../agents/agy-classic/sprite.json";
+import copilot from "../agents/copilot-classic/sprite.json";
 export default [
   gpt,
   gemini,
@@ -38,6 +40,8 @@ export default [
   opencode_classic,
   grok_classic,
   qwen_classic,
+  agy,
+  copilot,
   qwen_classic_boss,
   qwen_classic_coder,
   qwen_classic_hoodie,

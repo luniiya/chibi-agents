@@ -391,7 +391,45 @@ const capybara: Face = (() => {
   };
 })();
 
+// Both gradient mascots have a clean rear view with the same silhouette.
+function gradientFace(left: number, right: number): Face {
+  const eyes = (a: string, b = mirrored(a)): Patch[] => [
+    [left, 5, a],
+    [right, 5, b],
+  ];
+  const smile: Patch = [6, 9, "k..k/.kk."];
+  const shut = eyes(".../.../kkk");
+  return {
+    bare: ({ frames }) => frames.idle_up,
+    inks: { "1": "#ff8b99" },
+    looks: {
+      happy: [...eyes(".../.k./k.k"), smile],
+      shy: [...eyes(".../k../k.."), [4, 8, "11....11"], [7, 9, "kk"]],
+      wink: [...eyes(".../kk./kk.", ".../.../kkk"), smile],
+      sleepy: [...shut, [7, 9, "kk"]],
+      surprised: [...eyes("kk./kk./kk."), [7, 9, "kk/kk"]],
+      annoyed: [...eyes("k../.kk/.k."), [6, 9, "kkkk"]],
+      sad: [...eyes("..k/.k./.k."), [6, 9, ".kk./k..k"]],
+      smug: [...eyes(".../kkk/.k."), [7, 9, "..k/kk."]],
+      confused: [...eyes("kkk/.../.k.", ".../.kk/.kk"), [7, 9, ".k/k."]],
+    },
+    then: {
+      happy: shut,
+      shy: shut,
+      wink: [[7, 8, "kk"]],
+      sleepy: [[7, 10, "kk"]],
+      surprised: [[6, 10, "kkkk"]],
+      annoyed: [[7, 10, "kk"]],
+      sad: [[left, 8, ".1./.1."]],
+      smug: [[6, 10, "k"]],
+      confused: [[6, 10, "k"]],
+    },
+  };
+}
+
 const classics: Record<string, Face> = {
+  "agy-classic": gradientFace(5, 9),
+  "copilot-classic": gradientFace(4, 9),
   "claude-classic": pip,
   "codex-classic": codex,
   "gemini-classic": gemini,

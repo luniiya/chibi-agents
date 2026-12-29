@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { activitiesFor, clipDrop, renderClip, sceneDrop } from "./activities";
 import { spinningIdle } from "./library";
-import { equip } from "./accessories";
+import { equip, spins, itemsOf } from "./accessories";
 import { Bubble } from "./Bubble.tsx";
 import { bubbleLayout, messageFor } from "./bubble.ts";
 import { Art, fit } from "./Art";
@@ -258,9 +258,7 @@ export function Stage({
     feet - (gap + clipDrop(sprite, player.anim.id)) * scale,
   );
   const shown =
-    accessory?.id === "propeller_cap" &&
-    player.playing &&
-    player.anim.id === "idle"
+    spins(accessory) && player.playing && player.anim.id === "idle"
       ? spinningIdle.frames[
           spinningIdle.sequence[player.tick % spinningIdle.sequence.length]
         ]
@@ -275,7 +273,12 @@ export function Stage({
       {mode === "studio" ? (
         <div key="studio" aria-label="Back to Studio" className="view">
           <div
-            key={sprite.id + (accessory?.id ?? "")}
+            key={
+              sprite.id +
+              itemsOf(accessory)
+                .map((a) => a.id)
+                .join(",")
+            }
             className="character"
             style={{ bottom }}
           >
@@ -427,8 +430,9 @@ export function Stage({
             </div>
           </div>
           <p>
-            <kbd>WASD</kbd>, <kbd>ZQSD</kbd>, <kbd>HJKL</kbd> or <kbd>Arrows</kbd> to walk{" "}
-            <kbd>E</kbd> to interact <kbd>Esc</kbd> to leave
+            <kbd>WASD</kbd>, <kbd>ZQSD</kbd>, <kbd>HJKL</kbd> or{" "}
+            <kbd>Arrows</kbd> to walk <kbd>E</kbd> to interact <kbd>Esc</kbd> to
+            leave
           </p>
         </footer>
       ) : (
