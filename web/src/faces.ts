@@ -15,7 +15,7 @@ export const emotions = [
 ] as const;
 type Emotion = (typeof emotions)[number];
 /** Eyes lowered to the left, then to the right, for sprites that work with their eyes. */
-type Look = Emotion | "focus" | "focus2";
+export type Look = Emotion | "focus" | "focus2";
 
 /** Rows of palette keys split by "/", drawn from a column and row. "." keeps what is there. */
 type Patch = readonly [x: number, y: number, rows: string];

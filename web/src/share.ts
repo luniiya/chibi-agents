@@ -8,7 +8,7 @@ import type { Motion, View } from "./usePlayer";
 /*
  * Links hold only what differs from the default character:
  *   a  accessory, one letter
- *   p  animation letter, then a motion letter or a held frame number
+ *   p  animation letter, or 0 and a letter for the office clips, then a motion letter or a held frame number
  *   c  changed colors, each a palette slot plus 24-bit RGB in base64url
  */
 export type Look = Pick<Choice, "sprite" | "accessory" | "pose" | "flip">;
@@ -75,8 +75,40 @@ const animCodes: Record<string, string> = {
   sleep: "s",
   tail_wag: "t",
   all: "a",
+  calm: "0t",
+  humming: "0h",
+  curious: "0c",
+  worried: "0w",
+  irritated: "0i",
+  proud: "0p",
+  puzzled: "0q",
+  excited: "0e",
+  gloomy: "0g",
+  furious: "0f",
+  hello: "0H",
+  panicking: "0P",
+  delegating: "0D",
+  crashing: "0C",
+  petted: "0l",
+  reading: "0r",
+  gaming: "0G",
+  watering: "0W",
+  phoning: "0o",
+  stamping: "0s",
+  slamming: "0S",
+  fighting: "0F",
+  fired: "0x",
+  table_tennis: "0T",
+  bathing: "0b",
+  deploying: "0d",
+  debugging: "0B",
+  rubber_duck: "0R",
+  approved: "0a",
 };
-const animLetters = Object.values(animCodes).join("");
+// Held frames never start with 0, so it can open a second set of letters.
+const animLetters = Object.values(animCodes)
+  .filter((code) => code.length === 1)
+  .join("");
 const motionCodes: Record<Motion, string> = {
   native: "n",
   bounce: "b",
@@ -85,7 +117,7 @@ const motionCodes: Record<Motion, string> = {
   wave: "v",
 };
 const viewCode = new RegExp(
-  `^(?:([a-z_]+)\\.|([${animLetters}]?))([nbofv]|[1-9]\\d?)?$`,
+  `^(?:([a-z_]+)\\.|(0[A-Za-z]|[${animLetters}]?))([nbofv]|[1-9]\\d?)?$`,
 );
 const packPaths: Record<Filter, string> = {
   classic: "classic",

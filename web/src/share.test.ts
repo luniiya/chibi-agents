@@ -117,7 +117,10 @@ test("every animation, motion and held frame round-trips", () => {
       for (const view of views) {
         const path = studioPath(s, { sprite: s }, view);
         const code = path.split("?p=")[1] ?? "";
-        expect(code.length).toBeLessThanOrEqual((view.hold ?? 1) > 9 ? 3 : 2);
+        // Clips from the office take a 0 before their letter.
+        expect(code.length).toBeLessThanOrEqual(
+          ((view.hold ?? 1) > 9 ? 3 : 2) + (code[0] === "0" ? 1 : 0),
+        );
         const route = studio(path);
         expect(route.look.pose).toBe(a.frames[(view.hold ?? 1) - 1]);
         expect(route.look.flip).toBe(a.flip);

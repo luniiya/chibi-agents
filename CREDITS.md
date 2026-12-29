@@ -8,6 +8,10 @@ The white T-shirt, Purple Hoodie, Natural, Boss Suit, Coder, Sailor, Yukata and 
 
 The [upstream README](https://github.com/tungsten-w/clawd-office/blob/ada8592/README.md) states that sprites remain under CC BY-NC-SA. We distribute this adaptation under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) with attribution, noncommercial use and share-alike terms. The [artwork notice](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/sprites/data/NOTICE.md) credits the capybara separately from the Clawd Stickers artwork by alwinecor and contributors. No Clawd Stickers frames were used.
 
+## Office emotes
+
+The 29 clips in [office.ts](web/src/office.ts) are redrawn from the moods, gestures and capybara scenes that agents play in [tungsten-w/clawd-office](https://github.com/tungsten-w/clawd-office), and contributed by its author under the MIT License. The pixels, props and timing were made for this library. No Clawd Stickers frames were used.
+
 ## Studio activities
 
 [KebeliSamet0/clawd](https://github.com/KebeliSamet0/clawd) (MIT License) inspired the playful working activities and moods in Chibi Agents. The Studio draws its own pixel props and motion sequences.
