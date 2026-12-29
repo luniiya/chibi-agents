@@ -110,6 +110,10 @@ const colors: Record<string, string> = {
   z: "#8f6cf0",
 };
 
+// Read the pixel buffer in the platform's native byte order.
+const littleEndian = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+const gridDecoder = new TextDecoder(littleEndian ? "utf-16le" : "utf-16be");
+
 /** Scenes share one canvas, in cells, with room for effects around the body. */
 const canvas = { width: 36, height: 32, feet: 28 };
 const scenes = [
@@ -315,14 +319,14 @@ export function renderClip(
   const head = headOf(sprite);
   const total = anim.frames.length;
   const frames: Sprite["frames"] = {};
+  // Reuse one buffer per clip. Each palette key occupies one UTF-16 code unit.
+  const grid = new Uint16Array(width * height);
+  const dot = (x: number, y: number, key: string) => {
+    if (y >= 0 && y < height && x >= 0 && x < width)
+      grid[y * width + x] = key.charCodeAt(0);
+  };
   anim.frames.forEach((name, i) => {
-    const grid = Array.from({ length: height }, () =>
-      Array<string>(width).fill("."),
-    );
-    /** Fills one canvas pixel. */
-    const dot = (x: number, y: number, key: string) => {
-      if (grid[y] && x >= 0 && x < width) grid[y][x] = key;
-    };
+    grid.fill(".".charCodeAt(0));
     /** Stamps a pattern in cells, snapped to pixels so motion stays fine. */
     const stamp = (x: number, y: number, pattern: string, inks = keys) =>
       pattern.split("/").forEach((row, dy) =>
@@ -593,17 +597,16 @@ export function renderClip(
     }
     // The top of the head, where a hat takes the place of other headwear.
     const crown = feet - sprite.frames.idle.length + 4;
-    body.forEach((row, y) =>
-      [...row].forEach((k, x) => {
-        if (id === "wizard" && feet - body.length + y < crown) return;
-        if (k !== ".")
-          dot(
-            (width - row.length) / 2 + x + shift,
-            feet - body.length + y,
-            move.red ? reddened(k) : k,
-          );
-      }),
-    );
+    for (let y = 0; y < body.length; y++) {
+      const row = body[y];
+      const py = feet - body.length + y;
+      if (id === "wizard" && py < crown) continue;
+      const start = (width - row.length) / 2 + shift;
+      for (let x = 0; x < row.length; x++) {
+        const k = row[x];
+        if (k !== ".") dot(start + x, py, move.red ? reddened(k) : k);
+      }
+    }
     scene?.front?.(stage!);
     if (id === "eating") {
       // Three bites, then a happy chew before the next sandwich.
@@ -681,7 +684,11 @@ export function renderClip(
         [27, 2],
       ].forEach(([x, y], j) => sparkle(x, y, i + j * 3));
     }
-    frames[name] = grid.map((row) => row.join(""));
+    const pixels = gridDecoder.decode(grid);
+    const rows = [];
+    for (let offset = 0; offset < grid.length; offset += width)
+      rows.push(pixels.slice(offset, offset + width));
+    frames[name] = rows;
   });
   return { ...worn, size: { width, height }, palette, frames };
 }

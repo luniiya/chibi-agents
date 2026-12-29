@@ -400,20 +400,20 @@ test("every propeller blade is outlined and none of it leaves the canvas", () =>
     expect(turn[0]).toMatch(/^[.K]*K[.K]*$/);
     for (const row of turn) expect(row).toMatch(/^\.*K.*K\.*$/);
   }
-  for (const s of sprites)
+  for (const s of sprites) {
+    // Scenes may float something above the hat. Check the available headroom once.
+    expect(equip(s, cap).size.height).toBeLessThanOrEqual(sceneDrop(s) * 7);
     for (const a of activitiesFor(s)) {
+      if (clipDrop(s, a.id)) continue;
       const { frames, palette } = renderClip(s, a, cap);
       const lids = Object.values(frames).map((rows) => {
         const lid = rows.find((r) => /[^.]/.test(r))!;
         return palette[lid.replaceAll(".", "")[0]];
       });
-      // Scenes may float something above the hat, everything else tops out in ink.
-      if (!clipDrop(s, a.id))
-        expect(new Set(lids), s.id + " " + a.id).toEqual(new Set(["#292445"]));
-      else
-        expect(equip(s, cap).size.height).toBeLessThanOrEqual(sceneDrop(s) * 7);
+      expect(new Set(lids), s.id + " " + a.id).toEqual(new Set(["#292445"]));
     }
-}, 30000);
+  }
+});
 
 test("contributed sprites without anchors can still wear accessories", () => {
   const s = { ...sprite("claude-classic"), id: "newcomer" };
@@ -715,21 +715,21 @@ test("every clip moves and stays on its pixel grid with each accessory and custo
         expect(clip.palette[key]).toBe("#123456");
         const drawings = a.frames.map((f) => clip.frames[f].join(""));
         expect(new Set(drawings).size, s.id + " " + a.id).toBeGreaterThan(1);
-        signatures.add(drawings.join(""));
+        const signature = drawings.join("");
+        signatures.add(signature);
         for (const rows of Object.values(clip.frames)) {
           expect(rows).toHaveLength(clip.size.height);
           expect(rows.every((r) => r.length === clip.size.width)).toBe(true);
         }
-        expect(
-          [...new Set(drawings.join(""))].every(
-            (k) => k === "." || !!clip.palette[k],
-          ),
-        ).toBe(true);
+        // Scan the full strip without building a Set from millions of pixels.
+        const inks = Object.keys(clip.palette).filter((k) => clip.palette[k]);
+        const unknownInk = new RegExp(`[^.${RegExp.escape(inks.join(""))}]`);
+        expect(unknownInk.test(signature)).toBe(false);
       }
       expect(signatures.size).toBe(clips.length);
     }
   }
-}, 240000);
+}, 15000);
 
 test("ZIP strip and prompt use the same dressed animation as the player", async () => {
   const item = {
@@ -795,6 +795,7 @@ test("scenes keep the body whole, at its idle size, standing on the idle baselin
   for (const s of sprites)
     for (const accessory of [undefined, ...accessories]) {
       const drop = sceneDrop(s);
+      const worn = equip(s, accessory);
       for (const a of activitiesFor(s)) {
         const clip = renderClip(s, a, accessory);
         const deep = clipDrop(s, a.id);
@@ -804,7 +805,9 @@ test("scenes keep the body whole, at its idle size, standing on the idle baselin
         }
         // The Stage sizes itself to 9 by 8 drops for every scene.
         expect(clip.size).toEqual({ width: drop * 9, height: drop * 8 });
-        const worn = equip(s, accessory);
+        if (accessory?.id === "propeller_cap")
+          for (const frame of Object.values(clip.frames))
+            expect(frame.some((row) => /[^.]/.test(row))).toBe(true);
         const body = worn.frames[a.id === "sleeping" ? "sleep" : "idle"];
         const rows = clip.frames[a.frames[0]].slice(0, -drop);
         const left = (clip.size.width - worn.size.width) / 2;
@@ -829,7 +832,7 @@ test("scenes keep the body whole, at its idle size, standing on the idle baselin
         });
       }
     }
-}, 240000);
+}, 15000);
 
 test("activities are universal, plus a signature move for some", () => {
   const universal = [
