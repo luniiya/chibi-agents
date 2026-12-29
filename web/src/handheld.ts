@@ -94,6 +94,10 @@ export const wrench: Prop[] = [
 export const phones = { line: "#2a1b40", base: "#ff7fa8", lit: "#ffc2d6" };
 
 const ceramic = { "#": "#4a4f63", w: "#f7f4ec", g: "#7a9e5f", s: "#d5d2c6" };
+export const steam: Prop = {
+  fine: { rows: ["s.", ".w", ".w", "w."], ink: ceramic },
+  plain: { rows: [".w", "w."], ink: ceramic },
+};
 export const tea: Prop = {
   fine: {
     rows: [

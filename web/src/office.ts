@@ -10,6 +10,7 @@ import {
   paddle,
   shades,
   stamper,
+  steam,
   tea,
   thumb,
   type Prop,
@@ -142,8 +143,15 @@ export const office: Record<string, Office> = {
     label: "Tea Break",
     frames: 16,
     face: "closed",
-    behind: (s) => rise(s, ["w./.w/w.", ".", ".w/w./.w"]),
-    front: (s) => s.prop(tea, s.middle - 3 * s.unit, s.head.mouth + 2 * s.unit),
+    front: (s) => {
+      const cup = s.head.mouth + 2 * s.unit;
+      s.prop(tea, s.middle - 3 * s.unit, cup);
+      for (const side of [-1, 1]) {
+        const t = (s.at + (side === 1 ? 0.5 : 0)) % 1;
+        const x = s.middle + side * s.unit - 1;
+        s.prop(steam, x, cup - 2 * s.unit - Math.floor(t * 3 * s.unit));
+      }
+    },
   },
   humming: {
     frames: 16,
