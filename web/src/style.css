@@ -388,11 +388,21 @@ main.gallery {
   object-position: 50% 56%;
   image-rendering: pixelated;
 }
-.feature:last-of-type img {
-  object-fit: contain;
-  background: #f6f3ff;
+.feature-art.wearables {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  place-items: center;
+  align-content: space-evenly;
 }
-.feature-art canvas {
+.wearables canvas {
+  max-width: none;
+}
+.Dark .wearables {
+  background:
+    radial-gradient(#c0b4ff33 1px, transparent 1px) 0 0/14px 14px,
+    linear-gradient(125deg, #343e58, #493d60, #553f49);
+}
+.feature-art:not(.wearables) canvas {
   max-width: 33%;
   height: auto !important;
 }
@@ -469,6 +479,9 @@ h2 {
   }
   .feature-art {
     grid-area: 1/1;
+  }
+  .wearables canvas {
+    zoom: 0.5;
   }
   .feature-copy {
     grid-area: 2/1;

@@ -7,7 +7,7 @@ import { Art, fit } from "./Art";
 import { renderClip } from "./activities";
 import office from "../../assets/cozy-office.png";
 import pastel from "../../assets/showcase-pastel.png";
-import classic from "../../assets/showcase-classic-strip.png";
+import { accessories, equip } from "./accessories";
 import {
   countLabels,
   facingAnimation,
@@ -46,9 +46,9 @@ const slides = [
   {
     tag: "Classic mascots",
     title: "10 wearables",
-    text: "Give Pip a spinning Propeller Cap, Codex a Witch Hat or Qwen a Santa Hat. Even Pants + Belt fit the whole crew.",
+    text: "Give Pip a spinning Propeller Cap, Codex a Witch Hat, Qwen a Santa Hat, or OpenCode Pants + Belt.",
     href: "/claude-classic/accessories?a=p",
-    image: classic,
+    wearables: true,
   },
 ];
 
@@ -88,6 +88,25 @@ function Hero({ originals, tick }: { originals: Sprite[]; tick: number }) {
       }),
     [originals],
   );
+  const wearables = useMemo(
+    () =>
+      [
+        ["claude-classic", "propeller_cap"],
+        ["codex-classic", "witch_hat"],
+        ["gemini-classic", "round_glasses"],
+        ["grok-classic", "cat_ears"],
+        ["opencode-classic", "pants_belt"],
+        ["qwen-classic", "santa_hat"],
+      ].map(([id, item]) => {
+        const sprite = originals.find((s) => s.id === id)!;
+        const clip = equip(
+          sprite,
+          accessories.find((a) => a.id === item),
+        );
+        return { anim: poseAnimation(clip, "idle"), clip };
+      }),
+    [originals],
+  );
   return (
     <section
       className="hero"
@@ -98,31 +117,33 @@ function Hero({ originals, tick }: { originals: Sprite[]; tick: number }) {
       onFocus={() => setFocus(true)}
       onBlur={(e) => setFocus(e.currentTarget.contains(e.relatedTarget))}
     >
-      {slides.map(({ tag, title, text, href, image }, i) => (
-        <a key={title} className="feature" href={href} inert={i !== index}>
-          <div className="feature-art">
-            {image ? (
-              <img src={image} alt="" />
-            ) : (
-              demos.map(({ anim, clip }) => (
-                <Art
-                  key={anim.id}
-                  sprite={clip}
-                  pose={replayFrameAt(anim, i === index ? tick : 0)}
-                  scale={2}
-                />
-              ))
-            )}
-          </div>
-          <div className="feature-copy">
-            <strong>{tag}</strong>
-            <h2>
-              {title} <ArrowUpRight />
-            </h2>
-            <p>{text}</p>
-          </div>
-        </a>
-      ))}
+      {slides.map(
+        ({ tag, title, text, href, image, wearables: dressed }, i) => (
+          <a key={title} className="feature" href={href} inert={i !== index}>
+            <div className={dressed ? "feature-art wearables" : "feature-art"}>
+              {image ? (
+                <img src={image} alt="" />
+              ) : (
+                (dressed ? wearables : demos).map(({ anim, clip }) => (
+                  <Art
+                    key={clip.id}
+                    sprite={clip}
+                    pose={replayFrameAt(anim, i === index ? tick : 0)}
+                    scale={dressed ? fit(clip, 2) : 2}
+                  />
+                ))
+              )}
+            </div>
+            <div className="feature-copy">
+              <strong>{tag}</strong>
+              <h2>
+                {title} <ArrowUpRight />
+              </h2>
+              <p>{text}</p>
+            </div>
+          </a>
+        ),
+      )}
       <div className="hero-controls">
         <button
           aria-label="Previous slide"
