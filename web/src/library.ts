@@ -73,6 +73,21 @@ export function variantLabel(agent: Agent, sprite: Sprite) {
   return peers.length > 1 ? sprite.name : categoryLabel[sprite.category];
 }
 
+/** For small tiles: "Coder" instead of "Qwen Classic · Coder". */
+export const outfitLabel = (agent: Agent, sprite: Sprite) =>
+  variantLabel(agent, sprite).split(" · ").at(-1)!;
+
+/** An agent's variants by category, with the pack being browsed on top. */
+export function variantGroups(agent: Agent, pack: Filter) {
+  return (Object.keys(categoryLabel) as Category[])
+    .sort((a, b) => Number(b === pack) - Number(a === pack))
+    .map((category) => ({
+      category,
+      variants: agent.variants.filter((v) => v.category === category),
+    }))
+    .filter(({ variants }) => variants.length);
+}
+
 export function matchesAgent(agent: Agent, category: Filter, query: string) {
   const q = query.trim().toLowerCase();
   return (

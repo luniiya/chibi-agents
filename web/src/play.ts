@@ -19,6 +19,8 @@ export type State = Point & {
   seat: SpotId | null;
   hop: { from: Point; to: Point; t: number } | null;
   gesture: { kind: Gesture; t: number } | null;
+  /** An animation or emotion that loops until the character moves on. */
+  activity: { id: string; t: number } | null;
   target: (Point & { spot?: SpotId }) | null;
 };
 
@@ -61,6 +63,7 @@ export function spawn(room: Room): State {
     seat: null,
     hop: null,
     gesture: null,
+    activity: null,
     target: null,
   };
 }
@@ -82,13 +85,19 @@ function hopTo(s: State, to: Point): State {
     moving: false,
     target: null,
     gesture: null,
+    activity: null,
   };
 }
 const stand = (s: State, room: Room): State =>
   s.seat ? { ...hopTo(s, room.spots[s.seat].approach), seat: null } : s;
 
 export function walkTo(s: State, room: Room, point: Point): State {
-  return { ...stand(s, room), gesture: null, target: clampTo(room, point) };
+  return {
+    ...stand(s, room),
+    gesture: null,
+    activity: null,
+    target: clampTo(room, point),
+  };
 }
 
 export function useSpot(s: State, room: Room, spot: SpotId): State {
@@ -96,6 +105,7 @@ export function useSpot(s: State, room: Room, spot: SpotId): State {
   return {
     ...stand(s, room),
     gesture: null,
+    activity: null,
     target: { ...room.spots[spot].approach, spot },
   };
 }
@@ -107,6 +117,19 @@ export function gesture(s: State, room: Room, kind: Gesture): State {
     target: null,
     facing: "down",
     gesture: { kind, t: 0 },
+    activity: null,
+  };
+}
+
+/** Performs an activity on the spot, getting up first. Idle just stops. */
+export function perform(s: State, room: Room, id: string): State {
+  return {
+    ...stand(s, room),
+    moving: false,
+    target: null,
+    facing: "down",
+    gesture: null,
+    activity: id === "idle" ? null : { id, t: 0 },
   };
 }
 
@@ -156,6 +179,8 @@ export function step(s: State, room: Room, input: Point, dt: number): State {
     const t = s.gesture.t + dt / GESTURE_SECONDS;
     return { ...s, gesture: t < 1 ? { ...s.gesture, t } : null };
   }
+  if (s.activity && !steering)
+    return { ...s, activity: { ...s.activity, t: s.activity.t + dt } };
   const target = steering ? null : s.target;
   const dx = target ? target.x - s.x : input.x;
   const dy = target ? target.y - s.y : input.y;
@@ -178,6 +203,7 @@ export function step(s: State, room: Room, input: Point, dt: number): State {
     facing: facingOf(dx, dy),
     moving: true,
     gesture: null,
+    activity: null,
     target,
   };
 }

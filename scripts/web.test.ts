@@ -1,4 +1,17 @@
-import { activities, renderClip, tickMs } from "../web/src/activities";
+import {
+  activities,
+  clipDrop,
+  confettiAt,
+  confettiBits,
+  groups,
+  renderClip,
+  tickMs,
+} from "../web/src/activities";
+import {
+  defaultFavorites,
+  parseFavorites,
+  toggleFavorite,
+} from "../web/src/favorites";
 import { describe, test, expect } from "bun:test";
 import { strFromU8, strToU8, unzipSync } from "fflate";
 import { spriteSchema, type Sprite } from "./schema";
@@ -9,6 +22,7 @@ import { makeZip } from "../web/src/archive";
 import {
   interact,
   makeRoom,
+  perform,
   spawn,
   spotAt,
   step,
@@ -25,6 +39,8 @@ import {
   matchesAgent,
   previewFor,
   filters,
+  outfitLabel,
+  variantGroups,
   variantLabel,
 } from "../web/src/library";
 import index from "../agents/index.json";
@@ -346,10 +362,35 @@ describe("playground", () => {
     expect(far.gesture?.kind).toBe("sparkle");
     expect(run(far, 2).gesture).toBeNull();
   });
+  test("a performance loops in place until walking or idle ends it", () => {
+    const s = run(perform(spawn(room), room, "ultrathink"), 5);
+    expect(s.activity?.id).toBe("ultrathink");
+    expect(s.activity!.t).toBeGreaterThan(4.9);
+    expect(s).toMatchObject({ x: spawn(room).x, y: spawn(room).y });
+    expect(step(s, room, { x: 0.2, y: 0 }, 0.016)).toMatchObject({
+      activity: null,
+      moving: true,
+      facing: "right",
+    });
+    for (const next of [
+      walkTo(s, room, { x: 40, y: 120 }),
+      useSpot(s, room, "desk"),
+      interact(s, room),
+      perform(s, room, "idle"),
+    ])
+      expect(next.activity).toBeNull();
+  });
+  test("performing from a seat gets up first", () => {
+    const seated = run(useSpot(spawn(room), room, "couch"), 5);
+    const up = run(perform(seated, room, "celebrate"), 1);
+    expect(up).toMatchObject({ seat: null, hop: null });
+    expect(up).toMatchObject(room.spots.couch.approach);
+    expect(up.activity?.id).toBe("celebrate");
+  });
 });
 
 test("every expressive clip moves and stays on its pixel grid with each accessory and custom colors", () => {
-  expect(activities).toHaveLength(20);
+  expect(activities).toHaveLength(24);
   for (const s of sprites) {
     const key = Object.keys(s.palette)[0];
     const edited = { ...s, palette: { ...s.palette, [key]: "#123456" } };
@@ -375,10 +416,10 @@ test("every expressive clip moves and stays on its pixel grid with each accessor
           ),
         ).toBe(true);
       }
-      expect(signatures.size).toBe(20);
+      expect(signatures.size).toBe(24);
     }
   }
-}, 15000);
+}, 30000);
 
 test("ZIP strip and prompt use the same dressed animation as the player", async () => {
   const item = {
@@ -409,4 +450,120 @@ test("ZIP strip and prompt use the same dressed animation as the player", async 
   });
   expect(promptFor([item])).toContain(read("animation.json"));
   expect(promptFor([item])).toContain(JSON.stringify(clip));
+});
+
+test("clips keep the body at its idle size, standing on the idle baseline", () => {
+  for (const s of sprites)
+    for (const accessory of [undefined, accessories.at(-1)!]) {
+      const worn = equip(s, accessory);
+      const drop = clipDrop(s);
+      for (const a of activities.filter((a) => a.id !== "idle")) {
+        const clip = renderClip(worn, a);
+        // The Stage sizes itself to 9 by 8 drops for every activity.
+        expect(clip.size).toEqual({ width: drop * 9, height: drop * 8 });
+        // Props may cover the body, so count how much of it is in place.
+        const open = worn.frames.idle;
+        const closed = worn.frames.idle2;
+        const rows = clip.frames[a.frames[0]].slice(0, -drop);
+        const left = (clip.size.width - worn.size.width) / 2;
+        const hits = (body: string[], shift: number) => {
+          let same = 0,
+            all = 0;
+          body.forEach((row, y) =>
+            [...row].forEach((k, x) => {
+              if (k === ".") return;
+              all++;
+              if (rows[rows.length - body.length + y][left + shift + x] === k)
+                same++;
+            }),
+          );
+          return same / all;
+        };
+        expect(
+          Math.max(hits(open, 0), hits(closed, 0)),
+          s.id + " " + a.id,
+        ).toBeGreaterThan(0.6);
+      }
+    }
+});
+
+test("Emotions and Activities list every animation between them", () => {
+  expect(groups.Activities).toHaveLength(14);
+  expect(groups.Emotions).toHaveLength(11);
+  // Idle doubles as the Neutral expression.
+  expect(groups.Emotions[0]).toBe("idle");
+  expect(activities.map((a) => a.id)).toEqual([
+    ...groups.Emotions,
+    ...groups.Activities.slice(1),
+  ]);
+});
+
+test("office favorites fill nine slots and survive bad storage", () => {
+  expect(defaultFavorites).toHaveLength(9);
+  expect(parseFavorites()).toEqual(defaultFavorites);
+  for (const bad of ["", "{", "{}", "null"])
+    expect(parseFavorites(bad)).toEqual(defaultFavorites);
+  expect(parseFavorites("[]")).toEqual([]);
+  // Emotions have no star, so they cannot get stuck in the menu.
+  expect(parseFavorites('["idle","idle",3,"gone","sad","typing"]')).toEqual([
+    "idle",
+    "typing",
+  ]);
+  expect(parseFavorites(JSON.stringify(groups.Activities))).toHaveLength(9);
+  expect(toggleFavorite(defaultFavorites, "idle")).toBe(defaultFavorites);
+  const eight = toggleFavorite(defaultFavorites, "wizard");
+  expect(eight).not.toContain("wizard");
+  expect(toggleFavorite(eight, "idle")).toEqual([...eight, "idle"]);
+});
+
+test("confetti rises once, then drifts down without jumping", () => {
+  const { frames } = activities.find((a) => a.id === "celebrate")!;
+  for (let bit = 0; bit < confettiBits; bit++) {
+    const path = frames.map((_, i) => confettiAt(bit, i));
+    const air = path.filter((p) => p !== null);
+    // Launches from behind the head and has landed before the loop restarts.
+    expect(air[0].y).toBe(14);
+    expect(path.at(-1)).toBeNull();
+    expect(air.at(-1)!.y).toBeGreaterThan(25);
+    let falling = false;
+    air.slice(1).forEach((p, i) => {
+      const dx = p.x - air[i].x,
+        dy = p.y - air[i].y;
+      expect(Math.abs(dx)).toBeLessThan(5);
+      expect(Math.abs(dy)).toBeLessThan(6);
+      if (falling) {
+        expect(dy).toBeGreaterThan(0);
+        expect(dy).toBeLessThan(3);
+      }
+      falling ||= dy > 0;
+      expect(p.x).toBeGreaterThan(0);
+      expect(p.x).toBeLessThan(35);
+      expect(p.y).toBeGreaterThan(0);
+    });
+    expect(falling).toBe(true);
+  }
+});
+
+test("the Variant tab leads with the pack being browsed", () => {
+  const base = sprite("qwen-classic");
+  const coder = {
+    ...base,
+    id: "qwen-classic-coder",
+    name: "Qwen Classic · Coder",
+  };
+  const [qwen] = groupAgents([sprite("qwen"), base, coder]);
+  const order = (pack: "all" | "classic" | "pastel-chibi") =>
+    variantGroups(qwen, pack).map((g) => [
+      g.category,
+      ...g.variants.map((v) => outfitLabel(qwen, v)),
+    ]);
+  const classic = ["classic", "Qwen Classic", "Coder"];
+  const pastel = ["pastel-chibi", "Pastel Chibi"];
+  expect(order("classic")).toEqual([classic, pastel]);
+  expect(order("all")).toEqual([classic, pastel]);
+  expect(order("pastel-chibi")).toEqual([pastel, classic]);
+  // Outfits carry the same art credit as the original.
+  expect(promptFor([{ sprite: coder, pose: "idle", zoom: 4 }])).toContain(
+    "CC BY-NC-SA 4.0",
+  );
 });

@@ -56,6 +56,10 @@ const animCodes: Record<string, string> = {
   error: "E",
   annoyed: "N",
   celebrate: "P",
+  calm: "m",
+  proud: "G",
+  perplexed: "Q",
+  sad: "X",
   idle_left: "L",
   idle_right: "R",
   idle_up: "U",
@@ -70,6 +74,7 @@ const animCodes: Record<string, string> = {
   tail_wag: "t",
   all: "a",
 };
+const animLetters = Object.values(animCodes).join("");
 const motionCodes: Record<Motion, string> = {
   native: "n",
   bounce: "b",
@@ -77,6 +82,9 @@ const motionCodes: Record<Motion, string> = {
   flip: "f",
   wave: "v",
 };
+const viewCode = new RegExp(
+  `^(?:([a-z_]+)\\.|([${animLetters}]?))([nbofv]|[1-9]\\d?)?$`,
+);
 const packPaths: Record<Filter, string> = {
   classic: "classic",
   "pastel-chibi": "pastel",
@@ -152,10 +160,7 @@ export function decodeView(
   sprite: Sprite,
   code: string,
 ): { view: View; pose: string; flip?: boolean } | undefined {
-  const [, name, letter = "", suffix = ""] =
-    code.match(
-      /^(?:([a-z_]+)\.|([LRUwWkdlrustaTHVDZCBJOYhecySAENP]?))([nbofv]|[1-9]\d?)?$/,
-    ) ?? [];
+  const [, name, letter = "", suffix = ""] = code.match(viewCode) ?? [];
   if (name === undefined && !letter && !suffix) return;
   const id = name ?? keyOf(animCodes, letter);
   const anim = [...activities, ...animationsOf(sprite), allFrames(sprite)].find(
@@ -205,7 +210,9 @@ export function parseRoute(
   const read = (key: string) => params.get(key) ?? "";
   const [id, sub, ...rest] = pathname.split("/").filter(Boolean);
   const original = sprites.find((s) => s.id === id);
-  const tab = sub === "poses" ? "Animations" : keyOf(tabPaths, sub ?? "");
+  const tab = ["poses", "emotions"].includes(sub)
+    ? "Animations"
+    : keyOf(tabPaths, sub ?? "");
   const play = sub === "play";
   if (!original || rest.length || !(tab || play))
     return {

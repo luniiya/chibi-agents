@@ -481,12 +481,6 @@ input::placeholder {
     var(--panel) 68%
   );
 }
-.stage.Grid {
-  background:
-    linear-gradient(var(--soft) 1px, transparent 1px) center/32px 32px,
-    linear-gradient(90deg, var(--soft) 1px, transparent 1px) center/32px 32px,
-    var(--panel);
-}
 .studio .view {
   animation-name: fade-in;
 }
@@ -651,18 +645,24 @@ kbd {
   right: 0;
   bottom: 0;
   width: var(--panel-width);
+  /* The space the dock takes up, margin included. */
+  --dock: calc(var(--strip) + 82px);
+  --strip: 39px;
   border-left: 1px solid var(--line);
   background: var(--panel);
   transition:
     transform 0.45s var(--out),
     visibility 0.45s;
 }
+.inspector.slim {
+  --strip: 0px;
+}
 .scroll {
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  padding: 22px 16px 212px;
+  padding: 22px 16px calc(var(--dock) + 20px);
 }
 .panel {
   animation: rise 0.34s var(--out);
@@ -817,8 +817,79 @@ h3 {
   max-width: 100%;
   object-fit: contain;
 }
-.tabbar button:nth-of-type(3) {
-  flex-grow: 1.45;
+.slot {
+  position: relative;
+  min-width: 0;
+}
+.star {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  color: var(--muted);
+  opacity: 0.45;
+}
+.star svg.lucide,
+.starred svg.lucide {
+  width: 12px;
+  height: 12px;
+}
+.star:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  opacity: 1;
+}
+.star[aria-pressed="true"],
+.starred svg {
+  color: #e2a21b;
+}
+.star[aria-pressed="true"] svg,
+.starred svg {
+  fill: currentColor;
+}
+.starred {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* The office menu: nine square slots. 22 = 14 + 8. */
+.moves {
+  position: fixed;
+  inset: auto 0 116px;
+  width: min(316px, 100vw - 24px);
+  max-height: calc(100dvh - 132px);
+  margin: 0 auto;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--float);
+  color: var(--ink);
+  pointer-events: auto;
+}
+.moves:popover-open {
+  animation: rise 0.24s var(--out);
+}
+.stage .game .moves .tile,
+.vacant {
+  aspect-ratio: 1;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 3px 1px 7px;
+  border-radius: 14px;
+}
+.vacant {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px dashed var(--edge);
+  color: var(--muted);
 }
 .card-head + .note {
   margin-top: 0;
@@ -835,33 +906,6 @@ h3 {
 }
 .setting .pills button {
   padding: 0 9px;
-}
-input[role="switch"] {
-  appearance: none;
-  position: relative;
-  width: 36px;
-  height: 22px;
-  margin: 0;
-  border-radius: 999px;
-  background: var(--edge);
-  cursor: pointer;
-  transition: background 0.2s;
-}
-input[role="switch"]::after {
-  content: "";
-  position: absolute;
-  inset: 3px auto 3px 3px;
-  width: 16px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  transition: transform 0.3s var(--spring);
-}
-input[role="switch"]:checked {
-  background: #5262dc;
-}
-input[role="switch"]:checked::after {
-  transform: translateX(14px);
 }
 .swatches {
   display: grid;
@@ -964,7 +1008,7 @@ textarea {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 216px;
+  height: calc(var(--dock) + 24px);
   background: linear-gradient(transparent, var(--panel) 32px);
   pointer-events: none;
 }
@@ -980,26 +1024,35 @@ textarea {
   background: var(--surface);
   box-shadow: var(--float);
 }
-.now {
+/* A slim strip of play, loop and progress, on the tabs that play things. */
+.transport {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 6px 8px 0;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 7px;
+  padding-right: 12px;
 }
-.now b {
-  font-weight: 600;
-}
-.now span,
-.now small {
+.transport button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-color: transparent;
+  border-radius: 14px;
+  background: none;
   color: var(--muted);
-  font-size: 12px;
 }
-.now small {
-  margin-left: auto;
+.transport .primary {
+  background: var(--ink);
+  color: var(--surface);
+}
+.transport [aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
 }
 .progress {
+  flex: 1;
   height: 3px;
-  margin: 8px 8px 9px;
+  margin-left: 10px;
   overflow: hidden;
   border-radius: 3px;
   background: var(--soft);
@@ -1012,56 +1065,13 @@ textarea {
   transform-origin: 0 50%;
   transition: transform linear;
 }
-.buttons {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 4px;
-}
-.buttons button {
-  flex: 1 1 auto;
-  height: 32px;
-  padding: 0 6px;
-  border: none;
-  background: none;
-  color: var(--muted);
-  font-size: 12px;
-  text-transform: capitalize;
-}
-.buttons button:hover {
-  background: var(--hover);
-  color: var(--ink);
-}
-.buttons [aria-pressed="true"],
-.buttons [aria-pressed="true"]:hover {
-  background: var(--tint);
-  color: var(--accent);
-}
-.buttons .square {
-  flex: none;
-  width: 32px;
-  padding: 0;
-}
-.buttons .primary,
-.buttons .primary:hover:not(:disabled) {
-  margin-right: 2px;
-  background: var(--ink);
-  color: var(--surface);
-}
-.divider {
-  width: 1px;
-  height: 16px;
-  margin: 0 4px;
-  background: var(--line);
-}
 .pills.tabbar {
   display: flex;
-  margin-top: 8px;
   padding: 0;
   background: none;
 }
 .tabbar button {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 2px;
   height: 50px;
@@ -1313,6 +1323,7 @@ main.gallery > .toasts {
   }
   .inspector {
     top: 44dvh;
+    --dock: calc(var(--strip) + 62px + max(12px, env(safe-area-inset-bottom)));
     left: 0;
     width: auto;
     border-top: 1px solid var(--line);
@@ -1345,6 +1356,10 @@ main.gallery > .toasts {
   .stage .game .stage-actions {
     gap: 6px;
   }
+  .moves {
+    bottom: calc(50px + max(16px, env(safe-area-inset-bottom)));
+    max-height: calc(100dvh - 82px);
+  }
   .stage .game .stage-actions button {
     gap: 6px;
     padding: 0 12px;
@@ -1354,29 +1369,16 @@ main.gallery > .toasts {
     top: 58px;
   }
   .scroll {
-    padding: 14px 12px 156px;
+    padding: 14px 12px calc(var(--dock) + 14px);
   }
   .panel h2 {
     margin-bottom: 10px;
     font-size: 19px;
   }
-  .inspector::after {
-    height: 156px;
-  }
   .dock {
     right: 12px;
     bottom: max(12px, env(safe-area-inset-bottom));
     left: 12px;
-  }
-  /* The stage already shows what is playing. */
-  .now {
-    display: none;
-  }
-  .progress {
-    margin: 3px 8px 7px;
-  }
-  .pills.tabbar {
-    margin-top: 6px;
   }
   .tabbar button {
     height: 46px;

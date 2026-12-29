@@ -20,79 +20,39 @@ import {
   RotateCcw,
   Search,
   Shirt,
+  Star,
   X,
 } from "lucide-react";
 import type { Accessory, Sprite } from "../../scripts/schema";
 import { accessories, accessoryIcon } from "./accessories";
-import { groups, renderClip } from "./activities";
+import { groups } from "./activities";
 import { equip } from "./accessories";
 import { Art, fit } from "./Art";
 import type { Choice } from "./export";
 import { PromptButton, PromptPreview, ZipButton } from "./ExportActions";
 import {
-  frameAt,
+  categoryLabel,
   matchesAgent,
-  variantLabel,
+  variantGroups,
+  outfitLabel,
   type Agent,
   type Filter,
   filters,
   countLabels,
 } from "./library";
+import { maxFavorites } from "./favorites";
 import { Burst, Pills } from "./motion";
-import type { Backdrop, Zoom } from "./Stage";
+import { at, ClipTiles, Tile } from "./Tile";
 import type { Tab } from "./share";
-import type { Motion, Player } from "./usePlayer";
+import type { Player } from "./usePlayer";
 
 const pairs = <T extends string | number>(
   list: readonly T[],
   format: (v: T) => string = String,
 ) => list.map((v) => [v, format(v)] as const);
 const times = (v: number) => v + "×";
-const speeds = pairs([0.5, 1, 2], times);
 const sizes = pairs([1, 2, 4, 6, 8], times);
-const zooms = pairs<Zoom>(["auto", 2, 4, 6, 8, 16], (z) =>
-  z === "auto" ? "Fit" : z + "×",
-);
-const backdrops = pairs<Backdrop>(["Auto", "Light", "Dark"]);
 const icons = accessories.map((a) => [a, accessoryIcon(a)] as const);
-
-const at = (i: number) => ({ "--i": i }) as CSSProperties;
-
-function Tile({
-  index,
-  active,
-  label,
-  note,
-  badge,
-  children,
-  onClick,
-}: {
-  index: number;
-  active: boolean;
-  label: string;
-  note?: ReactNode;
-  badge?: boolean;
-  children: ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      className="tile"
-      style={at(index)}
-      aria-pressed={active}
-      onClick={onClick}
-    >
-      {badge && (
-        <span className="in-pack" title="In your pack">
-          <Check />
-        </span>
-      )}
-      <span className="portrait">{children}</span>
-      <b>{label}</b>
-      {note && <small>{note}</small>}
-    </button>
-  );
-}
 
 function Card({
   title,
@@ -123,10 +83,6 @@ export function Inspector({
   original,
   player,
   hidden,
-  grid,
-  onGrid,
-  backdrop,
-  zoom,
   packed,
   packItems,
   total,
@@ -137,9 +93,9 @@ export function Inspector({
   onVariant,
   onAccessory,
   onChange,
-  onBackdrop,
-  onZoom,
   onPack,
+  favorites,
+  onFavorite,
   notify,
 }: {
   tab: Tab;
@@ -151,10 +107,6 @@ export function Inspector({
   player: Player;
   /** Slides the panel away and takes it out of reach. */
   hidden: boolean;
-  grid: boolean;
-  onGrid: (grid: boolean) => void;
-  backdrop: Backdrop;
-  zoom: Zoom;
   packed: string[];
   packItems: Choice[];
   total: number;
@@ -166,10 +118,11 @@ export function Inspector({
   onVariant: (id: string) => void;
   onAccessory: (accessory?: Accessory) => void;
   onChange: (patch: Partial<Choice>) => void;
-  onBackdrop: (backdrop: Backdrop) => void;
-  onZoom: (zoom: Zoom) => void;
   /** Without ids, puts the whole library in the pack. */
   onPack: (ids?: string[]) => void;
+  /** Animations starred for the office menu. */
+  favorites: string[];
+  onFavorite: (id: string) => void;
   notify: (message: string, ok?: boolean) => void;
 }) {
   const [search, setSearch] = useState("");
@@ -201,11 +154,10 @@ export function Inspector({
     </a>
   );
 
-  const previews = useMemo(() => {
-    if (tab !== "Animations") return [];
-    const worn = equip(sprite, item.accessory);
-    return player.animations.map((a) => ({ a, clip: renderClip(worn, a) }));
-  }, [sprite, item.accessory, tab, player.animations]);
+  const worn = useMemo(
+    () => equip(sprite, item.accessory),
+    [sprite, item.accessory],
+  );
   const panels: Record<Tab, () => ReactNode> = {
     Agents: () => (
       <>
@@ -262,19 +214,24 @@ export function Inspector({
         </Card>
       </>
     ),
-    Variant: () => (
-      <>
+    Variant: () =>
+      variantGroups(agent, filter).map(({ category, variants }, group, all) => (
         <Card
-          title={agent.name + " variants"}
-          aside={<small>{agent.variants.length}</small>}
+          key={agent.id + category}
+          title={categoryLabel[category]}
+          aside={
+            <small>
+              {variants.length} variant{variants.length === 1 ? "" : "s"}
+            </small>
+          }
         >
-          <div key={agent.id} className="tiles">
-            {agent.variants.map((v, i) => (
+          <div className="tiles">
+            {variants.map((v, i) => (
               <Tile
                 key={v.id}
                 index={i}
                 active={v.id === sprite.id}
-                label={variantLabel(agent, v)}
+                label={outfitLabel(agent, v)}
                 note={countLabels(v).animations}
                 badge={packed.includes(v.id)}
                 onClick={() => onVariant(v.id)}
@@ -286,71 +243,66 @@ export function Inspector({
                 />
               </Tile>
             ))}
-            {contribute("Add variant", agent.variants.length)}
+            {group === all.length - 1 &&
+              contribute("Add variant", variants.length)}
           </div>
         </Card>
-      </>
-    ),
-    Animations: () => (
-      <>
-        {Object.entries(groups).map(([title, ids]) => (
-          <Card key={title} title={title} aside={<small>{ids.length}</small>}>
-            <div className="tiles activities">
-              {previews
-                .filter(({ a }) => ids.includes(a.id))
-                .map(({ a, clip }, i) => (
-                  <Tile
-                    key={a.id}
-                    label={a.label}
-                    index={i}
-                    active={player.animId === a.id}
-                    onClick={() => player.pickAnimation(a)}
-                  >
-                    <Art
-                      sprite={clip}
-                      pose={frameAt(a, player.tick)}
-                      scale={fit(sprite, 1)}
-                    />
-                  </Tile>
-                ))}
-            </div>
+      )),
+    Animations: () => {
+      const tiles = {
+        sprite: worn,
+        tick: player.tick,
+        active: player.animId,
+        onPick: (id: string) =>
+          player.pickAnimation(player.animations.find((a) => a.id === id)!),
+      };
+      return (
+        <>
+          <Card
+            title="Emotions"
+            aside={<small>{groups.Emotions.length}</small>}
+          >
+            <ClipTiles
+              {...tiles}
+              ids={groups.Emotions}
+              labels={{ idle: "Neutral" }}
+            />
           </Card>
-        ))}
-        <Card title="Preview">
-          <div className="setting">
-            Speed
-            <Pills
-              label="Speed"
-              options={speeds}
-              value={player.speed}
-              onPick={player.setSpeed}
+          <Card
+            title="Activities"
+            aside={
+              <small className="starred">
+                <Star />
+                {favorites.length} of {maxFavorites} in Mini-Office
+              </small>
+            }
+          >
+            <ClipTiles
+              {...tiles}
+              ids={groups.Activities}
+              corner={(id, label) => (
+                <button
+                  className="star"
+                  aria-label={`${label} in Mini-Office`}
+                  title={
+                    favorites.includes(id)
+                      ? "Remove from Mini-Office"
+                      : "Add to Mini-Office"
+                  }
+                  aria-pressed={favorites.includes(id)}
+                  onClick={() => onFavorite(id)}
+                >
+                  <Star />
+                </button>
+              )}
             />
-          </div>
-          <div className="setting">
-            Zoom
-            <Pills label="Zoom" options={zooms} value={zoom} onPick={onZoom} />
-          </div>
-          <div className="setting">
-            Theme
-            <Pills
-              label="Theme"
-              options={backdrops}
-              value={backdrop}
-              onPick={onBackdrop}
-            />
-          </div>
-          <label className="setting">
-            Grid backdrop
-            <input
-              type="checkbox"
-              role="switch"
-              checked={grid}
-              onChange={(e) => onGrid(e.target.checked)}
-            />
-          </label>
-        </Card>
-      </>
-    ),
+            <p className="note">
+              Star up to {maxFavorites} activities for the Mini-Office menu.
+            </p>
+          </Card>
+        </>
+      );
+    },
     Accessories: () => (
       <Card title="Wear something" aside={<small>{icons.length}</small>}>
         <div className="tiles">
@@ -537,6 +489,8 @@ export function Inspector({
     ),
   };
 
+  // Playback only matters while picking something to play.
+  const moves = tab === "Animations";
   const tabs: [Tab, ReactNode][] = [
     [
       "Agents",
@@ -545,9 +499,9 @@ export function Inspector({
       </span>,
     ],
     ["Variant", <Layers />],
-    ["Animations", <PersonStanding />],
     ["Accessories", <Shirt />],
     ["Colors", <Palette />],
+    ["Animations", <PersonStanding />],
     [
       "Export",
       <>
@@ -558,7 +512,11 @@ export function Inspector({
   ];
 
   return (
-    <aside className="inspector" aria-label="Inspector" inert={hidden}>
+    <aside
+      className={"inspector" + (moves ? "" : " slim")}
+      aria-label="Inspector"
+      inert={hidden}
+    >
       <div className="scroll" ref={scroller}>
         <div key={tab} className="panel">
           <p className="eyebrow">{agent.name}</p>
@@ -567,7 +525,7 @@ export function Inspector({
         </div>
       </div>
       <div className="dock">
-        <Transport player={player} />
+        {moves && <Transport player={player} />}
         <Pills
           className="tabbar"
           label="Inspector"
@@ -590,17 +548,25 @@ function Transport({ player }: { player: Player }) {
   const { anim, tick, seconds, playing } = player;
   const length = anim.sequence.length;
   const step = (tick % length) + 1;
-  const toggleMotion = (m: Motion) =>
-    player.setMotion(player.motion === m ? "native" : m);
-  const sleep = player.animations.find((a) => a.id === "sleeping");
   return (
     <div className="transport">
-      <div className="now">
-        <b>{anim.label}</b>
-        <small>
-          {(step * seconds).toFixed(1)} / {(length * seconds).toFixed(1)} s
-        </small>
-      </div>
+      <button
+        className="primary"
+        aria-label={playing ? "Pause" : "Play"}
+        onClick={player.toggle}
+      >
+        <span key={String(playing)} className="morph">
+          {playing ? <Pause className="solid" /> : <Play className="solid" />}
+        </span>
+      </button>
+      <button
+        aria-pressed={player.auto}
+        aria-label="Loop through all"
+        title="Play every animation in turn"
+        onClick={player.toggleAuto}
+      >
+        <Repeat />
+      </button>
       <div className="progress">
         <i
           style={{
@@ -608,50 +574,6 @@ function Transport({ player }: { player: Player }) {
             transitionDuration: step === 1 ? "0s" : seconds + "s",
           }}
         />
-      </div>
-      <div className="buttons">
-        <button
-          className="primary square"
-          aria-label={playing ? "Pause" : "Play"}
-          onClick={player.toggle}
-        >
-          <span key={String(playing)} className="morph">
-            {playing ? <Pause className="solid" /> : <Play className="solid" />}
-          </span>
-        </button>
-        <button
-          className="square"
-          aria-pressed={player.auto}
-          aria-label="Auto"
-          title="Play every animation in turn"
-          onClick={player.toggleAuto}
-        >
-          <Repeat />
-        </button>
-        <span className="divider" />
-        {(["bounce", "flip", "wave"] as const).map((m) => (
-          <button
-            key={m}
-            aria-pressed={player.motion === m}
-            onClick={() => toggleMotion(m)}
-          >
-            {m}
-          </button>
-        ))}
-        {sleep && (
-          <button
-            aria-pressed={anim.id === "sleeping"}
-            onClick={() =>
-              player.pickAnimation(
-                anim.id === "sleeping"
-                  ? player.animations.find((a) => a.id === "idle")!
-                  : sleep,
-              )
-            }
-          >
-            sleep
-          </button>
-        )}
       </div>
     </div>
   );

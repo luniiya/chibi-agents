@@ -14,21 +14,23 @@ import {
   Moon,
   Play,
   RotateCcw,
-  Sparkles,
+  Smile,
+  Star,
   Sun,
 } from "lucide-react";
-import { activities, renderClip } from "./activities";
+import { activities, clipDrop, renderClip } from "./activities";
 import { equip } from "./accessories";
 import { Art, fit } from "./Art";
 import type { Choice } from "./export";
 import { PromptButton, ShareButton, ZipButton } from "./ExportActions";
+import { maxFavorites } from "./favorites";
 import { Burst, Pills } from "./motion";
 import { PlayRoom, type PlayHandle } from "./PlayRoom";
+import { ClipTiles } from "./Tile";
 import type { Player } from "./usePlayer";
 
 export type Mode = "studio" | "play";
 export type Backdrop = "Auto" | "Light" | "Dark";
-export type Zoom = number | "auto";
 
 const GitHubMark = () => (
   <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
@@ -99,13 +101,12 @@ export function Stage({
   player,
   mode,
   light,
-  grid,
   backdrop,
-  zoom,
   burst,
   repo,
   toast,
   summary,
+  favorites,
   onGallery,
   canReset,
   onReset,
@@ -119,15 +120,15 @@ export function Stage({
   player: Player;
   mode: Mode;
   light: boolean;
-  grid: boolean;
   backdrop: Backdrop;
-  zoom: Zoom;
   /** Goes up whenever the character changes, to celebrate it. */
   burst: number;
   repo: string;
   toast: ReactNode;
   /** One line about the whole library. */
   summary: string;
+  /** Up to nine animations for the office menu. */
+  favorites: string[];
   onGallery: () => void;
   canReset: boolean;
   onReset: () => void;
@@ -138,6 +139,8 @@ export function Stage({
 }) {
   const ref = useRef<HTMLElement>(null);
   const room = useRef<PlayHandle>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [resets, setResets] = useState(0);
   const [box, setBox] = useState({ width: 0, height: 0 });
   const { sprite, accessory } = item;
@@ -163,63 +166,43 @@ export function Stage({
   useEffect(() => {
     if (mode !== "play") return;
     const leave = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onMode("studio");
+      // The first Escape only closes the menu.
+      if (e.key === "Escape" && !menu.current?.matches(":popover-open"))
+        onMode("studio");
     };
     window.addEventListener("keydown", leave);
     return () => window.removeEventListener("keydown", leave);
   }, [mode, onMode]);
 
   const { width, height } = sprite.size;
-  // Leaves headroom for the tallest accessory, so equipping never resizes.
-  const headroom = (width / 16) * 6;
-  const normalScale =
-    zoom === "auto"
-      ? Math.max(
-          1,
-          Math.floor(
-            Math.min(
-              (box.height - (box.height > 560 ? 190 : 130)) /
-                (height + headroom),
-              (box.width - 48) / (width * 1.35),
-            ),
-          ),
-        )
-      : zoom;
-  const scale =
-    clip !== worn && zoom === "auto"
-      ? Math.max(
-          1,
-          Math.floor(
-            Math.min(
-              (box.height - (box.height > 560 ? 208 : 128)) / clip.size.height,
-              (box.width - 24) / clip.size.width,
-            ),
-          ),
-        )
-      : normalScale;
+  // Every clip shares one canvas, so sizing the stage to it instead of to the
+  // current frame keeps the character still while props come and go.
+  const drop = clipDrop(sprite);
+  const envelope = drop * 8;
+  const roomy = box.height > 560;
+  const [over, under] = roomy ? [64, 100] : [46, 50];
+  const scale = Math.max(
+    1,
+    Math.floor(
+      Math.min(
+        (box.height - over - under) / envelope,
+        (box.width - 24) / (drop * 9),
+      ),
+    ),
+  );
   const idle = sprite.frames.idle;
   const gap = idle.length - 1 - idle.findLastIndex((row) => /[^.]/.test(row));
   const head = idle.findIndex((row) => /[^.]/.test(row));
-  // Centers the drawn body, ignoring empty rows and whatever is worn.
+  // Centers the drawn body, then keeps the props clear of the header and footer.
   const centered = (box.height - (height - gap - head) * scale) / 2;
-  // Tall headwear pushes the character down, away from the header.
-  const wornHead = worn.frames.idle.findIndex((row) => /[^.]/.test(row));
-  const wornTall = (worn.size.height - gap - wornHead) * scale;
-  const lowest = Math.min(centered, box.height > 560 ? 112 : 66);
-  const feet = Math.max(lowest, Math.min(centered, box.height - 64 - wornTall));
-  const bottom = Math.round(
-    clip === worn
-      ? feet - gap * scale
-      : (box.height - clip.size.height * scale) / 2,
-  );
-  const top = box.height - bottom - (height - head) * scale;
+  const lowest = under + (gap + drop) * scale;
+  const highest = box.height - over - (envelope - drop - gap) * scale;
+  const feet = Math.max(lowest, Math.min(centered, highest));
+  const bottom = Math.round(feet - (gap + (clip === worn ? 0 : drop)) * scale);
+  const top = box.height - feet - (height - gap - head) * scale;
 
   return (
-    <section
-      ref={ref}
-      className={`stage ${grid && mode === "studio" ? "Grid" : ""} ${mode}`}
-      aria-label="Character stage"
-    >
+    <section ref={ref} className={"stage " + mode} aria-label="Character stage">
       {mode === "studio" ? (
         <div key="studio" className="view">
           <div
@@ -323,13 +306,44 @@ export function Stage({
               <Hand />
               Wave
             </button>
-            <button
-              className="glass"
-              onClick={() => room.current?.gesture("sparkle")}
-            >
-              <Sparkles />
-              Sparkle
+            <button className="glass" popoverTarget="moves">
+              <Smile />
+              Animations
             </button>
+            <div
+              ref={menu}
+              id="moves"
+              className="moves"
+              popover="auto"
+              role="group"
+              aria-label="Favorite animations"
+              onToggle={(e) => setMenuOpen(e.newState === "open")}
+            >
+              {menuOpen && (
+                <ClipTiles
+                  sprite={worn}
+                  ids={favorites}
+                  tick={player.tick}
+                  active={room.current?.performing()}
+                  onPick={(id) => {
+                    menu.current?.hidePopover();
+                    room.current?.perform(id);
+                  }}
+                >
+                  {Array.from({ length: maxFavorites - favorites.length }).map(
+                    (_, i) => (
+                      <span
+                        key={i}
+                        className="vacant"
+                        title="Star a move in Studio to fill this slot"
+                      >
+                        <Star />
+                      </span>
+                    ),
+                  )}
+                </ClipTiles>
+              )}
+            </div>
           </div>
           <p>
             <kbd>WASD</kbd>, <kbd>ZQSD</kbd> or <kbd>Arrows</kbd> to walk{" "}

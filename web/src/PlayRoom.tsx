@@ -13,6 +13,7 @@ import {
   poseAnimation,
   type Facing,
 } from "./library";
+import { activities, clipDrop, renderClip, tickMs } from "./activities";
 import { reducedMotion } from "./motion";
 import { pixels } from "./pixels";
 import {
@@ -21,6 +22,7 @@ import {
   interact,
   makeRoom,
   nearbySpot,
+  perform,
   refit,
   spawn,
   spotAt,
@@ -48,6 +50,10 @@ import {
 export type PlayHandle = {
   gesture: (kind: Gesture) => void;
   use: (spot: SpotId) => void;
+  /** Plays an animation or emotion until the character walks off. */
+  perform: (id: string) => void;
+  /** The activity being performed, if any. */
+  performing: () => string | undefined;
 };
 type Particle = Point & {
   vx: number;
@@ -103,23 +109,37 @@ export function PlayRoom({
   } | null>(null);
   const look = useMemo(() => {
     const cache = new Map<string, HTMLCanvasElement>();
+    const clips = new Map<string, Sprite>();
     const idle = sprite.frames.idle;
     const lastRow = idle.findLastIndex((row) => /[^.]/.test(row));
     const firstRow = idle.findIndex((row) => /[^.]/.test(row));
     return {
       feet: (lastRow + 1) * spriteScale,
+      under: (idle.length - 1 - lastRow) * spriteScale,
       tall: (lastRow + 1 - firstRow) * spriteScale,
-      frame(pose: string, flip: boolean) {
-        const key = pose + flip;
+      /** Moves are drawn on a taller canvas, `drop` rows deeper at the feet. */
+      drop: clipDrop(sprite) * spriteScale,
+      clip(id: string, seconds: number) {
+        const anim = activities.find((a) => a.id === id)!;
+        if (!clips.has(id)) clips.set(id, renderClip(sprite, anim));
+        const pose = frameAt(anim, Math.floor((seconds * 1000) / tickMs));
+        return this.frame(pose, false, clips.get(id));
+      },
+      frame(pose: string, flip: boolean, art = sprite) {
+        const key = [pose, flip, art === sprite].join();
         let canvas = cache.get(key);
         if (!canvas) {
-          const art = pixels(sprite, pose, spriteScale, flip);
+          const drawn = pixels(art, pose, spriteScale, flip);
           canvas = document.createElement("canvas");
-          canvas.width = art.width;
-          canvas.height = art.height;
+          canvas.width = drawn.width;
+          canvas.height = drawn.height;
           canvas
             .getContext("2d")!
-            .putImageData(new ImageData(art.data, art.width, art.height), 0, 0);
+            .putImageData(
+              new ImageData(drawn.data, drawn.width, drawn.height),
+              0,
+              0,
+            );
           cache.set(key, canvas);
         }
         return canvas;
@@ -152,7 +172,7 @@ export function PlayRoom({
       });
     }
   }
-  function perform(kind: Gesture) {
+  function signal(kind: Gesture) {
     act((s, room) => gesture(s, room, kind));
     if (kind === "sparkle") burst();
   }
@@ -162,13 +182,18 @@ export function PlayRoom({
   }
   useImperativeHandle(ref, () => ({
     gesture(kind) {
-      perform(kind);
+      signal(kind);
       canvasRef.current?.focus({ preventScroll: true });
     },
     use(spot) {
       act((s, room) => useSpot(s, room, spot));
       canvasRef.current?.focus({ preventScroll: true });
     },
+    perform(id) {
+      act((s, room) => perform(s, room, id));
+      canvasRef.current?.focus({ preventScroll: true });
+    },
+    performing: () => world.current?.state.activity?.id,
   }));
 
   useEffect(() => {
@@ -249,7 +274,14 @@ export function PlayRoom({
         ? poseAnimation(sprite, s.seat === "desk" ? "work" : "sleep")
         : facingAnimation(sprite, s.moving ? "walk" : "idle", s.facing);
       const tick = Math.floor(clock / (s.moving ? 0.14 : 0.2));
-      const image = look.frame(frameAt(anim, tick), !!anim.flip);
+      const activity = s.hop ? null : s.activity;
+      const image = activity
+        ? look.clip(activity.id, activity.t)
+        : look.frame(frameAt(anim, tick), !!anim.flip);
+      // Both canvases end the same distance below the feet, plus the drop.
+      const above = activity
+        ? image.height - look.drop - look.under
+        : look.feet;
       const sway = s.gesture ? [0, 1, 0, -1][tick % 4] : 0;
       const bob = s.gesture && tick % 2 ? 1 : 0;
 
@@ -257,14 +289,14 @@ export function PlayRoom({
         g.drawImage(
           image,
           at.x - Math.floor(image.width / 2) + sway,
-          at.y - look.feet - bob,
+          at.y - above - bob,
         );
       drawRoom(g, room, c);
       drawBehind(g, room, c);
       if (s.seat) paintCharacter();
       drawFront(g, room, c, s.seat === "desk" && tick % 2 === 0);
       const near = nearbySpot(s, room);
-      if (near && !s.hop && !s.target && !s.gesture) {
+      if (near && !s.hop && !s.target && !s.gesture && !activity) {
         const label = spotLabel(room, near);
         drawBubble(g, c, "e", c.ink, label.x, label.y - (tick % 4 < 2 ? 0 : 1));
       }

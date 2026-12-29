@@ -13,7 +13,7 @@ import {
   previewFor,
   type Filter,
 } from "./library";
-import { Stage, type Backdrop, type Mode, type Zoom } from "./Stage";
+import { Stage, type Backdrop, type Mode } from "./Stage";
 import {
   galleryPath,
   parseRoute,
@@ -21,6 +21,7 @@ import {
   tabPath,
   type Tab,
 } from "./share";
+import { parseFavorites, toggleFavorite } from "./favorites";
 import { usePlayer } from "./usePlayer";
 import "./style.css";
 
@@ -56,7 +57,6 @@ function App({ originals }: { originals: Sprite[] }) {
   const [gallery, setGallery] = useState(!opened);
   const [mode, setMode] = useState<Mode>(opened?.play ? "play" : "studio");
   const [tab, setTab] = useState<Tab>(opened?.tab ?? "Agents");
-  const [zoom, setZoom] = useState<Zoom>("auto");
   const [backdrop, setBackdrop] = useState<Backdrop>(() => {
     const theme = localStorage.theme;
     return theme === "Light" || theme === "Dark" ? theme : "Auto";
@@ -73,13 +73,13 @@ function App({ originals }: { originals: Sprite[] }) {
   }, [system]);
   const light = backdrop === "Auto" ? !systemDark : backdrop === "Light";
 
-  const [grid, setGrid] = useState(
-    localStorage.stage === "Grid" || localStorage.grid === "true",
-  );
   const [filter, setFilter] = useState<Filter>(
     first.page === "gallery" ? first.pack : first.original.category,
   );
   const [id, setId] = useState(opened?.original.id ?? agents[0].variants[0].id);
+  const [favorites, setFavorites] = useState(() =>
+    parseFavorites(localStorage.moves),
+  );
   const [packed, setPacked] = useState<string[]>([]);
   const [burst, setBurst] = useState(0);
   const [toast, setToast] = useState<{
@@ -91,9 +91,10 @@ function App({ originals }: { originals: Sprite[] }) {
 
   useEffect(() => {
     localStorage.theme = backdrop;
-    localStorage.removeItem("stage");
-    localStorage.grid = String(grid);
-  }, [backdrop, grid]);
+  }, [backdrop]);
+  useEffect(() => {
+    localStorage.moves = JSON.stringify(favorites);
+  }, [favorites]);
 
   const agent = agents.find((a) => a.variants.some((v) => v.id === id))!;
   const item = choices[id];
@@ -110,6 +111,12 @@ function App({ originals }: { originals: Sprite[] }) {
     setToast({ id: Date.now(), text, ok });
     clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
+  }
+  function favorite(activity: string) {
+    const next = toggleFavorite(favorites, activity);
+    if (next === favorites)
+      notify("All 9 Mini-Office slots are taken. Unstar one first.", false);
+    else setFavorites(next);
   }
   const summary = useMemo(() => {
     const { animations } = countLabels(...originals);
@@ -213,7 +220,13 @@ function App({ originals }: { originals: Sprite[] }) {
           notify={notify}
           pick={(sprite) => {
             show(sprite.id);
-            setTab("Agents");
+            // With several outfits in this pack, choosing one comes next.
+            const outfits = agents
+              .find((a) => a.variants.includes(sprite))!
+              .variants.filter(
+                (v) => filter === "all" || v.category === filter,
+              );
+            setTab(outfits.length > 1 ? "Variant" : "Agents");
             setMode("studio");
             setGallery(false);
           }}
@@ -231,12 +244,11 @@ function App({ originals }: { originals: Sprite[] }) {
         player={player}
         mode={mode}
         light={light}
-        grid={grid}
         backdrop={backdrop}
-        zoom={zoom}
         burst={burst}
         repo={repo}
         summary={summary}
+        favorites={favorites}
         onMode={switchMode}
         onBackdrop={setBackdrop}
         notify={notify}
@@ -269,10 +281,6 @@ function App({ originals }: { originals: Sprite[] }) {
         original={variant}
         player={player}
         hidden={mode === "play"}
-        grid={grid}
-        onGrid={setGrid}
-        backdrop={backdrop}
-        zoom={zoom}
         packed={packed}
         packItems={packItems}
         total={originals.length}
@@ -287,8 +295,8 @@ function App({ originals }: { originals: Sprite[] }) {
           setBurst((n) => n + 1);
         }}
         onChange={change}
-        onBackdrop={setBackdrop}
-        onZoom={setZoom}
+        favorites={favorites}
+        onFavorite={favorite}
         onPack={(ids = originals.map((s) => s.id)) => setPacked(ids)}
         notify={notify}
       />

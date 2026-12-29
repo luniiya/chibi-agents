@@ -46,7 +46,6 @@ export function usePlayer(
   const [playing, setPlaying] = useState(
     () => !initial?.hold && !reducedMotion(),
   );
-  const [speed, setSpeed] = useState(1);
   const [tick, setTick] = useState(0);
   const [auto, setAuto] = useState(false);
   const [selection, setSelection] = useState<{
@@ -75,9 +74,9 @@ export function usePlayer(
 
   useEffect(() => {
     if (!playing || !enabled) return;
-    const id = setInterval(() => setTick((t) => t + 1), TICK_MS / speed);
+    const id = setInterval(() => setTick((t) => t + 1), TICK_MS);
     return () => clearInterval(id);
-  }, [playing, speed, enabled]);
+  }, [playing, enabled]);
 
   // Auto walks through every animation, two loops each.
   const loops = Math.floor(tick / anim.sequence.length);
@@ -105,9 +104,8 @@ export function usePlayer(
     auto,
     motion,
     playing,
-    speed,
     tick,
-    seconds: TICK_MS / speed / 1000,
+    seconds: TICK_MS / 1000,
     shown,
     mirrored: playing
       ? !!anim.flip !== (motion === "flip" && tick % 10 >= 5)
@@ -115,7 +113,6 @@ export function usePlayer(
     offset: playing ? offsetFor(motion, tick) : { x: 0, y: 0 },
     edited:
       auto ||
-      speed !== 1 ||
       animId !== "idle" ||
       pose !== "idle" ||
       flip ||
@@ -130,17 +127,11 @@ export function usePlayer(
     },
     reset() {
       this.restore(sprite.id);
-      setSpeed(1);
     },
-    setSpeed,
     toggleAuto() {
       setAuto(!auto);
       setTick(0);
       if (!auto) setPlaying(true);
-    },
-    setMotion(next: Motion) {
-      setSelection({ sprite: sprite.id, anim: animId, motion: next });
-      setPlaying(true);
     },
     toggle() {
       // Pausing keeps the frame on screen, and that is the frame we export.

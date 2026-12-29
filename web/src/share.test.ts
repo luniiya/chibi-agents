@@ -115,7 +115,7 @@ test("every animation, motion and held frame round-trips", () => {
       for (const view of views) {
         const path = studioPath(s, { sprite: s }, view);
         const code = path.split("?p=")[1] ?? "";
-        expect(code.length).toBeLessThanOrEqual(a.id === "all" ? 3 : 2);
+        expect(code.length).toBeLessThanOrEqual((view.hold ?? 1) > 9 ? 3 : 2);
         const route = studio(path);
         expect(route.look.pose).toBe(a.frames[(view.hold ?? 1) - 1]);
         expect(route.look.flip).toBe(a.flip);
@@ -184,6 +184,8 @@ test("every inspector tab has a path that keeps the look", () => {
     return path;
   });
   expect(paths[0]).toBe("/deepseek?a=e");
+  for (const alias of ["poses", "emotions"])
+    expect(studio(`/deepseek/${alias}?a=e`)).toEqual(studio(paths[2]));
   expect(paths[4]).toBe("/deepseek/colors?a=e");
 });
 

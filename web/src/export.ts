@@ -29,7 +29,8 @@ export function composed(item: Choice) {
   };
 }
 function licenseFor(items: Choice[]) {
-  if (!items.some(({ sprite }) => sprite.id === "qwen-classic")) return license;
+  if (!items.some(({ sprite }) => sprite.id.startsWith("qwen-classic")))
+    return license;
   return `Qwen Classic artwork is excluded from MIT. Adapted into palette-indexed frames from tungsten-w/clawd-office (ada8592):
 https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js
 Unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.
