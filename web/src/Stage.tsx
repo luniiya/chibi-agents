@@ -253,7 +253,7 @@ export function Stage({
   return (
     <section ref={ref} className={"stage " + mode} aria-label="Character stage">
       {mode === "studio" ? (
-        <div key="studio" className="view">
+        <div key="studio" aria-label="Back to Studio" className="view">
           <div
             key={sprite.id + (accessory?.id ?? "")}
             className="character"
@@ -304,14 +304,19 @@ export function Stage({
             onClick={() => onMode("studio")}
           >
             <ArrowLeft />
-            Back to Studio
+            <span>Back to Studio</span>
           </button>
         ) : (
           <div className="bar">
             <Brand />
-            <button key="gallery" className="glass round" onClick={onGallery}>
+            <button
+              key="gallery"
+              aria-label="All Agents"
+              className="glass round"
+              onClick={onGallery}
+            >
               <ArrowLeft />
-              All Agents
+              <span>All Agents</span>
             </button>
           </div>
         )}

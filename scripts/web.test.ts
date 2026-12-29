@@ -458,9 +458,16 @@ test("every sprite can walk and stand in all four directions", () => {
   expect(
     facingAnimation(sprite("claude"), "walk", "right").flip,
   ).toBeUndefined();
-  expect(facingAnimation(sprite("grok-classic"), "walk", "left").flip).toBe(
-    true,
-  );
+  const grok = sprite("grok-classic");
+  for (const kind of ["idle", "walk"] as const) {
+    for (const direction of ["left", "right", "up"] as const) {
+      const a = facingAnimation(grok, kind, direction);
+      expect(a.id).toBe(kind + "_" + direction);
+      if (direction === "up")
+        for (const f of a.frames)
+          expect(grok.frames[f].join("")).not.toContain("C");
+    }
+  }
 });
 
 test("Claude Classic has native frames for every direction", () => {
@@ -1061,7 +1068,7 @@ test("the Variant tab leads with the pack being browsed", () => {
       g.category,
       ...g.variants.map((v) => outfitLabel(qwen, v)),
     ]);
-  const classic = ["classic", "Qwen Classic", "Coder"];
+  const classic = ["classic", "Official", "Coder"];
   const pastel = ["pastel-chibi", "Pastel Chibi"];
   expect(order("classic")).toEqual([classic, pastel]);
   expect(order("all")).toEqual([classic, pastel]);

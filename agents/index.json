@@ -631,7 +631,18 @@
       "work2",
       "sleep",
       "walk",
-      "walk2"
+      "walk2",
+      "idle_up",
+      "walk_up",
+      "walk_up2",
+      "idle_left",
+      "walk_left",
+      "walk_left2",
+      "idle_right",
+      "walk_right",
+      "walk_right2",
+      "idle_left2",
+      "idle_right2"
     ]
   },
   {

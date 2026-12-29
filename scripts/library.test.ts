@@ -13,6 +13,9 @@ test("invalid grids, metadata and undefined colors fail validation", async () =>
   for (const patch of [
     { id: "../bad" },
     { license: "other" },
+    { name: "x".repeat(41) },
+    { author: "author\n" },
+    { tags: ["<script>"] },
     { palette: {} },
     { frames: {} },
     { frames: { idle: s.frames.idle.slice(1) } },

@@ -53,14 +53,23 @@ export function Gallery({
     () =>
       agents
         .filter((a) => matchesAgent(a, filter, query))
+        .sort((a, b) =>
+          filter === "classic"
+            ? Number(a.id === "qwen") - Number(b.id === "qwen")
+            : 0,
+        )
         .map((a) => {
           const sprite = previewFor(a, filter);
+          const variants = a.variants.filter(
+            (v) => filter === "all" || v.category === filter,
+          );
           return {
             a,
             sprite,
             idle: poseAnimation(sprite, "idle"),
             walk: facingAnimation(sprite, "walk", "down"),
-            animations: countLabels(...a.variants).animations,
+            count: variants.length,
+            animations: countLabels(...variants).animations,
           };
         }),
     [agents, query, filter],
@@ -150,8 +159,8 @@ export function Gallery({
           />
         </label>
       </div>
-      <div key={filter} className="agent-grid">
-        {cards.map(({ a, sprite, idle, walk, animations }, index) => (
+      <div key={filter} className="agent-grid" data-pack={filter}>
+        {cards.map(({ a, sprite, idle, walk, count, animations }, index) => (
           <button
             key={a.id}
             style={{ "--i": index } as CSSProperties}
@@ -171,9 +180,11 @@ export function Gallery({
                 scale={fit(sprite, 3)}
               />
             </span>
-            <strong>{a.name}</strong>
+            <strong>
+              {filter === "classic" && a.id === "codex" ? "Codex" : a.name}
+            </strong>
             <small>
-              {a.variants.length} variant{a.variants.length === 1 ? "" : "s"} ·{" "}
+              {count > 1 && <span>{count} variants</span>}
               {animations}
             </small>
           </button>

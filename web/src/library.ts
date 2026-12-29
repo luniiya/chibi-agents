@@ -79,8 +79,11 @@ export function variantLabel(agent: Agent, sprite: Sprite) {
 }
 
 /** For small tiles: "Coder" instead of "Qwen Classic · Coder". */
-export const outfitLabel = (agent: Agent, sprite: Sprite) =>
-  variantLabel(agent, sprite).split(" · ").at(-1)!;
+export function outfitLabel(agent: Agent, sprite: Sprite) {
+  if (sprite.id === "qwen-classic") return "Official";
+  if (sprite.id === "qwen-classic-winter") return "Winter Scarf";
+  return variantLabel(agent, sprite).split(" · ").at(-1)!;
+}
 
 /** An agent's variants by category, with the pack being browsed on top. */
 export function variantGroups(agent: Agent, pack: Filter) {

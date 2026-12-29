@@ -425,11 +425,17 @@ input::placeholder {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
 }
+@media (min-width: 861px) {
+  .agent-grid[data-pack="classic"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
 .agent-grid button {
+  container-type: inline-size;
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
-  height: 204px;
+  height: 220px;
   padding: 16px;
   border-radius: 20px;
   box-shadow: var(--lift);
@@ -438,6 +444,7 @@ input::placeholder {
   animation-delay: calc(min(var(--i), 11) * 18ms);
 }
 .agent-grid button > span {
+  grid-template-rows: minmax(0, 1fr);
   display: grid;
   flex: 1;
   place-items: center;
@@ -448,6 +455,17 @@ input::placeholder {
   font-size: 14px;
   font-weight: 620;
   letter-spacing: -0.02em;
+}
+.agent-grid small span::after {
+  content: " · ";
+}
+@container (max-width: 148px) {
+  .agent-grid small span::after {
+    content: none;
+  }
+  .agent-grid small span {
+    display: block;
+  }
 }
 .agent-grid small {
   max-width: 100%;
@@ -1580,7 +1598,7 @@ main.gallery > .toasts {
     gap: 8px;
   }
   .agent-grid button {
-    height: 188px;
+    height: 208px;
     padding: 14px;
   }
 }
@@ -1598,7 +1616,19 @@ main.gallery > .toasts {
     height: 14px;
   }
 }
+@container (max-width: 400px) {
+  .stage header > button span,
+  .stage header .bar:first-child button span {
+    display: none;
+  }
+}
 @media (max-width: 365px) {
+  .collection header .buddies {
+    display: none;
+  }
+  .docs header > a {
+    padding: 0 8px;
+  }
   .buddies img + img {
     margin-left: -16px;
   }

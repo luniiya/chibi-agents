@@ -100,12 +100,11 @@ export function canvasFor({ sprite, pose, flip }: Choice, scale: number) {
   return canvas;
 }
 async function encode(item: Choice, scale: number) {
-  const blob = await new Promise<Blob>((resolve, reject) =>
-    canvasFor(item, scale).toBlob((b) =>
-      b ? resolve(b) : reject(Error("PNG encoding failed")),
-    ),
-  );
-  return new Uint8Array(await blob.arrayBuffer());
+  // These small pixel sheets can encode immediately. Chromium may defer
+  // hundreds of sequential toBlob callbacks on a motionless page.
+  const url = canvasFor(item, scale).toDataURL("image/png");
+  const png = atob(url.split(",")[1]);
+  return Uint8Array.from(png, (c) => c.charCodeAt(0));
 }
 export async function download(items: Choice[]) {
   const url = URL.createObjectURL(
