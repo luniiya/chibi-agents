@@ -48,6 +48,8 @@ const animCodes: Record<string, string> = {
   confused: "Q",
   working: "T",
   thinking: "H",
+  compacting: "C",
+  walking: "D",
   ultrathink: "V",
   sleeping: "S",
   celebrate: "P",

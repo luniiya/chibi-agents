@@ -1,5 +1,6 @@
+import { bubbleFrame } from "./bubble.ts";
 import type { Accessory, Sprite } from "../../scripts/schema";
-import type { Animation } from "./library";
+import { facingAnimation, frameAt, type Animation } from "./library";
 import { equip, inkFor } from "./accessories";
 import { emotions, expressions, faceOf } from "./faces";
 
@@ -28,6 +29,24 @@ const idle: Animation = {
 const faces: Animation[] = emotions.map((id) =>
   clip(id, 2, id, pace[id] ?? blink),
 );
+// Slow pressure, a three-tick hold, then a quick overshoot and settle.
+const squeeze = [
+  [1, 1],
+  [1, 0.93],
+  [0.94, 0.81],
+  [0.88, 0.68],
+  [0.75, 0.55],
+  [0.75, 0.43],
+  [0.75, 0.43],
+  [0.75, 0.43],
+  [0.88, 1.14],
+  [1.06, 0.92],
+  [1, 1.04],
+  [1, 1],
+  [1, 1],
+  [1, 1],
+];
+const compact: Animation = clip("compacting", squeeze.length);
 const moves: Animation[] = [
   idle,
   clip("working", 8),
@@ -36,6 +55,7 @@ const moves: Animation[] = [
   clip("sleeping", 16),
   // Confetti needs time to rise and flutter down.
   clip("celebrate", 20),
+  clip("walking", 16),
 ];
 /** One move of their own, for sprites whose body has something to show off. */
 const signatures: Record<string, Animation> = {
@@ -52,18 +72,21 @@ const signatures: Record<string, Animation> = {
 /** Neutral is the idle animation under another name. */
 export const emotionsFor = (sprite: Sprite) =>
   faceOf(sprite) ? [idle, ...faces] : [idle];
-export const activitiesFor = (sprite: Sprite) =>
-  signatures[sprite.id] ? [...moves, signatures[sprite.id]] : moves;
+export const activitiesFor = (sprite: Sprite) => [
+  ...moves,
+  ...(sprite.category === "classic" ? [compact] : []),
+  ...(signatures[sprite.id] ? [signatures[sprite.id]] : []),
+];
 /** Everything a sprite can do in Studio, each animation once. */
 export const clipsFor = (sprite: Sprite) => [
   ...new Set([...emotionsFor(sprite), ...activitiesFor(sprite)]),
 ];
 /** Every activity of any sprite, for the office menu. */
-export const moveIds = [...moves, ...Object.values(signatures)].map(
+export const moveIds = [...moves, ...Object.values(signatures), compact].map(
   (a) => a.id,
 );
 export const activities = [
-  ...new Set([...faces, ...moves, ...Object.values(signatures)]),
+  ...new Set([...faces, ...moves, ...Object.values(signatures), compact]),
 ];
 
 const colors: Record<string, string> = {
@@ -83,6 +106,7 @@ const colors: Record<string, string> = {
 /** Scenes share one canvas, in cells, with room for effects around the body. */
 const canvas = { width: 36, height: 32, feet: 28 };
 const scenes = [
+  compact.id,
   "thinking",
   "ultrathink",
   "sleeping",
@@ -127,6 +151,7 @@ export function confettiAt(bit: number, frame: number) {
 /** Which frame of the dressed sprite a scene shows. */
 function bodyFor(id: string, i: number, frames: Sprite["frames"]) {
   if (id === "sleeping") return frames.sleep;
+  if (id === "compacting") return frames.idle;
   if (id === "celebrate") return frames.happy1 ?? frames.idle;
   // Eyes closed in concentration.
   if (id === "ultrathink") return frames.idle2;
@@ -142,6 +167,7 @@ export function renderClip(
   sprite: Sprite,
   anim: Animation,
   accessory?: Accessory,
+  liveBubble = false,
 ): Sprite {
   const { id } = anim;
   const native = (names: string[]) =>
@@ -153,6 +179,26 @@ export function renderClip(
       frames: Object.fromEntries(anim.frames.map((f) => [f, worn.frames[f]])),
     };
   }
+  if (id === "walking") {
+    const worn = equip(sprite, accessory);
+    const directions = [
+      facingAnimation(sprite, "walk", "left"),
+      facingAnimation(sprite, "walk", "right"),
+    ];
+    const frames = Object.fromEntries(
+      anim.frames.map((name, i) => {
+        const direction = directions[Math.floor(i / 8)];
+        const rows = worn.frames[frameAt(direction, i % 8)];
+        return [
+          name,
+          direction.flip
+            ? rows.map((row) => [...row].reverse().join(""))
+            : rows,
+        ];
+      }),
+    );
+    return { ...worn, frames };
+  }
   const isFace = faces.includes(anim);
   const drawn = expressions(
     sprite,
@@ -160,7 +206,9 @@ export function renderClip(
       ? [id as (typeof emotions)[number]]
       : id === "working"
         ? ["focus", "focus2"]
-        : ["happy"],
+        : id === "celebrate" && sprite.id !== "gemini-classic"
+          ? ["happy"]
+          : [],
   );
   const work = Object.keys(sprite.frames).filter((f) => /^work\d*$/.test(f));
   const own: Sprite["frames"] = isFace
@@ -236,23 +284,57 @@ export function renderClip(
     // Tall hats keep the feet down rather than lose their top.
     lift = Math.max(0, Math.min(lift, canvas.feet * unit - worn.size.height));
     const feet = canvas.feet * unit - lift;
-    const body = bodyFor(id, i, worn.frames);
+    let body = bodyFor(id, i, worn.frames);
     const top =
       (feet - body.length + body.findIndex((row) => /[^.]/.test(row))) / unit;
 
     switch (id) {
       case "thinking": {
-        // Small puffs lead from the head to the bubble.
-        const y = Math.max(0, Math.min(top - 9.5, 4));
-        const float = i % 12 < 6 ? 0 : 1 / unit;
-        stamp(
-          21,
-          y + float,
-          "..kkkkkkkk../.kwwwwwwwwk./kwwwwwwwwwwk/kwwwwwwwwwwk/.kwwwwwwwwk./..kkkkkkkk..",
-        );
-        stamp(21, y + 6.5 + float, ".kk/kwk/kk.");
+        if (liveBubble) break;
+        const y = Math.max(0, Math.min(top - 10, 4)) + (i < 6 ? 0 : 1 / unit);
+        bubbleFrame("thought", 13, 6, (x, dy, w, h, edge) => {
+          for (let a = 0; a < w; a++)
+            for (let b = 0; b < h; b++)
+              stamp(20 + x + a, y + dy + b, edge ? "k" : "w");
+        });
         for (let j = 0; j < 3; j++)
-          stamp(23 + 3 * j, y + 2 + float, i >> 2 >= j ? "vv/vv" : "ll/ll");
+          stamp(23 + 3 * j, y + 2, i >> 2 >= j ? "vv/vv" : "ll/ll");
+        break;
+      }
+      case "compacting": {
+        const [sx, sy] = squeeze[i];
+        const w = 2 * Math.round((body[0].length * sx) / 2);
+        // Keep transparent padding and the last painted row anchored. Map
+        // narrow feet forward so even single-pixel legs survive the squeeze.
+        const last = body.findLastIndex((row) => /[^.]/.test(row));
+        const gap = body.length - last - 1;
+        const h = Math.min(feet - gap, Math.round((last + 1) * sy));
+        const source = body;
+        body = Array.from({ length: h + gap }, (_, y) => {
+          if (y >= h) return ".".repeat(w);
+          const row = source[Math.floor((y * last) / (h - 1))];
+          const line = Array.from(
+            { length: w },
+            (_, x) => row[Math.round((x * (row.length - 1)) / (w - 1))],
+          );
+          if (y === h - 1)
+            [...row].forEach((key, x) => {
+              if (key !== ".")
+                line[Math.floor(((x + 0.5) * w) / row.length)] = key;
+            });
+          return line.join("");
+        });
+        const side = w / (2 * unit);
+        const mid = (feet - gap - h / 2) / unit;
+        if (i >= 2 && i <= 6) {
+          const dx = side + 2 + (i % 2);
+          stamp(16 - dx, mid - 1, "cc./..w/cc.");
+          stamp(18 + dx, mid - 1, ".cc/w../.cc");
+        }
+        if (i >= 8 && i <= 11) {
+          sparkle(18 + side + 2, mid - 4, i - 7);
+          sparkle(16 - side, mid - 2, i - 8);
+        }
         break;
       }
       case "ultrathink": {
@@ -343,7 +425,7 @@ export function renderClip(
       [...row].forEach((k, x) => {
         if (id === "wizard" && feet - body.length + y < crown) return;
         if (k !== ".")
-          dot((width - worn.size.width) / 2 + x, feet - body.length + y, k);
+          dot((width - row.length) / 2 + x, feet - body.length + y, k);
       }),
     );
     if (id === "wizard") {

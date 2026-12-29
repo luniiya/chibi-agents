@@ -189,25 +189,6 @@ export function drawGlyph(
   );
 }
 
-/** A small speech bubble whose tail ends at x, y. */
-export function drawBubble(
-  g: G,
-  c: Theme,
-  glyph: Glyph,
-  color: string,
-  x: number,
-  y: number,
-) {
-  const [w, h] = [glyphs[glyph][0].length + 6, glyphs[glyph].length + 6];
-  const left = Math.round(x - w / 2),
-    top = y - h - 2;
-  soft(g, c.ink, left - 1, top - 1, w + 2, h + 2);
-  soft(g, c.bubble, left, top, w, h);
-  box(g, c.ink, x - 1, top + h + 1, 3, 1);
-  box(g, c.bubble, x, top + h, 1, 1);
-  drawGlyph(g, glyph, color, left + 3, top + 3);
-}
-
 export function spotLabel(room: Room, id: SpotId) {
   const { seat } = room.spots[id];
   return { x: seat.x, y: seat.y - (id === "desk" ? 26 : 24) };

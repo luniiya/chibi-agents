@@ -1,17 +1,24 @@
+import core from "./bubble.ts?raw";
+import wrapper from "./Bubble.tsx?raw";
 import { zipSync, strToU8, type Zippable } from "fflate";
 import { composed, type Choice } from "./export";
+export const bubbleSources = { "bubble.ts": core, "Bubble.tsx": wrapper };
 export async function makeZip(
   items: Choice[],
   license: string,
   encode: (item: Choice, scale: number) => Promise<Uint8Array>,
 ) {
   const files: Zippable = { LICENSE: strToU8(license) };
+  for (const [file, code] of Object.entries(bubbleSources))
+    files[file] = strToU8(code);
   for (const source of items) {
     const item = composed(source);
     const root = item.sprite.id + "/";
     files[root + "sprite.json"] = strToU8(
       JSON.stringify(item.sprite, null, 2) + "\n",
     );
+    if (item.bubble)
+      files[root + "bubble.json"] = strToU8(JSON.stringify(item.bubble));
     if ("animation" in item) {
       const a = item.animation;
       files[root + "animation.json"] = strToU8(JSON.stringify(a));

@@ -508,12 +508,12 @@ input::placeholder {
   justify-content: space-between;
   gap: 8px;
 }
-@container (max-width: 800px) {
+@container (max-width: 880px) {
   .stage h1 {
     display: none;
   }
 }
-@container (max-width: 560px) {
+@container (max-width: 650px) {
   .stage .compact {
     width: 36px;
     padding: 0;
@@ -522,14 +522,39 @@ input::placeholder {
     display: none;
   }
 }
-.hello {
+@container (max-width: 420px) {
+  .stage header .bar {
+    gap: 4px;
+  }
+  .stage header .theme button {
+    width: 26px;
+  }
+  .stage header > button,
+  .stage header .bar:first-child button {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 420px) {
+  .collection header .bar {
+    gap: 4px;
+  }
+  .collection header .buddies img + img {
+    margin-left: -14px;
+  }
+}
+.stage-bubble {
   position: absolute;
-  padding: 5px 12px 6px;
-  border-radius: 14px 14px 14px 3px;
-  background: var(--raised);
-  box-shadow: var(--float);
-  font-weight: 620;
-  animation: morph 0.4s var(--spring);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.bubble-input {
+  width: 100%;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  padding: 9px 12px;
+  border-radius: 10px;
+  margin-top: 8px;
 }
 .stage footer {
   position: absolute;

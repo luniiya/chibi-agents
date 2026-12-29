@@ -1,3 +1,4 @@
+import { bubbleLayout, messageFor } from "../web/src/bubble.ts";
 import {
   activities,
   activitiesFor,
@@ -36,6 +37,7 @@ import {
 import {
   allFrames,
   animationsOf,
+  countLabels,
   facingAnimation,
   frameAt,
   groupAgents,
@@ -230,13 +232,24 @@ test("Gemini Classic can still move while working", () => {
   expect(outline(work3)).not.toEqual(outline(idle));
 });
 
-test("Gemini Classic keeps its eye and blush visible under every accessory", () => {
+test("Gemini Classic keeps its eye visible and blushes only for Happy and Shy", () => {
   const s = sprite("gemini-classic");
+  for (const rows of Object.values(s.frames))
+    expect(rows.join("")).not.toContain("P");
+  for (const a of clipsFor(s)) {
+    const clip = renderClip(s, a);
+    for (const rows of Object.values(clip.frames)) {
+      const pink = [...rows.join("")].some((k) =>
+        ["#ff83a2", "#ff5c8a"].includes(clip.palette[k]),
+      );
+      expect(pink, a.id).toBe(["happy", "shy"].includes(a.id));
+    }
+  }
   for (const accessory of accessories) {
     const worn = equip(s, accessory);
     for (const [pose, rows] of Object.entries(s.frames)) {
-      const expected = rows.join("").match(/[BbP]/g);
-      expect(worn.frames[pose].join("").match(/[BbP]/g)).toEqual(expected);
+      const expected = rows.join("").match(/[Bb]/g);
+      expect(worn.frames[pose].join("").match(/[Bb]/g)).toEqual(expected);
     }
   }
 });
@@ -534,6 +547,7 @@ test("activities are universal, plus a signature move for some", () => {
     "ultrathink",
     "sleeping",
     "celebrate",
+    "walking",
   ];
   const own: Record<string, string> = {
     deepseek: "tail_wag",
@@ -541,9 +555,11 @@ test("activities are universal, plus a signature move for some", () => {
     "claude-classic": "wizard",
   };
   for (const s of sprites)
-    expect(activitiesFor(s).map((a) => a.id)).toEqual(
-      own[s.id] ? [...universal, own[s.id]] : universal,
-    );
+    expect(activitiesFor(s).map((a) => a.id)).toEqual([
+      ...universal,
+      ...(s.category === "classic" ? ["compacting"] : []),
+      ...(own[s.id] ? [own[s.id]] : []),
+    ]);
 });
 
 test("working and sleeping use the sprite's own frames", () => {
@@ -568,7 +584,10 @@ test("working and sleeping use the sprite's own frames", () => {
 });
 
 test("office favorites survive bad storage and retired moves", () => {
-  expect(defaultFavorites).toHaveLength(9);
+  for (const s of sprites)
+    expect(
+      activitiesFor(s).filter((a) => defaultFavorites.includes(a.id)).length,
+    ).toBeLessThanOrEqual(9);
   expect(parseFavorites()).toEqual(defaultFavorites);
   for (const bad of ["", "{", "{}", "null", '["typing","wizard"]', '["sad"]'])
     expect(parseFavorites(bad)).toEqual(defaultFavorites);
@@ -579,7 +598,13 @@ test("office favorites survive bad storage and retired moves", () => {
   ]);
   const eight = toggleFavorite(defaultFavorites, "wizard");
   expect(eight).not.toContain("wizard");
-  expect(toggleFavorite(eight, "wizard")).toEqual([...eight, "wizard"]);
+  expect(
+    toggleFavorite(
+      eight,
+      "wizard",
+      activitiesFor(sprite("claude-classic")).map((a) => a.id),
+    ),
+  ).toEqual([...eight, "wizard"]);
   expect(toggleFavorite(defaultFavorites, "tenth")).toBe(defaultFavorites);
 });
 
@@ -632,5 +657,83 @@ test("the Variant tab leads with the pack being browsed", () => {
   // Outfits carry the same art credit as the original.
   expect(promptFor([{ sprite: coder, pose: "idle", zoom: 4 }])).toContain(
     "CC BY-NC-SA 4.0",
+  );
+});
+
+test("Pastel Gemini opens both eyes until she winks or blinks", () => {
+  const s = sprite("gemini");
+  for (const [pose, rows] of Object.entries(s.frames)) {
+    if (/up|sleep|idle.*2/.test(pose)) continue;
+    const pixels = rows.join("");
+    expect(pixels, pose).toContain("EGGe");
+    expect(pixels, pose).toContain("eGGE");
+  }
+  const { wink1 } = renderClip(
+    s,
+    emotionsFor(s).find((a) => a.id === "wink")!,
+  ).frames;
+  expect(wink1.join("")).toContain("EGGe");
+  expect(wink1.join("")).not.toContain("eGGE");
+});
+
+test("Compacting holds the idle baseline throughout the squeeze and rebound", () => {
+  for (const s of sprites.filter((s) => s.category === "classic")) {
+    const a = activitiesFor(s).find((a) => a.id === "compacting")!;
+    for (const accessory of [undefined, ...accessories]) {
+      const worn = equip(s, accessory);
+      const clip = renderClip(s, a, accessory);
+      const gap = (rows: string[]) =>
+        rows.length - 1 - rows.findLastIndex((row) => /[^.]/.test(row));
+      for (const rows of Object.values(clip.frames))
+        expect(gap(rows) - sceneDrop(s), s.id).toBe(gap(worn.frames.idle));
+      expect(clip.frames.compacting1).toEqual(clip.frames.compacting14);
+      expect(clip.frames.compacting6).not.toEqual(clip.frames.compacting1);
+    }
+  }
+});
+test("Walking follows native side frames and mirrors missing directions", () => {
+  for (const s of sprites) {
+    const a = activitiesFor(s).find((a) => a.id === "walking")!;
+    const clip = renderClip(s, a);
+    a.frames.forEach((f, i) => {
+      const direction = facingAnimation(s, "walk", i < 8 ? "left" : "right");
+      const rows = s.frames[frameAt(direction, i % 8)];
+      expect(clip.frames[f]).toEqual(
+        direction.flip ? rows.map((r) => [...r].reverse().join("")) : rows,
+      );
+    });
+  }
+});
+test("Bubble wraps words, splits long tokens and supplies a live Thinking message", async () => {
+  expect(bubbleLayout("ready to ship", 44).lines).toEqual([
+    "ready",
+    "to",
+    "ship",
+  ]);
+  expect(bubbleLayout("abcdefghijklmnop", 44).width).toBeLessThanOrEqual(44);
+  expect(messageFor(undefined, "thinking")).toEqual({
+    kind: "thought",
+    text: "...",
+  });
+  const item = {
+    sprite: sprite("gemini-classic"),
+    pose: "thinking1",
+    zoom: 4,
+    bubble: { kind: "speech" as const, text: "Shipped PR #45!" },
+  };
+  const files = unzipSync(
+    await makeZip([item], "license", async () => new Uint8Array()),
+  );
+  expect(JSON.parse(strFromU8(files["gemini-classic/bubble.json"]))).toEqual({
+    kind: "thought",
+    text: item.bubble.text,
+  });
+  expect(promptFor([item])).toContain("<Bubble");
+});
+
+test("README counts match the Studio library", async () => {
+  const readme = await Bun.file("README.md").text();
+  expect(readme).toContain(
+    `${sprites.length} sprites, ${countLabels(...sprites).animations}, ${accessories.length} accessories`,
   );
 });

@@ -271,7 +271,7 @@ const grok: Face = {
 /** One big eye. */
 const gemini: Face = {
   bare: ({ frames }) => wipe(frames.idle, [5, 5, 10, 9], { B: "W", b: "W" }),
-  inks: { "1": "#ff5c8a" },
+  inks: { "1": "#ff5c8a", P: "#ff83a2" },
   looks: {
     happy: [
       [5, 7, ".bbbb./b....b"],

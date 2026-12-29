@@ -14,6 +14,7 @@ import {
   type Facing,
 } from "./library";
 import { equip } from "./accessories";
+import { drawBubble, messageFor, type BubbleMessage } from "./bubble.ts";
 import { activitiesFor, clipDrop, renderClip, tickMs } from "./activities";
 import { reducedMotion } from "./motion";
 import { pixels } from "./pixels";
@@ -38,7 +39,6 @@ import {
 } from "./play";
 import {
   drawBehind,
-  drawBubble,
   drawFront,
   drawGlyph,
   drawRoom,
@@ -85,6 +85,7 @@ const between = (a: number, b: number) => a + Math.random() * (b - a);
 
 export function PlayRoom({
   sprite: plain,
+  bubble,
   accessory,
   /** Feet of a 16px sprite are drawn at double size, to match pastel ones. */
   spriteScale,
@@ -93,6 +94,7 @@ export function PlayRoom({
   ref,
 }: {
   sprite: Sprite;
+  bubble?: BubbleMessage;
   accessory?: Accessory;
   spriteScale: number;
   dark: boolean;
@@ -112,7 +114,10 @@ export function PlayRoom({
   } | null>(null);
   const sprite = useMemo(() => equip(plain, accessory), [plain, accessory]);
   const look = useMemo(() => {
-    const cache = new Map<string, HTMLCanvasElement>();
+    const cache = new Map<
+      string,
+      { canvas: HTMLCanvasElement; head: number }
+    >();
     const clips = new Map<string, Sprite>();
     const idle = sprite.frames.idle;
     const lastRow = idle.findLastIndex((row) => /[^.]/.test(row));
@@ -126,16 +131,17 @@ export function PlayRoom({
       can: (id: string) => activitiesFor(plain).some((a) => a.id === id),
       clip(id: string, seconds: number) {
         const anim = activitiesFor(plain).find((a) => a.id === id)!;
-        if (!clips.has(id)) clips.set(id, renderClip(plain, anim, accessory));
+        if (!clips.has(id))
+          clips.set(id, renderClip(plain, anim, accessory, true));
         const pose = frameAt(anim, Math.floor((seconds * 1000) / tickMs));
         return this.frame(pose, false, clips.get(id));
       },
       frame(pose: string, flip: boolean, art = sprite) {
         const key = [pose, flip, art === sprite].join();
-        let canvas = cache.get(key);
-        if (!canvas) {
+        let frame = cache.get(key);
+        if (!frame) {
           const drawn = pixels(art, pose, spriteScale, flip);
-          canvas = document.createElement("canvas");
+          const canvas = document.createElement("canvas");
           canvas.width = drawn.width;
           canvas.height = drawn.height;
           canvas
@@ -145,15 +151,21 @@ export function PlayRoom({
               0,
               0,
             );
-          cache.set(key, canvas);
+          frame = {
+            canvas,
+            head:
+              art.frames[pose].findIndex((row) => /[^.]/.test(row)) *
+              spriteScale,
+          };
+          cache.set(key, frame);
         }
-        return canvas;
+        return frame;
       },
     };
   }, [plain, accessory, sprite, spriteScale]);
   // The loop reads these, so restyling the character never restarts it.
-  const live = useRef({ sprite, look, dark });
-  live.current = { sprite, look, dark };
+  const live = useRef({ sprite, look, dark, bubble });
+  live.current = { sprite, look, dark, bubble };
 
   function act(change: (s: State, room: Room) => State) {
     if (world.current)
@@ -271,7 +283,7 @@ export function PlayRoom({
     }
 
     function draw(s: State, room: Room) {
-      const { sprite, look, dark } = live.current;
+      const { sprite, look, dark, bubble } = live.current;
       const c = themeFor(dark);
       const at = drawnAt(s);
       const seated = s.seat && !s.hop;
@@ -281,7 +293,7 @@ export function PlayRoom({
       const tick = Math.floor(clock / (s.moving ? 0.14 : 0.2));
       const activity =
         !s.hop && s.activity && look.can(s.activity.id) ? s.activity : null;
-      const image = activity
+      const { canvas: image, head } = activity
         ? look.clip(activity.id, activity.t)
         : look.frame(frameAt(anim, tick), !!anim.flip);
       // Both canvases end the same distance below the feet, plus the drop.
@@ -304,22 +316,29 @@ export function PlayRoom({
       const near = nearbySpot(s, room);
       if (near && !s.hop && !s.target && !s.gesture && !activity) {
         const label = spotLabel(room, near);
-        drawBubble(g, c, "e", c.ink, label.x, label.y - (tick % 4 < 2 ? 0 : 1));
+        drawBubble(
+          g,
+          { kind: "speech", text: "E" },
+          label.x,
+          label.y - (tick % 4 < 2 ? 0 : 1),
+          dark,
+        );
       }
       if (!s.seat) {
         const ground = s.hop ? s.hop.to.y : at.y;
         drawShadow(g, c, at.x, ground);
         paintCharacter();
       }
-      if (s.gesture)
-        drawBubble(
-          g,
-          c,
-          s.gesture.kind === "wave" ? "hi" : "heart",
-          s.gesture.kind === "wave" ? c.ink : "#f0679b",
-          at.x,
-          at.y - look.tall - 3 - bob,
-        );
+      const message =
+        messageFor(bubble, activity?.id) ??
+        (s.gesture
+          ? {
+              kind: "speech" as const,
+              text: s.gesture.kind === "wave" ? "hi" : "♥",
+            }
+          : undefined);
+      if (message)
+        drawBubble(g, message, at.x, at.y - above + head - 3 - bob, dark);
       for (const p of particles.current) {
         // Fade by blinking out, so every pixel stays fully opaque.
         const left = 1 - p.age / p.life;

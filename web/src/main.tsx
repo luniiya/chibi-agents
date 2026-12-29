@@ -1,3 +1,4 @@
+import { activitiesFor } from "./activities";
 import { accessories } from "./accessories";
 import { Gallery } from "./Gallery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -25,9 +26,31 @@ import { parseFavorites, toggleFavorite } from "./favorites";
 import { usePlayer } from "./usePlayer";
 import "./style.css";
 
-const repo = "https://github.com/luniiya/chibi-agents";
+export const repo = "https://github.com/luniiya/chibi-agents";
 const contributeUrl = repo + "/blob/main/CONTRIBUTING.md";
 
+export function useTheme() {
+  const [backdrop, setBackdrop] = useState<Backdrop>(() => {
+    const theme = localStorage.theme;
+    return theme === "Light" || theme === "Dark" ? theme : "Auto";
+  });
+  const [system] = useState(() =>
+    window.matchMedia("(prefers-color-scheme: dark)"),
+  );
+  const [systemDark, setSystemDark] = useState(system.matches);
+  useEffect(() => {
+    const update = () => setSystemDark(system.matches);
+    system.addEventListener("change", update);
+    update();
+    return () => system.removeEventListener("change", update);
+  }, [system]);
+  const light = backdrop === "Auto" ? !systemDark : backdrop === "Light";
+
+  useEffect(() => {
+    localStorage.theme = backdrop;
+  }, [backdrop]);
+  return { light, backdrop, setBackdrop };
+}
 async function load(): Promise<Sprite[]> {
   const index: Entry[] = await (await fetch("/agents/index.json")).json();
   return Promise.all(
@@ -57,22 +80,7 @@ function App({ originals }: { originals: Sprite[] }) {
   const [gallery, setGallery] = useState(!opened);
   const [mode, setMode] = useState<Mode>(opened?.play ? "play" : "studio");
   const [tab, setTab] = useState<Tab>(opened?.tab ?? "Agents");
-  const [backdrop, setBackdrop] = useState<Backdrop>(() => {
-    const theme = localStorage.theme;
-    return theme === "Light" || theme === "Dark" ? theme : "Auto";
-  });
-  const [system] = useState(() =>
-    window.matchMedia("(prefers-color-scheme: dark)"),
-  );
-  const [systemDark, setSystemDark] = useState(system.matches);
-  useEffect(() => {
-    const update = () => setSystemDark(system.matches);
-    system.addEventListener("change", update);
-    update();
-    return () => system.removeEventListener("change", update);
-  }, [system]);
-  const light = backdrop === "Auto" ? !systemDark : backdrop === "Light";
-
+  const { light, backdrop, setBackdrop } = useTheme();
   const [filter, setFilter] = useState<Filter>(
     first.page === "gallery" ? first.pack : first.original.category,
   );
@@ -89,9 +97,6 @@ function App({ originals }: { originals: Sprite[] }) {
   } | null>(null);
   const toastTimer = useRef(0);
 
-  useEffect(() => {
-    localStorage.theme = backdrop;
-  }, [backdrop]);
   useEffect(() => {
     localStorage.moves = JSON.stringify(favorites);
   }, [favorites]);
@@ -113,7 +118,11 @@ function App({ originals }: { originals: Sprite[] }) {
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   }
   function favorite(activity: string) {
-    const next = toggleFavorite(favorites, activity);
+    const next = toggleFavorite(
+      favorites,
+      activity,
+      activitiesFor(item.sprite).map((a) => a.id),
+    );
     if (next === favorites)
       notify("All 9 Mini-Office slots are taken. Unstar one first.", false);
     else setFavorites(next);
@@ -260,10 +269,16 @@ function App({ originals }: { originals: Sprite[] }) {
           const page = mode === "play" ? mode : "";
           return location.origin + studioPath(variant, item, player.view, page);
         }}
-        canReset={item.sprite !== variant || !!item.accessory || player.edited}
+        canReset={
+          !!item.bubble ||
+          item.sprite !== variant ||
+          !!item.accessory ||
+          player.edited
+        }
         onReset={() => {
           change({
             sprite: variant,
+            bubble: undefined,
             accessory: undefined,
             pose: "idle",
             flip: undefined,
@@ -305,6 +320,9 @@ function App({ originals }: { originals: Sprite[] }) {
 }
 
 const root = createRoot(document.getElementById("root")!);
-load()
-  .then((originals) => root.render(<App originals={originals} />))
-  .catch(() => root.render("Could not load sprites. Please refresh."));
+if (/^\/docs(\/|$)/.test(location.pathname))
+  import("./Docs").then(({ Docs }) => root.render(<Docs />));
+else
+  load()
+    .then((originals) => root.render(<App originals={originals} />))
+    .catch(() => root.render("Could not load sprites. Please refresh."));

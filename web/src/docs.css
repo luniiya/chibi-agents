@@ -1,0 +1,150 @@
+.docs {
+  overflow: auto;
+  padding: 20px clamp(14px, 4vw, 54px) 72px;
+}
+.docs header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.docs nav {
+  display: flex;
+  width: fit-content;
+  margin: 30px auto 24px;
+  padding: 4px;
+  background: var(--soft);
+  border-radius: 24px;
+}
+.docs nav a {
+  height: 32px;
+  background: transparent;
+  border: none;
+  border-radius: 20px;
+  color: var(--muted);
+}
+.docs nav a[aria-current],
+.docs nav a:hover {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--thumb);
+}
+.docs article {
+  max-width: 916px;
+  margin: auto;
+  padding: clamp(20px, 5vw, 56px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  font-size: 15px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  box-shadow: var(--lift);
+}
+.docs article * {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.docs article h1 {
+  display: block;
+  white-space: normal;
+  height: auto;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 730;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.docs article h2,
+.docs article h3 {
+  margin: 2em 0 0.6em;
+  letter-spacing: -0.025em;
+  scroll-margin-top: 24px;
+  line-height: 1.35;
+}
+.docs article h2 {
+  padding-bottom: 0.45em;
+  border-bottom: 1px solid var(--line);
+}
+.docs article p,
+.docs article li {
+  margin: 0.85em 0;
+}
+.docs article ul {
+  padding-left: 1.35em;
+}
+.docs article a {
+  display: inline;
+  white-space: normal;
+  padding: 0;
+  border: none;
+  color: var(--accent);
+  font-weight: 530;
+  text-underline-offset: 3px;
+  background: none;
+}
+.docs article a:hover {
+  text-decoration: underline;
+}
+.docs article img {
+  max-width: 100%;
+  image-rendering: pixelated;
+  vertical-align: middle;
+  border-radius: 8px;
+  margin: 4px 0;
+}
+.docs article code {
+  font: 0.89em/1.6 var(--mono);
+  background: var(--soft);
+  padding: 0.16em 0.35em;
+  border-radius: 5px;
+}
+.docs article pre,
+.table-scroll {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.docs article pre {
+  padding: 16px;
+  background: var(--panel);
+}
+.docs pre code {
+  padding: 0;
+  background: none;
+}
+.docs table {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+  white-space: nowrap;
+}
+.docs th,
+.docs td {
+  padding: 8px 13px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.docs th {
+  background: var(--soft);
+}
+.docs tr:last-child td {
+  border: none;
+}
+.docs tbody tr:hover {
+  background: var(--hover);
+}
+@media (max-width: 600px) {
+  .docs header .compact {
+    width: 36px;
+    padding: 0;
+  }
+  .docs header span {
+    display: none;
+  }
+  .docs nav a {
+    padding: 0 2.4vw;
+    font-size: 12px;
+  }
+  .docs article {
+    font-size: 14px;
+  }
+}

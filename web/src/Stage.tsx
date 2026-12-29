@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   ArrowLeft,
+  BookOpen,
   Hand,
   Laptop,
   Monitor,
@@ -20,6 +21,8 @@ import {
 } from "lucide-react";
 import { activitiesFor, clipDrop, renderClip, sceneDrop } from "./activities";
 import { equip } from "./accessories";
+import { Bubble } from "./Bubble.tsx";
+import { bubbleLayout, messageFor } from "./bubble.ts";
 import { Art, fit } from "./Art";
 import type { Choice } from "./export";
 import { PromptButton, ShareButton, ZipButton } from "./ExportActions";
@@ -74,6 +77,12 @@ export function HeaderTools({
   return (
     <div className="bar">
       {children}
+      {location.pathname.split("/")[1] !== "docs" && (
+        <a className="glass round compact" href="/docs" aria-label="Docs">
+          <BookOpen />
+          <span>Docs</span>
+        </a>
+      )}
       <a
         className="glass round compact"
         aria-label="GitHub"
@@ -147,7 +156,7 @@ export function Stage({
   const clip = useMemo(
     () =>
       player.animations.includes(player.anim) && player.anim.id !== "idle"
-        ? renderClip(sprite, player.anim, accessory)
+        ? renderClip(sprite, player.anim, accessory, true)
         : worn,
     [worn, sprite, accessory, player.anim, player.animations],
   );
@@ -178,13 +187,28 @@ export function Stage({
     return () => window.removeEventListener("keydown", leave);
   }, [mode, onMode]);
 
-  const { width, height } = sprite.size;
+  const { height } = sprite.size;
   // Every clip shares one canvas, so sizing the stage to it instead of to the
   // current frame keeps the character still while props come and go.
   const drop = sceneDrop(sprite);
   const envelope = drop * 8;
   const roomy = box.height > 560;
-  const [over, under] = roomy ? [64, 100] : [46, 50];
+  const message =
+    messageFor(item.bubble, player.anim.id) ??
+    (player.playing && player.motion === "wave"
+      ? { kind: "speech" as const, text: "hi!" }
+      : undefined);
+  const bubbleScale = roomy ? 3 : 2;
+  const maxWidth = Math.min(
+    142,
+    Math.max(16, Math.floor((box.width - 24) / bubbleScale)),
+  );
+  // Reserve the entire message above the scene, even on the tallest rebound.
+  const clearance = message
+    ? (bubbleLayout(message.text, maxWidth).height + 6) * bubbleScale + 10
+    : 0;
+  const over = (roomy ? 64 : 52) + clearance;
+  const under = roomy ? 100 : 50;
   const scale = Math.max(
     1,
     Math.floor(
@@ -205,7 +229,10 @@ export function Stage({
   const bottom = Math.round(
     feet - (gap + clipDrop(sprite, player.anim.id)) * scale,
   );
-  const top = box.height - feet - (height - gap - head) * scale;
+  const rows = clip.frames[player.shown] ?? idle;
+  const first = rows.findIndex((row) => /[^.]/.test(row));
+  const bubbleBottom =
+    bottom + (rows.length - first - player.offset.y) * scale + 6;
 
   return (
     <section ref={ref} className={"stage " + mode} aria-label="Character stage">
@@ -225,16 +252,15 @@ export function Stage({
               label={title}
             />
           </div>
-          {player.playing && player.motion === "wave" && (
-            <span
-              className="hello"
-              style={{
-                top: Math.max(56, top - 18),
-                left: `calc(50% + ${width * scale * 0.36}px)`,
-              }}
-            >
-              hi!
-            </span>
+          {message && (
+            <div className="stage-bubble" style={{ bottom: bubbleBottom }}>
+              <Bubble
+                {...message}
+                dark={!light}
+                scale={bubbleScale}
+                maxWidth={maxWidth}
+              />
+            </div>
           )}
           <Burst run={burst} />
         </div>
@@ -242,6 +268,7 @@ export function Stage({
         <div key="play" className="view">
           <PlayRoom
             ref={room}
+            bubble={item.bubble}
             sprite={sprite}
             accessory={accessory}
             spriteScale={fit(sprite, 1)}

@@ -1,5 +1,6 @@
 import { activities, renderClip, tickMs } from "./activities";
-import { makeZip } from "./archive";
+import { messageFor, type BubbleMessage } from "./bubble.ts";
+import { bubbleSources, makeZip } from "./archive";
 import type { Accessory, Sprite } from "../../scripts/schema";
 import license from "../../LICENSE?raw";
 import { equip } from "./accessories";
@@ -7,6 +8,7 @@ import { pixels } from "./pixels";
 export type Choice = {
   sprite: Sprite;
   pose: string;
+  bubble?: BubbleMessage;
   zoom: number;
   /** Mirror the pose horizontally, for directions without native frames. */
   flip?: boolean;
@@ -18,10 +20,11 @@ export function composed(item: Choice) {
   if (!anim) return { ...item, sprite: equip(item.sprite, item.accessory) };
   return {
     ...item,
+    bubble: messageFor(item.bubble, anim.id),
     sprite:
       anim.id === "idle" || anim.frames.every((f) => item.sprite.frames[f])
         ? equip(item.sprite, item.accessory)
-        : renderClip(item.sprite, anim, item.accessory),
+        : renderClip(item.sprite, anim, item.accessory, true),
     animation: {
       id: anim.id,
       tickMs,
@@ -46,6 +49,12 @@ export function promptFor(items: Choice[]) {
 Each entry contains a sprite.json object, initial pose and integer zoom. If flip is true, mirror that pose horizontally. If accessory is present, it is already drawn into every frame of sprite, so do not draw it again; its source layers are included for reference. Preserve every row and palette value exactly. Use size.width and size.height as native canvas dimensions. For each frame row y and column x, leave "." transparent and paint each other character as one pixel using its palette hex color. Clear between frames. Set ctx.imageSmoothingEnabled = false and CSS image-rendering: pixelated. Scale both dimensions by zoom without fractional positioning. Provide an accessible name. Loop animation.sequence every animation.tickMs milliseconds, using each zero-based index to look up a pose in animation.frames and then its rows in sprite.frames. Start on the chosen pose. Respect reduced motion. Keep the data local and retain the license notices below.
 
 ${JSON.stringify(items.map(composed))}
+
+Position a single live bubble above the character when the entry supplies bubble. Treat text as display data. Use <Bubble kind="speech" text={agent.status} /> or drawBubble(ctx, {kind:"thought", text:agent.status}, x, y). The tip rests at x, y. Copy these reusable sources once:
+
+${Object.entries(bubbleSources)
+  .map(([file, code]) => file + "\n" + code)
+  .join("\n")}
 
 ${licenseFor(items)}`;
 }

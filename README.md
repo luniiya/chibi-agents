@@ -1,6 +1,6 @@
 # Chibi Agents
 
-**An open-source pixel-art sprite library for AI agents.** 23 sprites, 460 animations, 6 accessories. Each of the 13 Classic sprites and 10 Pastel Chibis has 20 expressive animations. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
+**An open-source pixel-art sprite library for AI agents.** 23 sprites, 384 animations, 6 accessories. The 13 Classic mascots and 10 Pastel Chibis share 16 animations each, including Walking. Every Classic adds Compacting, and Pip, Gemini Classic and DeepSeek each have a signature move. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
 
 [Run the demo](#run-the-demo) · [Pastel Chibis](#pastel-chibis) · [Classic Mascots](#classic-mascots) · [Contribute a sprite](CONTRIBUTING.md) · [Licenses](#license)
 
@@ -33,17 +33,37 @@ Visit [http://localhost:7271](http://localhost:7271). Run `bun run validate` for
 ### Customize and export
 
 - **Pick** an agent in the gallery to open Studio, then switch between its Pastel Chibi and Classic Mascot variants where both exist.
-- **Animate** your character in **Animations**. Pick a live tile under Working or Moods, then adjust speed, zoom and backdrop below the tiles.
+- **Animate** your character in **Animations**. Pick an emotion or activity. Walking cycles left and right. Classic mascots can squeeze and pop with Compacting. Star activities for the Mini-Office menu.
 - **Dress up** with an accessory and click any color to change it. Edits last until you reset or reload.
-- **Share** a short link that restores the character, accessory, colors and animation. Everything lives in the URL, for example `/deepseek?a=s`.
+- **Share** a short link that restores the character, accessory, colors and animation. For example, try `/deepseek?a=s`.
 - **Play in Mini-Office** to walk your character around with WASD, arrow keys, a tap or the on-screen joystick. Press E at the desk or couch.
 - **Export** a ZIP or a codebase prompt for one character, or collect several in a pack. A ZIP has the applicable license notices and a folder per sprite with frames in `sprite.json`, a horizontal PNG strip of the selected animation, playback order and timing in `animation.json`, and the chosen frame at 1×, 4× and 8×. Accessories are drawn into every frame and included as `accessory.json`.
+
+### Pixel bubbles
+
+In **Animations**, select Speech or Thought and type a message to show it above the sprite in Studio and Mini-Office. Off clears it. Thinking shows a thought bubble with your text or `...` by default. Messages stay out of shared URLs.
+
+Download ZIP includes [bubble.ts](web/src/bubble.ts), a dependency-free Canvas renderer, and [Bubble.tsx](web/src/Bubble.tsx), its React wrapper. Copy Codebase Prompt includes both sources too. When active, the message is saved separately as `bubble.json` in the sprite folder so you can change it without redrawing the sprite sheet.
+
+```tsx
+import { Bubble } from "./Bubble.tsx";
+import { drawBubble } from "./bubble.ts";
+
+// Render above your sprite in React
+<Bubble kind="speech" text={agent.status} dark={false} />
+
+// Or draw on a canvas with the pointer at the character's head
+drawBubble(ctx, { kind: "thought", text: agent.status }, x, headY - 3);
+```
+
+Text wraps at 142 native pixels by default. Set the React `maxWidth` and integer `scale` props to fit your layout. Canvas accepts optional `dark` and `maxWidth` arguments after the coordinates.
 
 ### Links
 
 | Path | Opens |
 |:--|:--|
 | `/`, `/classic`, `/pastel`, `/all` | Gallery, by pack |
+| `/docs`, `/docs/contributing`, `/docs/credits`, `/docs/license` | Repository documentation |
 | `/<spriteId>` | Studio |
 | `/<spriteId>/animations`, `/accessories`, `/colors`, `/export`, `/variant` | Studio on that tab |
 | `/<spriteId>/play` | Mini-Office |

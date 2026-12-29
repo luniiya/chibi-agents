@@ -255,6 +255,42 @@ export function Inspector({
       };
       return (
         <>
+          <Card title="Bubble">
+            <Pills
+              className="fill"
+              label="Bubble type"
+              options={
+                [
+                  ["off", "Off"],
+                  ["speech", "Speech"],
+                  ["thought", "Thought"],
+                ] as const
+              }
+              value={item.bubble?.kind ?? "off"}
+              onPick={(kind) =>
+                onChange({
+                  bubble:
+                    kind === "off"
+                      ? undefined
+                      : { kind, text: item.bubble?.text ?? "" },
+                })
+              }
+            />
+            {item.bubble && (
+              <input
+                className="bubble-input"
+                aria-label="Bubble message"
+                placeholder="Compacting..."
+                maxLength={54}
+                value={item.bubble.text}
+                onChange={(e) =>
+                  onChange({
+                    bubble: { kind: item.bubble!.kind, text: e.target.value },
+                  })
+                }
+              />
+            )}
+          </Card>
           <Card title="Emotions" aside={<small>{emotions.length}</small>}>
             <ClipTiles
               {...tiles}
