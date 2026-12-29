@@ -1,6 +1,6 @@
 # Chibi Agents
 
-**An open-source pixel-art sprite library for AI agents.** 16 sprites, 320 animations, 6 accessories. Each of the 6 Classic Mascots and 10 Pastel Chibis has 20 expressive animations. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
+**An open-source pixel-art sprite library for AI agents.** 23 sprites, 460 animations, 6 accessories. Each of the 13 Classic sprites and 10 Pastel Chibis has 20 expressive animations. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
 
 [Run the demo](#run-the-demo) · [Pastel Chibis](#pastel-chibis) · [Classic Mascots](#classic-mascots) · [Contribute a sprite](CONTRIBUTING.md) · [Licenses](#license)
 
@@ -81,6 +81,13 @@ Use the [manifest](agents/index.json) to discover all frame names. Each preview 
 | [<img src="agents/opencode-classic/preview.png" width="48" alt="OpenCode Classic">](agents/opencode-classic/1x.png) | **OpenCode Classic** | classic | 16×16 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/opencode-classic/sprite.json) |
 | [<img src="agents/grok-classic/preview.png" width="48" alt="Grok Classic">](agents/grok-classic/1x.png) | **Grok Classic** | classic | 16×16 | Idle, work, sleep, walk | [sprite.json](agents/grok-classic/sprite.json) |
 | [<img src="agents/qwen-classic/preview.png" width="48" alt="Qwen Classic">](agents/qwen-classic/1x.png) | **Qwen Classic** | classic | 32×40 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/qwen-classic/sprite.json) |
+| [<img src="agents/qwen-classic-hoodie/preview.png" width="48" alt="Qwen Classic · Purple Hoodie">](agents/qwen-classic-hoodie/1x.png) | **Qwen Classic · Purple Hoodie** | classic | 32×40 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/qwen-classic-hoodie/sprite.json) |
+| [<img src="agents/qwen-classic-natural/preview.png" width="48" alt="Qwen Classic · Natural">](agents/qwen-classic-natural/1x.png) | **Qwen Classic · Natural** | classic | 32×40 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/qwen-classic-natural/sprite.json) |
+| [<img src="agents/qwen-classic-boss/preview.png" width="48" alt="Qwen Classic · Boss Suit">](agents/qwen-classic-boss/1x.png) | **Qwen Classic · Boss Suit** | classic | 32×40 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/qwen-classic-boss/sprite.json) |
+| [<img src="agents/qwen-classic-coder/preview.png" width="48" alt="Qwen Classic · Coder">](agents/qwen-classic-coder/1x.png) | **Qwen Classic · Coder** | classic | 32×40 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/qwen-classic-coder/sprite.json) |
+| [<img src="agents/qwen-classic-sailor/preview.png" width="48" alt="Qwen Classic · Sailor">](agents/qwen-classic-sailor/1x.png) | **Qwen Classic · Sailor** | classic | 32×40 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/qwen-classic-sailor/sprite.json) |
+| [<img src="agents/qwen-classic-yukata/preview.png" width="48" alt="Qwen Classic · Yukata">](agents/qwen-classic-yukata/1x.png) | **Qwen Classic · Yukata** | classic | 32×40 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/qwen-classic-yukata/sprite.json) |
+| [<img src="agents/qwen-classic-winter/preview.png" width="48" alt="Qwen Classic · Winter">](agents/qwen-classic-winter/1x.png) | **Qwen Classic · Winter** | classic | 32×40 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/qwen-classic-winter/sprite.json) |
 
 ### Accessories
 
@@ -92,7 +99,7 @@ Copy a matching `sprite.json` into `agents/<your-agent>/`, change its metadata, 
 
 ## Credits
 
-Qwen Classic adapts the capybara from [tungsten-w/clawd-office](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js) at commit `ada8592`. This is unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.
+Qwen Classic and its seven outfit variants adapt the capybara from [tungsten-w/clawd-office](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js) at commit `ada8592`. This is unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.
 
 The Studio activities were inspired by [KebeliSamet0/clawd](https://github.com/KebeliSamet0/clawd) (MIT License). See [CREDITS.md](CREDITS.md) for attribution and license text.
 

@@ -22,8 +22,8 @@ export const spriteSchema = z
       z.array(z.string()),
     ),
   })
-  .superRefine(({ id, category, size, frames, palette, license }, ctx) => {
-    const capybara = id === "qwen-classic";
+  .superRefine(({ family, category, size, frames, palette, license }, ctx) => {
+    const capybara = family === "qwen" && category === "classic";
     if (license !== (capybara ? "CC-BY-NC-SA-4.0" : "MIT"))
       fail("Incorrect sprite license");
     const [w, h] = capybara
