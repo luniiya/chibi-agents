@@ -53,6 +53,11 @@
   letter-spacing: -0.045em;
   line-height: 1.2;
 }
+.docs article hr {
+  margin: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
 .docs article h2,
 .docs article h3 {
   margin: 2em 0 0.6em;

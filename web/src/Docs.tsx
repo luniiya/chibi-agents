@@ -10,6 +10,7 @@ import readme from "../../README.md?raw";
 import contributing from "../../CONTRIBUTING.md?raw";
 import credits from "../../CREDITS.md?raw";
 import license from "../../LICENSE?raw";
+import banner from "../../assets/logo-banner.svg";
 import classic from "../../assets/showcase-classic.png";
 import pastel from "../../assets/showcase-pastel.png";
 import "./docs.css";
@@ -35,7 +36,7 @@ function resolve(url: string) {
     return url;
   if (url === "assets/showcase-classic.png") return classic;
   if (url === "assets/showcase-pastel.png") return pastel;
-  if (url === "web/public/logo.svg") return "/logo.svg";
+  if (url === "assets/logo-banner.svg") return banner;
   if (url.startsWith("docs/screenshots/")) return screenshots["../../" + url];
   if (url.startsWith("agents/")) return "/" + url;
   return (

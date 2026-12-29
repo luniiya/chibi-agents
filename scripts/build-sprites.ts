@@ -49,23 +49,21 @@ writeFileSync("assets/showcase-pastel.png", hero);
 mkdirSync("web/public", { recursive: true });
 writeFileSync("web/public/showcase-pastel.png", hero);
 {
-  const group = sprites.filter((s) => s.category === "classic");
-  const cols = 6;
+  const group = ["claude", "codex", "gemini", "grok", "opencode", "qwen"].map(
+    (id) => sprites.find((s) => s.id === id + "-classic")!,
+  );
   const cell = 150;
-  const width = cols * cell,
-    height = Math.ceil(group.length / cols) * cell;
-  const banner = new PNG({ width, height });
-  for (let i = 0; i < width * height; i++)
+  const width = group.length * cell;
+  const banner = new PNG({ width, height: cell });
+  for (let i = 0; i < width * cell; i++)
     banner.data.writeUInt32BE(
-      Math.floor(i / width) % cell >= cell - 30 ? 0x342e50ff : 0xf6f2ffff,
+      i >= width * (cell - 30) ? 0x342e50ff : 0xf6f2ffff,
       i * 4,
     );
   group.forEach((s, i) => {
     const p = png(s, 96 / s.size.width);
-    const count = Math.min(cols, group.length - Math.floor(i / cols) * cols);
-    const left =
-      (width - count * cell) / 2 + (i % cols) * cell + (cell - p.width) / 2;
-    const top = (Math.floor(i / cols) + 1) * cell - 18 - p.height;
+    const left = i * cell + (cell - p.width) / 2;
+    const top = cell - 18 - p.height;
     for (let y = 0; y < p.height; y++)
       for (let x = 0; x < p.width; x++) {
         const offset = 4 * (y * p.width + x);
@@ -77,6 +75,28 @@ writeFileSync("web/public/showcase-pastel.png", hero);
       }
   });
   save("assets/showcase-classic.png", banner);
+
+  // Keep the README lockup self-contained when served through GitHub.
+  function buddy(sprite: Sprite, x: number, y: number, angle: number) {
+    const data = PNG.sync.write(png(sprite, 1)).toString("base64");
+    return `<image width="48" height="48" transform="translate(${x} ${y}) rotate(${angle} 24 24)" href="data:image/png;base64,${data}"/>`;
+  }
+  const [pip, codex, gemini] = group;
+  writeFileSync(
+    "assets/logo-banner.svg",
+    `<svg xmlns="http://www.w3.org/2000/svg" width="374" height="96" viewBox="0 0 374 96">
+  <style>
+    image { image-rendering: pixelated }
+    text { fill: #18181b; font: bold 36px system-ui, sans-serif; letter-spacing: -1px }
+    @media (prefers-color-scheme: dark) { text { fill: #fafafa } }
+  </style>
+  ${buddy(pip, 2, 27, -10)}
+  ${buddy(gemini, 82, 27, 10)}
+  ${buddy(codex, 42, 19, 0)}
+  <text x="150" y="60" textLength="220" lengthAdjust="spacingAndGlyphs">chibi-agents</text>
+</svg>
+`,
+  );
 }
 rmSync("web/public/agents", { recursive: true, force: true });
 cpSync("agents", "web/public/agents", { recursive: true });

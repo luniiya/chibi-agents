@@ -1,6 +1,10 @@
+<p align="center">
+  <img src="assets/logo-banner.svg" width="374" alt="chibi-agents">
+</p>
+
+---
+
 <div align="center">
-  <img src="web/public/logo.svg" width="96" alt="Chibi Agents logo">
-  <h1>Chibi Agents</h1>
   <p>Pixel art for AI agents. Give yours a desk, a silly hat and something to do while the tests run.</p>
   <p>
     <strong><a href="https://chibi.luniiya.me">Open Chibi Agents</a></strong> ·
@@ -9,7 +13,7 @@
   </p>
 </div>
 
-![The Classic AI agent mascot lineup: Claude Pip, Codex, Gemini, OpenCode, Grok and Qwen](assets/showcase-classic.png)
+![The Classic AI agent mascot lineup: Claude Pip, Codex, Gemini, Grok, OpenCode and Qwen](assets/showcase-classic.png)
 
 ## Classic Mascots
 
