@@ -9,6 +9,11 @@ export type Animation = {
   frames: string[];
   /** Frame index per tick, so blinks stay short and idles stay calm. */
   sequence: number[];
+  /**
+   * A state loops until something else is picked. An animation plays once,
+   * as an event, then hands back to whatever state came before it.
+   */
+  loop: boolean;
   /** Drawn mirrored because the sprite has no native frames for it. */
   flip?: boolean;
 };
@@ -156,6 +161,7 @@ export function animationsOf(sprite: Sprite): Animation[] {
     label: labelOf(id),
     frames,
     sequence: sequenceOf(id, frames.length),
+    loop: true,
   }));
   const left = groups.get("walk_left");
   if (left && !groups.has("walk_right"))
@@ -164,6 +170,7 @@ export function animationsOf(sprite: Sprite): Animation[] {
       label: "Walk →",
       frames: left,
       sequence: sequenceOf("walk_right", left.length),
+      loop: true,
       flip: true,
     });
   return list.sort((a, b) => rank(a.id) - rank(b.id));
@@ -193,11 +200,26 @@ export function allFrames(sprite: Sprite): Animation {
     label: "All Frames",
     frames,
     sequence: sequenceOf("all", frames.length),
+    loop: true,
   };
 }
 
 export const frameAt = (a: Animation, tick: number) =>
   a.frames[a.sequence[tick % a.sequence.length]];
+
+/** Ticks a one-shot rests on its first frame before a preview plays it again. */
+export const replayRest = 6;
+/** Ticks of one pass in a preview: the clip, plus the rest for a one-shot. */
+export const passOf = (a: Animation) =>
+  a.sequence.length + (a.loop ? 0 : replayRest);
+/**
+ * Previews loop everything, so a one-shot rests between passes. That way
+ * each pass reads as one event, the way the Mini-Office plays it.
+ */
+export function replayFrameAt(a: Animation, tick: number) {
+  const i = tick % passOf(a);
+  return a.frames[a.sequence[i < a.sequence.length ? i : 0]];
+}
 
 export type Facing = "down" | "left" | "right" | "up";
 

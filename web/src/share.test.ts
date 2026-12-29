@@ -60,7 +60,7 @@ test("every accessory takes one letter", () => {
     return path;
   });
   expect(paths).toEqual(
-    [..."stgbehxwp"].map((letter) => "/deepseek?a=" + letter),
+    [..."stgbehxwpj"].map((letter) => "/deepseek?a=" + letter),
   );
 });
 

@@ -151,7 +151,8 @@ const pip: Face = {
     happy: [[3, 6, "..B....B../.B.B..B.B./11......11"]],
     shy: [[3, 6, "...B....B./...B....B./111....111"]],
     wink: [[3, 6, "..B......./..B...BBB./.........."]],
-    sleepy: [[3, 6, ".CCC..CCC./..B....B.."]],
+    // Heavy lids over half-open eyes, with tired lines under them.
+    sleepy: [[3, 7, ".BBB..BBB./..B....B../.CC....CC."]],
     surprised: [
       [3, 5, ".BB....BB./.3B....3B./.BB....BB./........../....BB...."],
     ],
@@ -164,7 +165,7 @@ const pip: Face = {
     happy: [[3, 8, "111....111"]],
     shy: [[3, 6, "...A....A./..BB...BB."]],
     wink: [[3, 6, "..B....B../..B...ABA."]],
-    sleepy: [[3, 6, ".AAA..AAA./.BBB..BBB."]],
+    sleepy: [[3, 7, ".AAA..AAA./.BBB..BBB."]],
     surprised: [[3, 5, ".AA....AA./.AA....AA."]],
     annoyed: [[3, 6, ".AA....AA./.BBB..BBB."]],
     sad: [[3, 6, "..AA..AA../.BBB..BBB."]],

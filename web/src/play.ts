@@ -23,9 +23,21 @@ export type State = Point & {
   seat: SpotId | null;
   hop: { from: Point; to: Point; t: number } | null;
   gesture: { kind: Gesture; t: number } | null;
-  /** An animation or emotion that loops until the character moves on. */
-  activity: { id: string; t: number } | null;
+  /**
+   * A state loops until the character moves on. An animation has a length,
+   * plays once and then hands back to the state it interrupted, if any.
+   */
+  activity: Activity | null;
   target: (Point & { spot?: SpotId }) | null;
+};
+
+export type Activity = {
+  id: string;
+  t: number;
+  /** Seconds a one-shot lasts. States have none and loop. */
+  length?: number;
+  /** The state to go back to once a one-shot is over. */
+  then?: Activity | null;
 };
 
 const SPEED = 64;
@@ -129,15 +141,29 @@ export function gesture(s: State, room: Room, kind: Gesture): State {
   };
 }
 
-/** Performs an activity on the spot, getting up first. Idle just stops. */
-export function perform(s: State, room: Room, id: string): State {
+/**
+ * Performs an activity on the spot, getting up first. Idle just stops.
+ * Give a one-shot its length in seconds, so it ends on its own.
+ */
+export function perform(
+  s: State,
+  room: Room,
+  id: string,
+  length?: number,
+): State {
+  const resting = s.activity?.length ? s.activity.then : s.activity;
   return {
     ...stand(s, room),
     moving: false,
     target: null,
     facing: "down",
     gesture: null,
-    activity: id === "idle" ? null : { id, t: 0 },
+    activity:
+      id === "idle"
+        ? null
+        : length
+          ? { id, t: 0, length, then: s.seat ? null : (resting ?? null) }
+          : { id, t: 0 },
   };
 }
 
@@ -200,8 +226,13 @@ export function step(s: State, room: Room, input: Point, dt: number): State {
     const t = s.gesture.t + dt / GESTURE_SECONDS;
     return { ...s, gesture: t < 1 ? { ...s.gesture, t } : null };
   }
-  if (s.activity && !steering)
-    return { ...s, activity: { ...s.activity, t: s.activity.t + dt } };
+  if (s.activity && !steering) {
+    const t = s.activity.t + dt;
+    const { length, then = null } = s.activity;
+    // A one-shot is over, so the state it interrupted carries on.
+    if (length && t >= length) return { ...s, activity: then };
+    return { ...s, activity: { ...s.activity, t } };
+  }
   const target = steering ? null : s.target;
   const dx = target ? target.x - s.x : input.x;
   const dy = target ? target.y - s.y : input.y;

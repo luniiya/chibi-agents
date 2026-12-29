@@ -466,13 +466,27 @@ const faceRows: Record<number, { mouth: number; ear: number }> = {
 export function headOf({ frames, size }: Sprite) {
   const { mouth, ear } = faceRows[size.height];
   const row = frames.idle[ear];
+  const left = row.search(/[^.]/);
+  // Little arms poke out past the head on a 16 pixel body, like Pip's nubs.
+  const nub =
+    size.width === 16
+      ? frames.idle.findIndex(
+          (r, y) =>
+            y > ear &&
+            y <= mouth + 1 &&
+            /[^.]/.test(r) &&
+            r.search(/[^.]/) < left,
+        )
+      : -1;
   return {
     mouth,
     ear,
     top: frames.idle.findIndex((r) => /[^.]/.test(r)),
-    left: row.search(/[^.]/),
+    left,
     /** The first column past the head. */
     right: row.replace(/\.+$/, "").length,
+    /** The first row of the arms, when they stick out at the sides. */
+    nub: nub < 0 ? undefined : nub,
   };
 }
 

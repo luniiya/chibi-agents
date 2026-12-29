@@ -36,6 +36,7 @@ const accessoryCodes: Record<string, string> = {
   santa_hat: "x",
   witch_hat: "w",
   propeller_cap: "p",
+  pants_belt: "j",
 };
 // Animation and motion letters must not overlap.
 const animCodes: Record<string, string> = {

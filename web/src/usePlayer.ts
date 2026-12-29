@@ -4,7 +4,8 @@ import {
   allFrames,
   animationsOf,
   baseOf,
-  frameAt,
+  passOf,
+  replayFrameAt,
   type Animation,
 } from "./library";
 import { reducedMotion } from "./motion";
@@ -79,7 +80,7 @@ export function usePlayer(
   }, [playing, enabled]);
 
   // Auto walks through every animation, two loops each.
-  const loops = Math.floor(tick / anim.sequence.length);
+  const loops = Math.floor(tick / passOf(anim));
   useEffect(() => {
     if (!auto || !playing || loops < 2) return;
     const list = animations;
@@ -89,7 +90,7 @@ export function usePlayer(
     setTick(0);
   }, [auto, playing, loops, animations, anim, sprite.id]);
 
-  const shown = playing ? frameAt(anim, tick) : pose;
+  const shown = playing ? replayFrameAt(anim, tick) : pose;
   // Reduced motion pauses everything, which is not a frame someone picked.
   const held = !playing && !(reducedMotion() && pose === anim.frames[0]);
   const view: View = {

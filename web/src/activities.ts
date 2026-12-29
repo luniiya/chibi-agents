@@ -8,28 +8,39 @@ import { headOf, latte, lift, phones, sandwich, wrench } from "./handheld";
 
 export const tickMs = 150;
 const blink = [...Array(17).fill(0), 1];
-function clip(id: string, count: number, label = id, sequence?: number[]) {
+function clip(
+  id: string,
+  count: number,
+  label = id,
+  { sequence, loop = true }: { sequence?: number[]; loop?: boolean } = {},
+): Animation {
   const frames = Array.from({ length: count }, (_, i) => id + (i + 1));
   return {
     id,
     label: label[0].toUpperCase() + label.slice(1),
     frames,
     sequence: sequence ?? frames.map((_, i) => i),
+    loop,
   };
 }
+/** Events: they play once, then hand back to the state before them. */
+const once = { loop: false };
 /** Faces are held still. Only a blink, a blush or a wink ever changes. */
 const pace: Record<string, number[]> = {
   happy: [...Array(9).fill(0), ...Array(9).fill(1)],
   wink: [...Array(12).fill(0), ...Array(6).fill(1)],
+  // Heavy lids that droop shut for a moment, like nodding off.
+  sleepy: [...Array(13).fill(0), ...Array(5).fill(1)],
 };
 const idle: Animation = {
   id: "idle",
   label: "Idle",
   frames: ["idle", "idle2"],
   sequence: blink,
+  loop: true,
 };
 const faces: Animation[] = emotions.map((id) =>
-  clip(id, 2, id, pace[id] ?? blink),
+  clip(id, 2, id, { sequence: pace[id] ?? blink }),
 );
 // Slow pressure, a three-tick hold, then a quick overshoot and settle.
 const squeeze = [
@@ -48,7 +59,7 @@ const squeeze = [
   [1, 1],
   [1, 1],
 ];
-const compact: Animation = clip("compacting", squeeze.length);
+const compact: Animation = clip("compacting", squeeze.length, undefined, once);
 const moves: Animation[] = [
   idle,
   clip("working", 8),
@@ -56,13 +67,15 @@ const moves: Animation[] = [
   clip("ultrathink", 16),
   clip("sleeping", 16),
   // Confetti needs time to rise and flutter down.
-  clip("celebrate", 20),
+  clip("celebrate", 20, undefined, once),
   clip("walking", 16),
   clip("eating", 24),
   clip("assembling", 16),
   clip("sipping", 24, "Coffee Break"),
   clip("beats", 16),
-  ...officeIds.map((id) => clip(id, office[id].frames, office[id].label)),
+  ...officeIds.map((id) =>
+    clip(id, office[id].frames, office[id].label, { loop: office[id].loop }),
+  ),
 ];
 /** One move of their own, for sprites whose body has something to show off. */
 const signatures: Record<string, Animation> = {
@@ -70,10 +83,16 @@ const signatures: Record<string, Animation> = {
     id: "tail_wag",
     label: "Tail Wag",
     frames: ["tail_wag", "tail_wag2"],
-    sequence: [0, 0, 1, 1],
+    // Three happy wags, then the tail settles.
+    sequence: [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0],
+    loop: false,
   },
-  "gemini-classic": clip("butterfly", 16),
-  "claude-classic": clip("wizard", 8),
+  "gemini-classic": clip("butterfly", 16, undefined, once),
+  // The hat stays on through two showers of sparkles.
+  "claude-classic": clip("wizard", 8, undefined, {
+    ...once,
+    sequence: [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7],
+  }),
 };
 
 /** Neutral is the idle animation under another name. */
@@ -84,6 +103,12 @@ export const activitiesFor = (sprite: Sprite) => [
   ...(sprite.category === "classic" ? [compact] : []),
   ...(signatures[sprite.id] ? [signatures[sprite.id]] : []),
 ];
+/** Activities that loop until something else is picked, emotions aside. */
+export const statesFor = (sprite: Sprite) =>
+  activitiesFor(sprite).filter((a) => a.loop);
+/** Activities that happen once, like a wave, a slam or a deploy. */
+export const oneShotsFor = (sprite: Sprite) =>
+  activitiesFor(sprite).filter((a) => !a.loop);
 /** Everything a sprite can do in Studio, each animation once. */
 export const clipsFor = (sprite: Sprite) => [
   ...new Set([...emotionsFor(sprite), ...activitiesFor(sprite)]),

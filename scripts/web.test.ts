@@ -7,6 +7,7 @@ import {
   confettiAt,
   confettiBits,
   emotionsFor,
+  oneShotsFor,
   renderClip,
   sceneDrop,
   tickMs,
@@ -49,7 +50,10 @@ import {
   frameAt,
   groupAgents,
   matchesAgent,
+  passOf,
   previewFor,
+  replayFrameAt,
+  replayRest,
   filters,
   outfitLabel,
   variantGroups,
@@ -276,6 +280,7 @@ test("accessories fit every sprite, frame and direction", () => {
     "santa_hat",
     "witch_hat",
     "propeller_cap",
+    "pants_belt",
   ]);
   for (const s of sprites)
     for (const a of accessories) {
@@ -541,6 +546,27 @@ describe("playground", () => {
     ])
       expect(next.activity).toBeNull();
   });
+  test("a one-shot plays once, then hands back to the state it interrupted", () => {
+    const once = (id: string) => {
+      const a = activities.find((a) => a.id === id)!;
+      return (a.sequence.length * tickMs) / 1000;
+    };
+    const length = once("approved");
+    let s = run(perform(spawn(room), room, "reading"), 1);
+    s = perform(s, room, "approved", length);
+    expect(run(s, length - 0.1).activity?.id).toBe("approved");
+    const after = run(s, length + 0.1).activity!;
+    expect(after.id).toBe("reading");
+    expect(after.t).toBeGreaterThan(0.9);
+    // A one-shot after another still goes back to the same state.
+    const twice = perform(run(s, 0.3), room, "hello", once("hello"));
+    expect(run(twice, once("hello") + 0.1).activity?.id).toBe("reading");
+    // Without a state before it, it ends at idle.
+    const alone = perform(spawn(room), room, "celebrate", once("celebrate"));
+    expect(run(alone, once("celebrate") + 0.1).activity).toBeNull();
+    // Walking off ends it early, like any activity.
+    expect(step(s, room, { x: 1, y: 0 }, 0.016).activity).toBeNull();
+  });
   test("performing from a seat gets up first", () => {
     const seated = run(useSpot(spawn(room), room, "couch"), 5);
     const up = run(perform(seated, room, "celebrate"), 1);
@@ -757,6 +783,7 @@ test("ZIP strip and prompt use the same dressed animation as the player", async 
     tickMs,
     frames: anim.frames,
     sequence: anim.sequence,
+    loop: false,
   });
   expect(promptFor([item])).toContain(read("animation.json"));
   expect(promptFor([item])).toContain(JSON.stringify(clip));
@@ -1095,6 +1122,74 @@ test("Bubble wraps words, splits long tokens and supplies a live Thinking messag
     text: item.bubble.text,
   });
   expect(promptFor([item])).toContain("<Bubble");
+});
+
+test("states loop and animations play once", () => {
+  const ids = (list: { id: string }[]) => list.map((a) => a.id).sort();
+  const once = [
+    "compacting",
+    "celebrate",
+    "hello",
+    "panicking",
+    "delegating",
+    "crashing",
+    "petted",
+    "stamping",
+    "slamming",
+    "fighting",
+    "fired",
+    "deploying",
+    "debugging",
+    "rubber_duck",
+    "approved",
+    "wizard",
+    "butterfly",
+    "tail_wag",
+  ];
+  expect(ids(activities.filter((a) => !a.loop))).toEqual([...once].sort());
+  for (const s of sprites) {
+    for (const a of emotionsFor(s)) expect(a.loop).toBe(true);
+    for (const a of animationsOf(s)) expect(a.loop).toBe(true);
+    expect(oneShotsFor(s).every((a) => once.includes(a.id))).toBe(true);
+    expect(clipsFor(s).every((a) => typeof a.loop === "boolean")).toBe(true);
+  }
+  // Seats are states, so they keep playing while the character sits.
+  for (const world of Object.values(spots))
+    for (const { clip } of Object.values(world))
+      expect(activities.find((a) => a.id === clip)?.loop).toBe(true);
+  // Previews rest on the first frame between passes of a one-shot.
+  const hello = activities.find((a) => a.id === "hello")!;
+  const n = hello.sequence.length;
+  expect(passOf(hello)).toBe(n + replayRest);
+  expect(replayFrameAt(hello, n - 1)).toBe(frameAt(hello, n - 1));
+  expect(replayFrameAt(hello, n)).toBe(hello.frames[hello.sequence[0]]);
+  expect(replayFrameAt(hello, n + replayRest)).toBe(frameAt(hello, 0));
+  const reading = activities.find((a) => a.id === "reading")!;
+  for (let t = 0; t < 40; t++)
+    expect(replayFrameAt(reading, t)).toBe(frameAt(reading, t));
+});
+
+test("pants and a belt sit below the face on every sprite", () => {
+  const pants = accessories.find((a) => a.id === "pants_belt")!;
+  expect(pants.layers).toHaveLength(0);
+  const belt = pants.palette[pants.waist!.belt];
+  for (const s of sprites) {
+    const worn = equip(s, pants);
+    const { mouth } = headOf(s);
+    for (const pose of ["idle", "walk", "walk_left", "walk_up"]) {
+      if (!s.frames[pose]) continue;
+      const rows = worn.frames[pose];
+      const leather = Object.keys(worn.palette).filter(
+        (k) => worn.palette[k] === belt && !s.palette[k],
+      );
+      const y = rows.findIndex((row) => leather.some((k) => row.includes(k)));
+      expect(y).toBeGreaterThan(mouth);
+      // Only the waist and legs change, never the head.
+      expect(rows.slice(0, mouth + 1)).toEqual(
+        s.frames[pose].slice(0, mouth + 1),
+      );
+    }
+  }
 });
 
 test("README counts match the Studio library", async () => {

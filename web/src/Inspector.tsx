@@ -25,7 +25,12 @@ import {
 } from "lucide-react";
 import type { Accessory, Sprite } from "../../scripts/schema";
 import { accessories, accessoryIcon } from "./accessories";
-import { activitiesFor, emotionsFor } from "./activities";
+import {
+  activitiesFor,
+  emotionsFor,
+  oneShotsFor,
+  statesFor,
+} from "./activities";
 import { Art, fit } from "./Art";
 import { maxFavorites } from "./favorites";
 import type { Choice } from "./export";
@@ -39,6 +44,7 @@ import {
   type Filter,
   filters,
   countLabels,
+  passOf,
 } from "./library";
 import { Burst, Pills } from "./motion";
 import { at, ClipTiles, Tile } from "./Tile";
@@ -155,6 +161,8 @@ export function Inspector({
 
   const emotions = useMemo(() => emotionsFor(sprite), [sprite]);
   const activities = useMemo(() => activitiesFor(sprite), [sprite]);
+  const states = useMemo(() => statesFor(sprite), [sprite]);
+  const oneShots = useMemo(() => oneShotsFor(sprite), [sprite]);
   const panels: Record<Tab, () => ReactNode> = {
     Agents: () => (
       <>
@@ -254,6 +262,21 @@ export function Inspector({
         onPick: (id: string) =>
           player.pickAnimation(player.animations.find((a) => a.id === id)!),
       };
+      const star = (id: string, label: string) => (
+        <button
+          className="star"
+          aria-label={`${label} in Mini-Office`}
+          title={
+            favorites.includes(id)
+              ? "Remove from Mini-Office"
+              : "Add to Mini-Office"
+          }
+          aria-pressed={favorites.includes(id)}
+          onClick={() => onFavorite(id)}
+        >
+          <Star />
+        </button>
+      );
       return (
         <>
           <Card title="Bubble">
@@ -292,46 +315,34 @@ export function Inspector({
               />
             )}
           </Card>
-          <Card title="Emotions" aside={<small>{emotions.length}</small>}>
+          <Card
+            title="States"
+            aside={<small>{emotions.length + states.length}</small>}
+          >
+            <h4 className="subhead">Emotions</h4>
             <ClipTiles
               {...tiles}
               anims={emotions}
               labels={{ idle: "Neutral" }}
               closeUp
             />
-          </Card>
-          <Card
-            title="Activities"
-            aside={
-              <small className="starred">
-                <Star />
-                {
-                  activities.filter((a) => favorites.includes(a.id)).length
-                } of {Math.min(maxFavorites, activities.length)} in Mini-Office
-              </small>
-            }
-          >
-            <ClipTiles
-              {...tiles}
-              anims={activities}
-              corner={(id, label) => (
-                <button
-                  className="star"
-                  aria-label={`${label} in Mini-Office`}
-                  title={
-                    favorites.includes(id)
-                      ? "Remove from Mini-Office"
-                      : "Add to Mini-Office"
-                  }
-                  aria-pressed={favorites.includes(id)}
-                  onClick={() => onFavorite(id)}
-                >
-                  <Star />
-                </button>
-              )}
-            />
+            <h4 className="subhead">Looping</h4>
+            <ClipTiles {...tiles} anims={states} corner={star} />
             <p className="note">
-              Starred activities show up in the Mini-Office menu.
+              A state loops until the character moves or does something else.
+            </p>
+          </Card>
+          <Card title="Animations" aside={<small>{oneShots.length}</small>}>
+            <ClipTiles {...tiles} anims={oneShots} corner={star} />
+            <p className="note">
+              Each plays once, then hands back to the state before it.
+            </p>
+            <p className="note starred">
+              <Star />
+              {
+                activities.filter((a) => favorites.includes(a.id)).length
+              } of {Math.min(maxFavorites, activities.length)} starred for the
+              Mini-Office menu
             </p>
           </Card>
         </>
@@ -581,7 +592,8 @@ export function Inspector({
 function Transport({ player }: { player: Player }) {
   const { anim, tick, seconds, playing } = player;
   const length = anim.sequence.length;
-  const step = (tick % length) + 1;
+  // A one-shot holds a full bar while it rests between passes.
+  const step = Math.min(length, (tick % passOf(anim)) + 1);
   return (
     <div className="transport">
       <button
@@ -601,6 +613,16 @@ function Transport({ player }: { player: Player }) {
       >
         <Repeat />
       </button>
+      <span
+        className={"kind" + (anim.loop ? "" : " once")}
+        title={
+          anim.loop
+            ? "Loops until something else is picked"
+            : "Plays once, then back to idle"
+        }
+      >
+        {anim.loop ? "State" : "One-shot"}
+      </span>
       <div className="progress">
         <i
           style={{

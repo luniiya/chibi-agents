@@ -35,6 +35,7 @@ export type Scene = {
     top: number;
     left: number;
     right: number;
+    nub?: number;
   };
   /** The middle column of the sprite, in its own pixels. */
   middle: number;
@@ -48,6 +49,8 @@ export type Scene = {
 type Office = {
   label?: string;
   frames: number;
+  /** False for events, which play once and then hand back to the state before. */
+  loop?: false;
   /** An expression, or eyes closed. Neutral when left out. */
   face?: Look | "closed";
   /** Offsets in cells and a flash of red. Every loop starts at rest. */
@@ -267,6 +270,7 @@ export const office: Record<string, Office> = {
   // Gestures
   hello: {
     frames: 16,
+    loop: false,
     face: "happy",
     behind: (s) => {
       if (s.i % 16 > 2) say(s, "HI!", 6, Math.max(0, s.top - 2), "b");
@@ -280,6 +284,7 @@ export const office: Record<string, Office> = {
   panicking: {
     label: "Panic",
     frames: 16,
+    loop: false,
     face: "surprised",
     move: (i) => ({
       dx: [0, 2, 4, 5, 5, 4, 2, 0, 0, -2, -4, -5, -5, -4, -2, 0][i],
@@ -292,6 +297,7 @@ export const office: Record<string, Office> = {
   },
   delegating: {
     frames: 16,
+    loop: false,
     behind: (s) => {
       // Two small selves hop out of step, with a line of work to each.
       for (const [x, late] of [
@@ -309,6 +315,7 @@ export const office: Record<string, Office> = {
   crashing: {
     label: "Error",
     frames: 16,
+    loop: false,
     face: "surprised",
     move: (i) => ({ dx: i % 4 === 3 ? 1 : 0, red: i % 8 > 3 }),
     behind: (s) => {
@@ -328,6 +335,7 @@ export const office: Record<string, Office> = {
   petted: {
     label: "Head Pat",
     frames: 16,
+    loop: false,
     face: "happy",
     move: (i) => ({ rise: [0, 1, 2, 1, 0, 1, 2, 1][i] ?? 0 }),
     behind: (s) => rise(s, ["r.r/rrr/.r.", "p.p/ppp/.p.", "r.r/rrr/.r."]),
@@ -392,6 +400,7 @@ export const office: Record<string, Office> = {
   },
   stamping: {
     frames: 16,
+    loop: false,
     face: "annoyed",
     front: (s) => {
       // Up, up, then down on the form.
@@ -405,6 +414,7 @@ export const office: Record<string, Office> = {
   slamming: {
     label: "Table Slam",
     frames: 16,
+    loop: false,
     face: "annoyed",
     move: (i) => ({ rise: [0, 0, 2, 4, 4, 0, 0, 0][i % 8] }),
     behind: (s) => {
@@ -431,6 +441,7 @@ export const office: Record<string, Office> = {
   fighting: {
     label: "Boxing",
     frames: 16,
+    loop: false,
     face: "annoyed",
     move: (i) => ({ dx: [0, 0, 1, 1, 0, 0, -1, -1][i % 8] }),
     behind: (s) => {
@@ -445,14 +456,18 @@ export const office: Record<string, Office> = {
       const beat = s.i % 8;
       const jab = beat === 2 || beat === 3 ? 1 : beat > 5 ? -1 : 0;
       const w = 5 * s.unit;
-      const y = s.head.mouth + s.unit;
-      s.prop(glove[2], s.middle + (jab > 0 ? 9 : 3) * s.unit, y);
-      s.prop(glove[3], s.middle - (jab < 0 ? 9 : 3) * s.unit - w, y);
+      // Gloves go on the ends of little side arms, and stay on them for a jab.
+      const { nub } = s.head;
+      const y = nub ?? s.head.mouth + s.unit;
+      const reach = nub === undefined ? 9 : 6;
+      s.prop(glove[2], s.middle + (jab > 0 ? reach : 3) * s.unit, y);
+      s.prop(glove[3], s.middle - (jab < 0 ? reach : 3) * s.unit - w, y);
     },
   },
   fired: {
     label: "Fired",
     frames: 16,
+    loop: false,
     face: "sad",
     move: (i) => ({ rise: i % 8 === 4 ? 1 : 0 }),
     behind: (s) => {
@@ -499,6 +514,7 @@ export const office: Record<string, Office> = {
   deploying: {
     label: "Deploy",
     frames: 16,
+    loop: false,
     face: "happy",
     behind: (s) => {
       // Sits on its pad, then leaves through the top of the canvas.
@@ -513,6 +529,7 @@ export const office: Record<string, Office> = {
   debugging: {
     label: "A Bug!",
     frames: 16,
+    loop: false,
     face: "surprised",
     move: (i) => ({ rise: i === 8 || i === 9 ? 2 : i === 10 ? 1 : 0 }),
     behind: (s) => {
@@ -526,6 +543,7 @@ export const office: Record<string, Office> = {
   rubber_duck: {
     label: "Rubber Duck",
     frames: 16,
+    loop: false,
     behind: (s) => {
       const nod = s.i % 8 < 4 ? 0 : 1;
       s.stamp(27, 22 + nod, "..yyy./..yky./ooyyy.");
@@ -538,6 +556,7 @@ export const office: Record<string, Office> = {
   approved: {
     label: "LGTM",
     frames: 16,
+    loop: false,
     face: "wink",
     behind: (s) => {
       const pop = Math.min(3, s.i);

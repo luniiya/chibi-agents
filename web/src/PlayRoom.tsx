@@ -270,7 +270,11 @@ export function PlayRoom({
       canvasRef.current?.focus({ preventScroll: true });
     },
     perform(id) {
-      act((s, room) => perform(s, room, id));
+      // An animation plays once, a state loops until something else.
+      const anim = activitiesFor(plain).find((a) => a.id === id);
+      const once =
+        anim && !anim.loop ? (anim.sequence.length * tickMs) / 1000 : undefined;
+      act((s, room) => perform(s, room, id, once));
       canvasRef.current?.focus({ preventScroll: true });
     },
     performing() {

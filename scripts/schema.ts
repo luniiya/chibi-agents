@@ -83,6 +83,24 @@ const inks = z.record(
   z.string().regex(/^[!-~]$/),
   z.string().regex(/^#[\da-f]{6}$/i),
 );
+const ink = z.string().regex(/^[!-~]$/);
+/**
+ * Clothes for the lower body. They recolor the sprite's own pixels from the
+ * waist down, so they follow every body shape, pose and step.
+ */
+const waistSchema = z.strictObject({
+  /** The belt, and the buckle on its front. */
+  belt: ink,
+  buckle: ink,
+  /** Its shaded edge on fine sprites. */
+  buckleShade: ink,
+  /** Highlight, cloth and shadow of the pants. */
+  pants: z.tuple([ink, ink, ink]),
+  /** The same in a darker cloth, for bodies already close to the first. */
+  darkPants: z.tuple([ink, ink, ink]),
+  /** How it looks on its own, in the Wear tab. */
+  icon: z.array(z.string().min(1)).min(1),
+});
 const accessorySchema = z
   .strictObject({
     id: z.string().regex(/^[a-z]+(_[a-z]+)*$/),
@@ -90,13 +108,31 @@ const accessorySchema = z
     palette: inks,
     /** Replaces the palette on characters with dark or busy eyes. */
     brightPalette: inks.optional(),
-    layers: z.array(layerSchema).min(1),
+    layers: z.array(layerSchema),
+    waist: waistSchema.optional(),
   })
-  .superRefine(({ layers, palette }, ctx) => {
+  .superRefine(({ layers, palette, waist }, ctx) => {
+    const missing = (k: string) =>
+      k !== "." &&
+      !Object.hasOwn(palette, k) &&
+      ctx.addIssue({ code: "custom", message: "Missing color " + k });
+    if (!layers.length && !waist)
+      ctx.addIssue({ code: "custom", message: "Nothing to wear" });
     for (const { rows, alt = [], cycle = [] } of layers)
       for (const k of new Set([...rows, ...alt, ...cycle.flat()].join("")))
-        if (k !== "." && !Object.hasOwn(palette, k))
-          ctx.addIssue({ code: "custom", message: "Missing color " + k });
+        missing(k);
+    if (waist) {
+      const { icon, pants, darkPants, belt, buckle, buckleShade } = waist;
+      for (const k of new Set([
+        ...icon.join(""),
+        ...pants,
+        ...darkPants,
+        belt,
+        buckle,
+        buckleShade,
+      ]))
+        missing(k);
+    }
   });
 /** Coordinates are on a 16px grid, relative to the first row of the head. */
 export const accessoriesSchema = z.strictObject({

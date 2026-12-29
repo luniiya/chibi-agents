@@ -295,6 +295,41 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pants_belt",
+      "name": "Pants + Belt",
+      "palette": {
+        "K": "#1f2747",
+        "N": "#5a3622",
+        "Y": "#f7c94b",
+        "y": "#c58a2a",
+        "L": "#7ea2e6",
+        "D": "#4a6fc4",
+        "d": "#30498e",
+        "l": "#8b8f9e",
+        "C": "#5a5e6d",
+        "c": "#3b3e49"
+      },
+      "layers": [],
+      "waist": {
+        "belt": "N",
+        "buckle": "Y",
+        "buckleShade": "y",
+        "pants": ["L", "D", "d"],
+        "darkPants": ["l", "C", "c"],
+        "icon": [
+          "KKKKKKKKKK",
+          "KNNNYYNNNK",
+          "KKKKKKKKKK",
+          "KLDDDDDDdK",
+          "KLDDdKLDdK",
+          "KLDdKKLDdK",
+          "KLDdKKLDdK",
+          "KLDdKKLDdK",
+          "KKKKKKKKKK"
+        ]
+      }
     }
   ],
   "heads": {

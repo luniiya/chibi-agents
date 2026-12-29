@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import type { Accessory, Sprite } from "../../scripts/schema";
 import { renderClip } from "./activities";
 import { Art, fit } from "./Art";
-import { frameAt, type Animation } from "./library";
+import { replayFrameAt, type Animation } from "./library";
 
 export const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -88,9 +88,14 @@ export function ClipTiles({
             active={active === anim.id}
             onClick={() => onPick(anim.id)}
           >
+            {!anim.loop && (
+              <span className="once" title="Plays once, then back to idle">
+                Once
+              </span>
+            )}
             <Art
               sprite={clip}
-              pose={frameAt(anim, tick)}
+              pose={replayFrameAt(anim, tick)}
               scale={fit(sprite, closeUp ? 2 : 1)}
             />
           </Tile>
