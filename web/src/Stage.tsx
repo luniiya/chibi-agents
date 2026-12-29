@@ -1,3 +1,4 @@
+import { wordmark } from "./wordmark";
 import {
   useEffect,
   useLayoutEffect,
@@ -43,6 +44,10 @@ const GitHubMark = () => (
   </svg>
 );
 
+const lettering = wordmark.runs
+  .map(({ x, y, width }) => `M${x} ${y}h${width}v1h-${width}z`)
+  .join("");
+
 export function Brand() {
   return (
     <h1>
@@ -57,7 +62,17 @@ export function Brand() {
           />
         ))}
       </span>
-      chibi-agents
+      <svg
+        role="img"
+        aria-label="chibi-agents"
+        width={wordmark.width * 2}
+        height={wordmark.height * 2}
+        viewBox={`0 0 ${wordmark.width} ${wordmark.height}`}
+        fill="currentColor"
+        shapeRendering="crispEdges"
+      >
+        <path d={lettering} />
+      </svg>
     </h1>
   );
 }

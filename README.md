@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo-banner.svg" width="374" alt="chibi-agents">
+  <img src="assets/logo-banner.png" width="410" alt="chibi-agents">
 </p>
 
 ---

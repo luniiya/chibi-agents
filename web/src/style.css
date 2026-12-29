@@ -209,10 +209,6 @@ h1 {
   gap: 10px;
   height: 36px;
   margin-right: 8px;
-  font-size: 14px;
-  font-weight: 640;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
 }
 .buddies {
   display: flex;
@@ -669,12 +665,34 @@ input::placeholder {
     padding: 0 9px;
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 445px) {
+  .collection header,
   .collection header .bar {
     gap: 4px;
   }
+  .collection header h1 {
+    margin-right: 0;
+    gap: 6px;
+  }
+  .collection header .theme button {
+    width: 26px;
+  }
   .collection header .buddies img + img {
     margin-left: -14px;
+  }
+}
+@media (max-width: 393px) {
+  .collection header .buddies img {
+    width: 16px;
+    height: 16px;
+  }
+  .collection header .buddies img + img {
+    margin-left: 0;
+  }
+}
+@media (max-width: 373px) {
+  .collection header .buddies {
+    display: none;
   }
 }
 .stage-bubble {
@@ -1747,9 +1765,6 @@ main.gallery > .toasts {
   }
 }
 @media (max-width: 365px) {
-  .collection header .buddies {
-    display: none;
-  }
   .docs header > a {
     padding: 0 8px;
   }

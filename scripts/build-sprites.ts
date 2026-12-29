@@ -1,3 +1,4 @@
+import { wordmark } from "../web/src/wordmark";
 import { renderHero } from "./render-hero-banner";
 import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { PNG } from "pngjs";
@@ -76,39 +77,45 @@ writeFileSync("web/public/showcase-pastel.png", hero);
   });
   save("assets/showcase-classic.png", banner);
 
-  // Keep the README lockup self-contained when served through GitHub.
-  function buddy(sprite: Sprite, name: string) {
-    const data = PNG.sync.write(png(sprite, 1)).toString("base64");
-    return `<image class="${name}" width="48" height="48" href="data:image/png;base64,${data}"/>`;
+  const scale = 4;
+  const logo = new PNG({ width: 154 + wordmark.width * scale, height: 96 });
+  function buddy(sprite: Sprite, left: number, top: number, angle: number) {
+    const source = png(sprite, 3);
+    const radians = (angle * Math.PI) / 180;
+    const c = Math.cos(radians),
+      s = Math.sin(radians);
+    // Inverse mapping keeps the tilted sprites on the nearest pixel.
+    for (let y = -28; y < 28; y++) {
+      for (let x = -28; x < 28; x++) {
+        const u = Math.floor(c * (x + 0.5) + s * (y + 0.5)) + 24;
+        const v = Math.floor(c * (y + 0.5) - s * (x + 0.5)) + 24;
+        if (u < 0 || v < 0 || u >= source.width || v >= source.height) continue;
+        const offset = 4 * (v * source.width + u);
+        if (source.data[offset + 3])
+          logo.data.writeUInt32BE(
+            source.data.readUInt32BE(offset),
+            4 * ((top + y) * logo.width + left + x),
+          );
+      }
+    }
   }
   const [pip, codex, gemini] = group;
-  writeFileSync(
-    "assets/logo-banner.svg",
-    `<svg xmlns="http://www.w3.org/2000/svg" width="374" height="96" viewBox="0 0 374 96">
-  <style>
-    image {
-      image-rendering: pixelated;
-      transform-origin: 24px 24px;
-      animation: bloom 760ms cubic-bezier(.22, 1, .36, 1) backwards;
+  buddy(pip, 28, 51, -10);
+  buddy(gemini, 108, 51, 10);
+  buddy(codex, 68, 43, 0);
+
+  // Draw the outline and dropped shadow before filling the lettering.
+  for (const border of [2, 0]) {
+    for (const { x, y, width } of wordmark.runs) {
+      for (let j = -border; j < scale + border + (border ? 1 : 0); j++)
+        for (let i = -border; i < width * scale + border; i++)
+          logo.data.writeUInt32BE(
+            border ? 0x221f35ff : 0xffffffff,
+            4 * ((32 + y * scale + j) * logo.width + 150 + x * scale + i),
+          );
     }
-    .pip { transform: translate(2px, 27px) rotate(-10deg); --start: 14px }
-    .codex { transform: translate(42px, 19px); --start: 42px; animation-delay: 55ms }
-    .gemini { transform: translate(82px, 27px) rotate(10deg); --start: 70px; animation-delay: 110ms }
-    @keyframes bloom {
-      from { transform: translate(var(--start), 31px) scale(.84); filter: grayscale(1) }
-      65% { filter: grayscale(0) }
-    }
-    @media (prefers-reduced-motion: reduce) { image { animation: none } }
-    text { fill: #18181b; font: bold 36px system-ui, sans-serif; letter-spacing: -1px }
-    @media (prefers-color-scheme: dark) { text { fill: #fafafa } }
-  </style>
-  ${buddy(pip, "pip")}
-  ${buddy(gemini, "gemini")}
-  ${buddy(codex, "codex")}
-  <text x="150" y="60" textLength="220" lengthAdjust="spacingAndGlyphs">chibi-agents</text>
-</svg>
-`,
-  );
+  }
+  save("assets/logo-banner.png", logo);
 }
 rmSync("web/public/agents", { recursive: true, force: true });
 cpSync("agents", "web/public/agents", { recursive: true });
