@@ -1,9 +1,9 @@
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { Check } from "lucide-react";
-import type { Sprite } from "../../scripts/schema";
-import { activities, renderClip } from "./activities";
+import type { Accessory, Sprite } from "../../scripts/schema";
+import { renderClip } from "./activities";
 import { Art, fit } from "./Art";
-import { frameAt } from "./library";
+import { frameAt, type Animation } from "./library";
 
 export const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -46,16 +46,19 @@ export function Tile({
 /** Square tiles that play each activity on the given character. */
 export function ClipTiles({
   sprite,
-  ids,
+  accessory,
+  anims,
   tick,
   active,
   onPick,
   corner,
   labels = {},
+  closeUp = false,
   children,
 }: {
   sprite: Sprite;
-  ids: string[];
+  accessory?: Accessory;
+  anims: Animation[];
   tick: number;
   active?: string;
   onPick: (id: string) => void;
@@ -63,18 +66,20 @@ export function ClipTiles({
   corner?: (id: string, label: string) => ReactNode;
   /** Names that differ from the activity's own, by id. */
   labels?: Record<string, string>;
+  /** Twice the size, to read a face. Only for clips without a scene. */
+  closeUp?: boolean;
   children?: ReactNode;
 }) {
   const clips = useMemo(
     () =>
-      ids.map((id) => {
-        const anim = activities.find((a) => a.id === id)!;
-        return { anim, clip: renderClip(sprite, anim) };
-      }),
-    [sprite, ids],
+      anims.map((anim) => ({
+        anim,
+        clip: renderClip(sprite, anim, accessory),
+      })),
+    [sprite, accessory, anims],
   );
   return (
-    <div className="tiles activities">
+    <div className={"tiles activities" + (closeUp ? " close-up" : "")}>
       {clips.map(({ anim, clip }, i) => (
         <div key={anim.id} className="slot">
           <Tile
@@ -86,7 +91,7 @@ export function ClipTiles({
             <Art
               sprite={clip}
               pose={frameAt(anim, tick)}
-              scale={fit(sprite, 1)}
+              scale={fit(sprite, closeUp ? 2 : 1)}
             />
           </Tile>
           {corner?.(anim.id, labels[anim.id] ?? anim.label)}

@@ -18,12 +18,11 @@ import {
   Star,
   Sun,
 } from "lucide-react";
-import { activities, clipDrop, renderClip } from "./activities";
+import { activitiesFor, clipDrop, renderClip, sceneDrop } from "./activities";
 import { equip } from "./accessories";
 import { Art, fit } from "./Art";
 import type { Choice } from "./export";
 import { PromptButton, ShareButton, ZipButton } from "./ExportActions";
-import { maxFavorites } from "./favorites";
 import { Burst, Pills } from "./motion";
 import { PlayRoom, type PlayHandle } from "./PlayRoom";
 import { ClipTiles } from "./Tile";
@@ -147,10 +146,15 @@ export function Stage({
   const worn = useMemo(() => equip(sprite, accessory), [sprite, accessory]);
   const clip = useMemo(
     () =>
-      activities.includes(player.anim) && player.anim.id !== "idle"
-        ? renderClip(worn, player.anim)
+      player.animations.includes(player.anim) && player.anim.id !== "idle"
+        ? renderClip(sprite, player.anim, accessory)
         : worn,
-    [worn, player.anim],
+    [worn, sprite, accessory, player.anim, player.animations],
+  );
+  const moves = useMemo(() => activitiesFor(sprite), [sprite]);
+  const starred = useMemo(
+    () => moves.filter((a) => favorites.includes(a.id)),
+    [moves, favorites],
   );
   const items = useMemo(() => [item], [item]);
   useLayoutEffect(() => {
@@ -177,7 +181,7 @@ export function Stage({
   const { width, height } = sprite.size;
   // Every clip shares one canvas, so sizing the stage to it instead of to the
   // current frame keeps the character still while props come and go.
-  const drop = clipDrop(sprite);
+  const drop = sceneDrop(sprite);
   const envelope = drop * 8;
   const roomy = box.height > 560;
   const [over, under] = roomy ? [64, 100] : [46, 50];
@@ -198,7 +202,9 @@ export function Stage({
   const lowest = under + (gap + drop) * scale;
   const highest = box.height - over - (envelope - drop - gap) * scale;
   const feet = Math.max(lowest, Math.min(centered, highest));
-  const bottom = Math.round(feet - (gap + (clip === worn ? 0 : drop)) * scale);
+  const bottom = Math.round(
+    feet - (gap + clipDrop(sprite, player.anim.id)) * scale,
+  );
   const top = box.height - feet - (height - gap - head) * scale;
 
   return (
@@ -236,7 +242,8 @@ export function Stage({
         <div key="play" className="view">
           <PlayRoom
             ref={room}
-            sprite={worn}
+            sprite={sprite}
+            accessory={accessory}
             spriteScale={fit(sprite, 1)}
             dark={!light}
             name={title}
@@ -321,8 +328,9 @@ export function Stage({
             >
               {menuOpen && (
                 <ClipTiles
-                  sprite={worn}
-                  ids={favorites}
+                  sprite={sprite}
+                  accessory={accessory}
+                  anims={starred}
                   tick={player.tick}
                   active={room.current?.performing()}
                   onPick={(id) => {
@@ -330,7 +338,7 @@ export function Stage({
                     room.current?.perform(id);
                   }}
                 >
-                  {Array.from({ length: maxFavorites - favorites.length }).map(
+                  {Array.from({ length: moves.length - starred.length }).map(
                     (_, i) => (
                       <span
                         key={i}

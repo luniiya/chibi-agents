@@ -1,4 +1,4 @@
-import { activities } from "./activities";
+import { clipsFor } from "./activities";
 import { expect, test } from "bun:test";
 import index from "../../agents/index.json";
 import { spriteSchema, type Sprite } from "../../scripts/schema";
@@ -104,7 +104,7 @@ test("palettes with more than 64 colors survive", () => {
 
 test("every animation, motion and held frame round-trips", () => {
   for (const s of sprites)
-    for (const a of [...activities, ...animationsOf(s), allFrames(s)]) {
+    for (const a of [...clipsFor(s), ...animationsOf(s), allFrames(s)]) {
       const views: View[] = [
         { anim: a.id },
         ...(["native", "bounce", "bob", "flip", "wave"] as const).map(
@@ -211,6 +211,9 @@ test("packs, unknown paths and broken parameters resolve safely", () => {
     "p=!!",
     "p=l99",
     "p=k",
+    // Retired moves, and a signature of another sprite.
+    "p=J4",
+    "p=Z",
     "c=A",
     "c=_AAAA",
     "c=A!AAA",

@@ -14,12 +14,14 @@ export type Choice = {
 };
 /** The choice as exported: accessories are drawn into every frame. */
 export function composed(item: Choice) {
-  const worn = equip(item.sprite, item.accessory);
   const anim = activities.find((a) => a.frames.includes(item.pose));
-  if (!anim) return { ...item, sprite: worn };
+  if (!anim) return { ...item, sprite: equip(item.sprite, item.accessory) };
   return {
     ...item,
-    sprite: anim.id === "idle" ? worn : renderClip(worn, anim),
+    sprite:
+      anim.id === "idle" || anim.frames.every((f) => item.sprite.frames[f])
+        ? equip(item.sprite, item.accessory)
+        : renderClip(item.sprite, anim, item.accessory),
     animation: {
       id: anim.id,
       tickMs,

@@ -9,7 +9,7 @@ import {
 } from "./library";
 import { reducedMotion } from "./motion";
 
-import { activities, tickMs as TICK_MS } from "./activities";
+import { clipsFor, tickMs as TICK_MS } from "./activities";
 export const motions = {
   native: "Native",
   bounce: "Idle bounce",
@@ -53,7 +53,7 @@ export function usePlayer(
     anim: string;
     motion?: Motion;
   } | null>(initial ? { sprite: sprite.id, ...initial } : null);
-  const animations = activities;
+  const animations = useMemo(() => clipsFor(sprite), [sprite]);
   // A selection only counts for the sprite it was made on.
   const current = selection?.sprite === sprite.id ? selection : null;
   const animId = current?.anim ?? (flip ? "walk_right" : baseOf(pose));
@@ -63,7 +63,7 @@ export function usePlayer(
       [...animationsOf(sprite), allFrames(sprite)].find(
         (a) => a.id === animId,
       ) ??
-      activities.find((a) => a.id === "idle")!,
+      animations[0],
     [animations, animId, sprite],
   );
   const defaultMotion =

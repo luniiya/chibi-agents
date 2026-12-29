@@ -1,4 +1,4 @@
-import { activities } from "./activities";
+import { clipsFor } from "./activities";
 import type { Sprite } from "../../scripts/schema";
 import { accessories } from "./accessories";
 import type { Choice } from "./export";
@@ -37,29 +37,22 @@ const accessoryCodes: Record<string, string> = {
 // Animation and motion letters must not overlap.
 const animCodes: Record<string, string> = {
   idle: "",
-  typing: "T",
+  happy: "h",
+  shy: "y",
+  wink: "K",
+  sleepy: "z",
+  surprised: "A",
+  annoyed: "N",
+  sad: "X",
+  smug: "G",
+  confused: "Q",
+  working: "T",
   thinking: "H",
   ultrathink: "V",
-  debugging: "D",
-  wizard: "Z",
-  compacting: "C",
-  building: "B",
-  juggling: "J",
-  conducting: "O",
-  carrying: "Y",
-  happy: "h",
-  reading: "e",
-  coffee: "c",
-  yawn: "y",
   sleeping: "S",
-  alert: "A",
-  error: "E",
-  annoyed: "N",
   celebrate: "P",
-  calm: "m",
-  proud: "G",
-  perplexed: "Q",
-  sad: "X",
+  wizard: "Z",
+  butterfly: "F",
   idle_left: "L",
   idle_right: "R",
   idle_up: "U",
@@ -163,9 +156,11 @@ export function decodeView(
   const [, name, letter = "", suffix = ""] = code.match(viewCode) ?? [];
   if (name === undefined && !letter && !suffix) return;
   const id = name ?? keyOf(animCodes, letter);
-  const anim = [...activities, ...animationsOf(sprite), allFrames(sprite)].find(
-    (a) => a.id === id,
-  );
+  const anim = [
+    ...clipsFor(sprite),
+    ...animationsOf(sprite),
+    allFrames(sprite),
+  ].find((a) => a.id === id);
   if (!anim) return;
   const hold = Number(suffix) || undefined;
   const pose = anim.frames[(hold ?? 1) - 1];

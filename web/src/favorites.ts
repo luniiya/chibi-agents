@@ -1,27 +1,16 @@
-import { groups } from "./activities";
+import { moveIds } from "./activities";
 
 /** The office menu is a 3 by 3 grid. */
 export const maxFavorites = 9;
-export const defaultFavorites = [
-  "ultrathink",
-  "wizard",
-  "compacting",
-  "typing",
-  "debugging",
-  "coffee",
-  "building",
-  "juggling",
-  "reading",
-];
+/** Each sprite only shows the ones it can do. */
+export const defaultFavorites = moveIds.slice(0, maxFavorites);
 
-/** Reads the saved list, dropping emotions and anything unknown, repeated or over nine. */
+/** Reads the saved list. One that names a retired move is from an older version. */
 export function parseFavorites(saved?: string | null): string[] {
   try {
     const list: unknown = JSON.parse(saved ?? "");
-    if (Array.isArray(list))
-      return [...new Set(list)]
-        .filter((id) => groups.Activities.includes(id))
-        .slice(0, maxFavorites);
+    if (Array.isArray(list) && list.every((id) => moveIds.includes(id)))
+      return [...new Set(list)].slice(0, maxFavorites);
   } catch {
     // Nothing usable was saved.
   }

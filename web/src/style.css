@@ -756,6 +756,11 @@ h3 {
   min-height: 0;
   transition: transform 0.3s var(--spring);
 }
+/* A close-up: whatever does not fit is cut off below the face. */
+.close-up .portrait {
+  place-items: start center;
+  overflow: clip;
+}
 .portrait .lucide {
   width: 18px;
   height: 18px;

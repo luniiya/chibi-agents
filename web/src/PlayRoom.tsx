@@ -6,14 +6,15 @@ import {
   type PointerEvent as ReactPointerEvent,
   type Ref,
 } from "react";
-import type { Sprite } from "../../scripts/schema";
+import type { Accessory, Sprite } from "../../scripts/schema";
 import {
   facingAnimation,
   frameAt,
   poseAnimation,
   type Facing,
 } from "./library";
-import { activities, clipDrop, renderClip, tickMs } from "./activities";
+import { equip } from "./accessories";
+import { activitiesFor, clipDrop, renderClip, tickMs } from "./activities";
 import { reducedMotion } from "./motion";
 import { pixels } from "./pixels";
 import {
@@ -83,7 +84,8 @@ const pick = <T,>(list: readonly T[]) =>
 const between = (a: number, b: number) => a + Math.random() * (b - a);
 
 export function PlayRoom({
-  sprite,
+  sprite: plain,
+  accessory,
   /** Feet of a 16px sprite are drawn at double size, to match pastel ones. */
   spriteScale,
   dark,
@@ -91,6 +93,7 @@ export function PlayRoom({
   ref,
 }: {
   sprite: Sprite;
+  accessory?: Accessory;
   spriteScale: number;
   dark: boolean;
   name: string;
@@ -107,6 +110,7 @@ export function PlayRoom({
     radius: number;
     input: Point;
   } | null>(null);
+  const sprite = useMemo(() => equip(plain, accessory), [plain, accessory]);
   const look = useMemo(() => {
     const cache = new Map<string, HTMLCanvasElement>();
     const clips = new Map<string, Sprite>();
@@ -117,11 +121,12 @@ export function PlayRoom({
       feet: (lastRow + 1) * spriteScale,
       under: (idle.length - 1 - lastRow) * spriteScale,
       tall: (lastRow + 1 - firstRow) * spriteScale,
-      /** Moves are drawn on a taller canvas, `drop` rows deeper at the feet. */
-      drop: clipDrop(sprite) * spriteScale,
+      /** Scenes are drawn on a taller canvas, `drop` rows deeper at the feet. */
+      drop: (id: string) => clipDrop(plain, id) * spriteScale,
+      can: (id: string) => activitiesFor(plain).some((a) => a.id === id),
       clip(id: string, seconds: number) {
-        const anim = activities.find((a) => a.id === id)!;
-        if (!clips.has(id)) clips.set(id, renderClip(sprite, anim));
+        const anim = activitiesFor(plain).find((a) => a.id === id)!;
+        if (!clips.has(id)) clips.set(id, renderClip(plain, anim, accessory));
         const pose = frameAt(anim, Math.floor((seconds * 1000) / tickMs));
         return this.frame(pose, false, clips.get(id));
       },
@@ -145,7 +150,7 @@ export function PlayRoom({
         return canvas;
       },
     };
-  }, [sprite, spriteScale]);
+  }, [plain, accessory, sprite, spriteScale]);
   // The loop reads these, so restyling the character never restarts it.
   const live = useRef({ sprite, look, dark });
   live.current = { sprite, look, dark };
@@ -274,13 +279,14 @@ export function PlayRoom({
         ? poseAnimation(sprite, s.seat === "desk" ? "work" : "sleep")
         : facingAnimation(sprite, s.moving ? "walk" : "idle", s.facing);
       const tick = Math.floor(clock / (s.moving ? 0.14 : 0.2));
-      const activity = s.hop ? null : s.activity;
+      const activity =
+        !s.hop && s.activity && look.can(s.activity.id) ? s.activity : null;
       const image = activity
         ? look.clip(activity.id, activity.t)
         : look.frame(frameAt(anim, tick), !!anim.flip);
       // Both canvases end the same distance below the feet, plus the drop.
       const above = activity
-        ? image.height - look.drop - look.under
+        ? image.height - look.drop(activity.id) - look.under
         : look.feet;
       const sway = s.gesture ? [0, 1, 0, -1][tick % 4] : 0;
       const bob = s.gesture && tick % 2 ? 1 : 0;

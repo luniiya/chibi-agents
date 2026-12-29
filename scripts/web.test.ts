@@ -1,10 +1,13 @@
 import {
   activities,
+  activitiesFor,
   clipDrop,
+  clipsFor,
   confettiAt,
   confettiBits,
-  groups,
+  emotionsFor,
   renderClip,
+  sceneDrop,
   tickMs,
 } from "../web/src/activities";
 import {
@@ -389,53 +392,50 @@ describe("playground", () => {
   });
 });
 
-test("every expressive clip moves and stays on its pixel grid with each accessory and custom colors", () => {
-  expect(activities).toHaveLength(24);
+test("every clip moves and stays on its pixel grid with each accessory and custom colors", () => {
   for (const s of sprites) {
     const key = Object.keys(s.palette)[0];
     const edited = { ...s, palette: { ...s.palette, [key]: "#123456" } };
+    const clips = clipsFor(s);
     for (const accessory of [undefined, ...accessories]) {
-      const worn = equip(edited, accessory);
       const signatures = new Set<string>();
-      for (const a of activities) {
-        const clip = renderClip(worn, a);
+      for (const a of clips) {
+        const clip = renderClip(edited, a, accessory);
+        expect(Object.keys(clip.frames)).toEqual(a.frames);
         expect(clip.palette[key]).toBe("#123456");
         const drawings = a.frames.map((f) => clip.frames[f].join(""));
-        expect(new Set(drawings).size).toBeGreaterThan(1);
+        expect(new Set(drawings).size, s.id + " " + a.id).toBeGreaterThan(1);
         signatures.add(drawings.join(""));
-        expect(
-          Object.values(clip.frames).every(
-            (rows) =>
-              rows.length === clip.size.height &&
-              rows.every((row) => row.length === clip.size.width),
-          ),
-        ).toBe(true);
+        for (const rows of Object.values(clip.frames)) {
+          expect(rows).toHaveLength(clip.size.height);
+          expect(rows.every((r) => r.length === clip.size.width)).toBe(true);
+        }
         expect(
           [...new Set(drawings.join(""))].every(
             (k) => k === "." || !!clip.palette[k],
           ),
         ).toBe(true);
       }
-      expect(signatures.size).toBe(24);
+      expect(signatures.size).toBe(clips.length);
     }
   }
 }, 30000);
 
 test("ZIP strip and prompt use the same dressed animation as the player", async () => {
   const item = {
-    sprite: sprite("codex-classic"),
+    sprite: sprite("claude-classic"),
     pose: "wizard4",
     accessory: accessories[0],
     zoom: 4,
   };
   const anim = activities.find((a) => a.id === "wizard")!;
-  const clip = renderClip(equip(item.sprite, item.accessory), anim);
+  const clip = renderClip(item.sprite, anim, item.accessory);
   const files = unzipSync(
     await makeZip([item], "MIT", async ({ sprite, pose }) =>
       strToU8(sprite.frames[pose].join("\n")),
     ),
   );
-  const read = (name: string) => strFromU8(files["codex-classic/" + name]);
+  const read = (name: string) => strFromU8(files["claude-classic/" + name]);
   expect(read("wizard.png")).toBe(
     clip.frames.wizard1
       .map((_, y) => anim.frames.map((f) => clip.frames[f][y]).join(""))
@@ -452,68 +452,123 @@ test("ZIP strip and prompt use the same dressed animation as the player", async 
   expect(promptFor([item])).toContain(JSON.stringify(clip));
 });
 
-test("clips keep the body at its idle size, standing on the idle baseline", () => {
+test("expressions only change the face, never the body or outline", () => {
+  const ids = "idle happy shy wink sleepy surprised annoyed sad smug confused";
+  for (const s of sprites) {
+    const emotions = emotionsFor(s);
+    expect(emotions.map((a) => a.id).join(" ")).toBe(ids);
+    // Nothing below the head moves: the rows from here down stay native.
+    const chin = { classic: 11, "pastel-chibi": 22 }[s.category];
+    for (const a of emotions)
+      for (const rows of Object.values(renderClip(s, a).frames)) {
+        const label = s.id + " " + a.id;
+        expect(outline(rows), label).toEqual(outline(s.frames.idle));
+        const body = s.id === "qwen-classic" ? 20 : chin;
+        expect(rows.slice(body), label).toEqual(s.frames.idle.slice(body));
+      }
+  }
+});
+
+test("a sprite with an unknown face keeps to Neutral", () => {
+  const known = sprite("claude-classic");
+  const s = { ...known, id: "newcomer", family: "newcomer" };
+  expect(emotionsFor(s).map((a) => a.id)).toEqual(["idle"]);
+  for (const a of clipsFor(s))
+    expect(Object.keys(renderClip(s, a).frames)).toEqual(a.frames);
+  // Outfits share the face of the original.
+  expect(
+    emotionsFor({ ...sprite("qwen-classic"), id: "qwen-classic-coder" }),
+  ).toHaveLength(10);
+});
+
+test("scenes keep the body whole, at its idle size, standing on the idle baseline", () => {
   for (const s of sprites)
-    for (const accessory of [undefined, accessories.at(-1)!]) {
-      const worn = equip(s, accessory);
-      const drop = clipDrop(s);
-      for (const a of activities.filter((a) => a.id !== "idle")) {
-        const clip = renderClip(worn, a);
-        // The Stage sizes itself to 9 by 8 drops for every activity.
+    for (const accessory of [undefined, ...accessories]) {
+      const drop = sceneDrop(s);
+      for (const a of activitiesFor(s)) {
+        const clip = renderClip(s, a, accessory);
+        const deep = clipDrop(s, a.id);
+        if (!deep) {
+          expect(clip.size.height).toBeGreaterThanOrEqual(s.size.height);
+          continue;
+        }
+        // The Stage sizes itself to 9 by 8 drops for every scene.
         expect(clip.size).toEqual({ width: drop * 9, height: drop * 8 });
-        // Props may cover the body, so count how much of it is in place.
-        const open = worn.frames.idle;
-        const closed = worn.frames.idle2;
+        const worn = equip(s, accessory);
+        const body = worn.frames[a.id === "sleeping" ? "sleep" : "idle"];
         const rows = clip.frames[a.frames[0]].slice(0, -drop);
         const left = (clip.size.width - worn.size.width) / 2;
-        const hits = (body: string[], shift: number) => {
-          let same = 0,
-            all = 0;
-          body.forEach((row, y) =>
-            [...row].forEach((k, x) => {
-              if (k === ".") return;
-              all++;
-              if (rows[rows.length - body.length + y][left + shift + x] === k)
-                same++;
-            }),
-          );
-          return same / all;
-        };
-        expect(
-          Math.max(hits(open, 0), hits(closed, 0)),
-          s.id + " " + a.id,
-        ).toBeGreaterThan(0.6);
+        // From the shoulders down everything is the sprite's own pixels.
+        const from = Math.ceil(body.length * 0.72);
+        body.forEach((row, y) => {
+          if (y < from) return;
+          [...row].forEach((k, x) => {
+            if (k !== "." && worn.palette[k] === s.palette[k])
+              expect(
+                rows[rows.length - body.length + y][left + x],
+                `${s.id} ${a.id} ${x},${y}`,
+              ).toBe(k);
+          });
+        });
       }
     }
+}, 30000);
+
+test("activities are universal, plus a signature move for some", () => {
+  const universal = [
+    "idle",
+    "working",
+    "thinking",
+    "ultrathink",
+    "sleeping",
+    "celebrate",
+  ];
+  const own: Record<string, string> = {
+    deepseek: "tail_wag",
+    "gemini-classic": "butterfly",
+    "claude-classic": "wizard",
+  };
+  for (const s of sprites)
+    expect(activitiesFor(s).map((a) => a.id)).toEqual(
+      own[s.id] ? [...universal, own[s.id]] : universal,
+    );
 });
 
-test("Emotions and Activities list every animation between them", () => {
-  expect(groups.Activities).toHaveLength(14);
-  expect(groups.Emotions).toHaveLength(11);
-  // Idle doubles as the Neutral expression.
-  expect(groups.Emotions[0]).toBe("idle");
-  expect(activities.map((a) => a.id)).toEqual([
-    ...groups.Emotions,
-    ...groups.Activities.slice(1),
-  ]);
+test("working and sleeping use the sprite's own frames", () => {
+  for (const s of sprites) {
+    const list = activitiesFor(s);
+    const work = Object.keys(s.frames).filter((f) => /^work\d*$/.test(f));
+    const working = renderClip(s, list[1]);
+    if (work.length > 1)
+      expect(new Set(Object.values(working.frames))).toEqual(
+        new Set(work.map((f) => s.frames[f])),
+      );
+    const clip = renderClip(s, list[4]);
+    const left = (clip.size.width - s.size.width) / 2;
+    const drop = sceneDrop(s);
+    const rows = clip.frames.sleeping1.slice(-drop - s.size.height, -drop);
+    s.frames.sleep.forEach((row, y) =>
+      [...row].forEach((k, x) => {
+        if (k !== ".") expect(rows[y][left + x]).toBe(k);
+      }),
+    );
+  }
 });
 
-test("office favorites fill nine slots and survive bad storage", () => {
+test("office favorites survive bad storage and retired moves", () => {
   expect(defaultFavorites).toHaveLength(9);
   expect(parseFavorites()).toEqual(defaultFavorites);
-  for (const bad of ["", "{", "{}", "null"])
+  for (const bad of ["", "{", "{}", "null", '["typing","wizard"]', '["sad"]'])
     expect(parseFavorites(bad)).toEqual(defaultFavorites);
   expect(parseFavorites("[]")).toEqual([]);
-  // Emotions have no star, so they cannot get stuck in the menu.
-  expect(parseFavorites('["idle","idle",3,"gone","sad","typing"]')).toEqual([
+  expect(parseFavorites('["idle","idle","wizard"]')).toEqual([
     "idle",
-    "typing",
+    "wizard",
   ]);
-  expect(parseFavorites(JSON.stringify(groups.Activities))).toHaveLength(9);
-  expect(toggleFavorite(defaultFavorites, "idle")).toBe(defaultFavorites);
   const eight = toggleFavorite(defaultFavorites, "wizard");
   expect(eight).not.toContain("wizard");
-  expect(toggleFavorite(eight, "idle")).toEqual([...eight, "idle"]);
+  expect(toggleFavorite(eight, "wizard")).toEqual([...eight, "wizard"]);
+  expect(toggleFavorite(defaultFavorites, "tenth")).toBe(defaultFavorites);
 });
 
 test("confetti rises once, then drifts down without jumping", () => {

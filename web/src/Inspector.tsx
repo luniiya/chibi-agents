@@ -25,8 +25,7 @@ import {
 } from "lucide-react";
 import type { Accessory, Sprite } from "../../scripts/schema";
 import { accessories, accessoryIcon } from "./accessories";
-import { groups } from "./activities";
-import { equip } from "./accessories";
+import { activitiesFor, emotionsFor } from "./activities";
 import { Art, fit } from "./Art";
 import type { Choice } from "./export";
 import { PromptButton, PromptPreview, ZipButton } from "./ExportActions";
@@ -40,7 +39,6 @@ import {
   filters,
   countLabels,
 } from "./library";
-import { maxFavorites } from "./favorites";
 import { Burst, Pills } from "./motion";
 import { at, ClipTiles, Tile } from "./Tile";
 import type { Tab } from "./share";
@@ -154,10 +152,8 @@ export function Inspector({
     </a>
   );
 
-  const worn = useMemo(
-    () => equip(sprite, item.accessory),
-    [sprite, item.accessory],
-  );
+  const emotions = useMemo(() => emotionsFor(sprite), [sprite]);
+  const activities = useMemo(() => activitiesFor(sprite), [sprite]);
   const panels: Record<Tab, () => ReactNode> = {
     Agents: () => (
       <>
@@ -250,7 +246,8 @@ export function Inspector({
       )),
     Animations: () => {
       const tiles = {
-        sprite: worn,
+        sprite: item.sprite,
+        accessory: item.accessory,
         tick: player.tick,
         active: player.animId,
         onPick: (id: string) =>
@@ -258,14 +255,12 @@ export function Inspector({
       };
       return (
         <>
-          <Card
-            title="Emotions"
-            aside={<small>{groups.Emotions.length}</small>}
-          >
+          <Card title="Emotions" aside={<small>{emotions.length}</small>}>
             <ClipTiles
               {...tiles}
-              ids={groups.Emotions}
+              anims={emotions}
               labels={{ idle: "Neutral" }}
+              closeUp
             />
           </Card>
           <Card
@@ -273,13 +268,15 @@ export function Inspector({
             aside={
               <small className="starred">
                 <Star />
-                {favorites.length} of {maxFavorites} in Mini-Office
+                {
+                  activities.filter((a) => favorites.includes(a.id)).length
+                } of {activities.length} in Mini-Office
               </small>
             }
           >
             <ClipTiles
               {...tiles}
-              ids={groups.Activities}
+              anims={activities}
               corner={(id, label) => (
                 <button
                   className="star"
@@ -297,7 +294,7 @@ export function Inspector({
               )}
             />
             <p className="note">
-              Star up to {maxFavorites} activities for the Mini-Office menu.
+              Starred activities show up in the Mini-Office menu.
             </p>
           </Card>
         </>
