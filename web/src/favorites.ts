@@ -1,11 +1,12 @@
 import { moveIds } from "./activities";
+import { officeIds } from "./office";
 
 /** The office menu is a 3 by 3 grid. */
 export const maxFavorites = 9;
-/** The desks of the Mini-Office already offer these. */
-const atDesks = ["eating", "assembling", "sipping", "beats"];
+/** The desks of the Mini-Office already offer the first four. The rest are for starring. */
+const optional = ["eating", "assembling", "sipping", "beats", ...officeIds];
 /** Each sprite only shows the ones it can do. */
-export const defaultFavorites = moveIds.filter((id) => !atDesks.includes(id));
+export const defaultFavorites = moveIds.filter((id) => !optional.includes(id));
 
 /** Reads the saved list. One that names a retired move is from an older version. */
 export function parseFavorites(saved?: string | null): string[] {

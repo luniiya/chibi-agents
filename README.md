@@ -1,6 +1,6 @@
 # Chibi Agents
 
-**An open-source pixel-art sprite library for AI agents.** 23 sprites, 476 animations, 9 accessories. The 13 Classic mascots and 10 Pastel Chibis share 20 animations each, including Walking, Eating, Assembling, Coffee Break and Beats. Every Classic adds Compacting, and Pip, Gemini Classic and DeepSeek each have a signature move. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
+**An open-source pixel-art sprite library for AI agents.** 23 sprites, 1143 animations, 9 accessories. The 13 Classic mascots and 10 Pastel Chibis share 49 animations each, including Walking, Eating, Coffee Break and 29 office emotes such as Panic, Table Slam, Head Pat, Rubber Duck and Deploy. Every Classic adds Compacting, and Pip, Gemini Classic and DeepSeek each have a signature move. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
 
 [Run the demo](#run-the-demo) · [Pastel Chibis](#pastel-chibis) · [Classic Mascots](#classic-mascots) · [Contribute a sprite](CONTRIBUTING.md) · [Licenses](#license)
 
@@ -120,6 +120,8 @@ Copy a matching `sprite.json` into `agents/<your-agent>/`, change its metadata, 
 ## Credits
 
 Qwen Classic and its seven outfit variants adapt the capybara from [tungsten-w/clawd-office](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js) at commit `ada8592`. This is unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.
+
+The office emotes are redrawn from the agents of [tungsten-w/clawd-office](https://github.com/tungsten-w/clawd-office).
 
 The Studio activities were inspired by [KebeliSamet0/clawd](https://github.com/KebeliSamet0/clawd) (MIT License). See [CREDITS.md](CREDITS.md) for attribution and license text.
 

@@ -3,6 +3,7 @@ import type { Accessory, Sprite } from "../../scripts/schema";
 import { facingAnimation, frameAt, type Animation } from "./library";
 import { equip, inkFor } from "./accessories";
 import { emotions, expressions, faceOf } from "./faces";
+import { office, officeColors, officeIds, type Scene } from "./office";
 import { headOf, latte, lift, phones, sandwich, wrench } from "./handheld";
 
 export const tickMs = 150;
@@ -61,6 +62,7 @@ const moves: Animation[] = [
   clip("assembling", 16),
   clip("sipping", 24, "Coffee Break"),
   clip("beats", 16),
+  ...officeIds.map((id) => clip(id, office[id].frames, office[id].label)),
 ];
 /** One move of their own, for sprites whose body has something to show off. */
 const signatures: Record<string, Animation> = {
@@ -122,6 +124,7 @@ const scenes = [
   "assembling",
   "sipping",
   "beats",
+  ...officeIds,
 ];
 /** Happy while they last, for sprites with a face to show it. */
 const cheerful = ["celebrate", "eating", "sipping", "beats"];
@@ -162,6 +165,17 @@ export function confettiAt(bit: number, frame: number) {
 /** Which frame of the dressed sprite a scene shows. */
 function bodyFor(id: string, i: number, frames: Sprite["frames"]) {
   if (id === "sleeping") return frames.sleep;
+  if (office[id]) {
+    const { face, frames: count } = office[id];
+    if (face === "closed") return frames.idle2;
+    if (face === "focus")
+      return frames[i % 8 < 4 ? "focus" : "focus2"] ?? frames.idle;
+    // One blink, or whatever else the expression does, per loop.
+    const second = i === count - 3 ? 1 : 0;
+    return (
+      frames[face + ["1", "2"][second]] ?? frames[["idle", "idle2"][second]]
+    );
+  }
   if (id === "compacting") return frames.idle;
   if (id === "assembling") return frames[id + (i + 1)];
   if (id === "celebrate") return frames.happy1 ?? frames.idle;
@@ -216,15 +230,24 @@ export function renderClip(
   }
   const isFace = faces.includes(anim);
   const working = id === "working" || id === "assembling";
+  const scene = office[id];
+  // Gemini Classic keeps its pink cheeks for Happy and Shy.
+  const rosy = scene?.face === "happy" && sprite.id === "gemini-classic";
   const drawn = expressions(
     sprite,
     isFace
       ? [id as (typeof emotions)[number]]
-      : working
-        ? ["focus", "focus2"]
-        : cheerful.includes(id) && sprite.id !== "gemini-classic"
-          ? ["happy"]
-          : [],
+      : scene
+        ? scene.face === "focus"
+          ? ["focus", "focus2"]
+          : scene.face && scene.face !== "closed" && !rosy
+            ? [scene.face]
+            : []
+        : working
+          ? ["focus", "focus2"]
+          : cheerful.includes(id) && sprite.id !== "gemini-classic"
+            ? ["happy"]
+            : [],
   );
   const work = Object.keys(sprite.frames).filter((f) => /^work\d*$/.test(f));
   const own: Sprite["frames"] = isFace
@@ -267,6 +290,27 @@ export function renderClip(
   const keys = Object.fromEntries(
     Object.entries(colors).map(([k, v]) => [k, ink(v)]),
   );
+  const officeKeys = scene && {
+    ...keys,
+    ...Object.fromEntries(
+      Object.entries(officeColors).map(([k, v]) => [k, ink(v)]),
+    ),
+  };
+  /** Each palette key halfway to red, mixed once. */
+  const reds = new Map<string, string>();
+  const reddened = (key: string) => {
+    let red = reds.get(key);
+    if (!red) {
+      const mixed = [217, 58, 52].map((c, j) => {
+        const own = parseInt(palette[key].slice(1 + 2 * j, 3 + 2 * j), 16);
+        return Math.round((own + c) / 2)
+          .toString(16)
+          .padStart(2, "0");
+      });
+      reds.set(key, (red = ink("#" + mixed.join(""))));
+    }
+    return red;
+  };
   const heart = "r.r/rrr/.r.";
   const head = headOf(sprite);
   const total = anim.frames.length;
@@ -311,6 +355,13 @@ export function renderClip(
     if (id === "butterfly") rise = Math.round((1 - Math.cos(turn)) * 2);
     // Tall hats keep the feet down rather than lose their top.
     rise = Math.max(0, Math.min(rise, canvas.feet * unit - worn.size.height));
+    const move = scene?.move?.(i) ?? {};
+    if (move.rise)
+      rise = Math.max(
+        0,
+        Math.min(move.rise * unit, canvas.feet * unit - worn.size.height),
+      );
+    const shift = (move.dx ?? 0) * unit;
     const feet = canvas.feet * unit - rise;
     let body = spinningScene ? worn.frames[name] : bodyFor(id, i, worn.frames);
     const top =
@@ -349,6 +400,29 @@ export function renderClip(
       );
     };
     const middle = sprite.size.width / 2;
+    const stage: Scene | undefined = scene && {
+      i,
+      at: i / total,
+      top,
+      unit,
+      head,
+      middle,
+      stamp: (x, y, art) => stamp(x, y, art, officeKeys),
+      prop: (art, x, y) => prop(art, x + shift, y),
+      mini: (x, floor) => {
+        const { idle } = sprite.frames;
+        const last = idle.findLastIndex((row) => /[^.]/.test(row));
+        for (let y = last % 2; y <= last; y += 2)
+          for (let dx = 0; dx < idle[y].length; dx += 2) {
+            // An eye or an outline wins over the plain color around it.
+            const four = [idle[y][dx], idle[y][dx + 1]];
+            const key = four.find((k) => k !== ".");
+            if (key)
+              dot(x * unit + dx / 2, floor * unit - 1 - (last - y) / 2, key);
+          }
+      },
+    };
+    scene?.behind?.(stage!);
 
     switch (id) {
       case "eating":
@@ -523,9 +597,14 @@ export function renderClip(
       [...row].forEach((k, x) => {
         if (id === "wizard" && feet - body.length + y < crown) return;
         if (k !== ".")
-          dot((width - row.length) / 2 + x, feet - body.length + y, k);
+          dot(
+            (width - row.length) / 2 + x + shift,
+            feet - body.length + y,
+            move.red ? reddened(k) : k,
+          );
       }),
     );
+    scene?.front?.(stage!);
     if (id === "eating") {
       // Three bites, then a happy chew before the next sandwich.
       const bite = Math.floor(i / 6),

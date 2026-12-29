@@ -11,6 +11,7 @@ import {
   sceneDrop,
   tickMs,
 } from "../web/src/activities";
+import { office, officeHeld } from "../web/src/office";
 import {
   defaultFavorites,
   parseFavorites,
@@ -412,7 +413,7 @@ test("every propeller blade is outlined and none of it leaves the canvas", () =>
       else
         expect(equip(s, cap).size.height).toBeLessThanOrEqual(sceneDrop(s) * 7);
     }
-});
+}, 30000);
 
 test("contributed sprites without anchors can still wear accessories", () => {
   const s = { ...sprite("claude-classic"), id: "newcomer" };
@@ -728,7 +729,7 @@ test("every clip moves and stays on its pixel grid with each accessory and custo
       expect(signatures.size).toBe(clips.length);
     }
   }
-}, 30000);
+}, 240000);
 
 test("ZIP strip and prompt use the same dressed animation as the player", async () => {
   const item = {
@@ -808,7 +809,11 @@ test("scenes keep the body whole, at its idle size, standing on the idle baselin
         const rows = clip.frames[a.frames[0]].slice(0, -drop);
         const left = (clip.size.width - worn.size.width) / 2;
         // Hands hold these, in front of the body.
-        if (["eating", "assembling", "sipping", "beats"].includes(a.id))
+        if (
+          ["eating", "assembling", "sipping", "beats", ...officeHeld].includes(
+            a.id,
+          )
+        )
           continue;
         // From the shoulders down everything is the sprite's own pixels.
         const from = body.length - Math.floor(s.size.height * 0.28);
@@ -824,7 +829,7 @@ test("scenes keep the body whole, at its idle size, standing on the idle baselin
         });
       }
     }
-}, 30000);
+}, 240000);
 
 test("activities are universal, plus a signature move for some", () => {
   const universal = [
@@ -839,6 +844,35 @@ test("activities are universal, plus a signature move for some", () => {
     "assembling",
     "sipping",
     "beats",
+    "calm",
+    "humming",
+    "curious",
+    "worried",
+    "irritated",
+    "proud",
+    "puzzled",
+    "excited",
+    "gloomy",
+    "furious",
+    "hello",
+    "panicking",
+    "delegating",
+    "crashing",
+    "petted",
+    "reading",
+    "gaming",
+    "watering",
+    "phoning",
+    "stamping",
+    "slamming",
+    "fighting",
+    "fired",
+    "table_tennis",
+    "bathing",
+    "deploying",
+    "debugging",
+    "rubber_duck",
+    "approved",
   ];
   const own: Record<string, string> = {
     deepseek: "tail_wag",
@@ -851,6 +885,40 @@ test("activities are universal, plus a signature move for some", () => {
       ...(s.category === "classic" ? ["compacting"] : []),
       ...(own[s.id] ? [own[s.id]] : []),
     ]);
+});
+
+test("office clips start at rest, loop on their frames and hold whole props", () => {
+  for (const [id, { frames, move }] of Object.entries(office)) {
+    const first = move?.(0) ?? {};
+    expect([first.dx ?? 0, first.rise ?? 0, first.red ?? false], id).toEqual([
+      0,
+      0,
+      false,
+    ]);
+    for (const s of sprites) {
+      const clip = renderClip(
+        s,
+        activitiesFor(s).find((a) => a.id === id)!,
+      );
+      expect(Object.keys(clip.frames)).toHaveLength(frames);
+      // Exports carry the palette, so every key has to be plain text.
+      for (const key of Object.keys(clip.palette))
+        expect(key).toMatch(/^[!-~]$/);
+      for (const color of Object.values(clip.palette))
+        expect(color).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+  }
+});
+
+test("Red flashes tint the body and leave its shape alone", () => {
+  const s = sprite("claude-classic");
+  const anim = activitiesFor(s).find((a) => a.id === "crashing")!;
+  const clip = renderClip(s, anim);
+  const [body] = Object.keys(s.palette).filter(
+    (k) => s.frames.idle.join("").split(k).length > 40,
+  );
+  expect(clip.frames.crashing1.join("")).toContain(body);
+  expect(clip.frames.crashing5.join("")).not.toContain(body);
 });
 
 test("working and sleeping use the sprite's own frames", () => {
