@@ -2,9 +2,9 @@
 
 ## Qwen Classic
 
-Qwen Classic adapts the capybara from [tungsten-w/clawd-office](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js) at commit `ada8592`. This is unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.
+Qwen Classic and its seven outfit variants adapt the capybara from [tungsten-w/clawd-office](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js) at commit `ada8592`. This is unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.
 
-The original white T-shirt design was cropped to a transparent 32×40 grid and converted to palette-indexed idle, blink, walk, work and sleep frames. Chibi Agents adds accessory anchors and animation sequences.
+The white T-shirt, Purple Hoodie, Natural, Boss Suit, Coder, Sailor, Yukata and Winter designs were cropped to a transparent 32×40 grid and converted to palette-indexed idle, blink, walk, work and sleep frames. Chibi Agents adapts headwear for directional views, fits the yuzu within the frame and adds accessory anchors and animation sequences.
 
 The [upstream README](https://github.com/tungsten-w/clawd-office/blob/ada8592/README.md) states that sprites remain under CC BY-NC-SA. We distribute this adaptation under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) with attribution, noncommercial use and share-alike terms. The [artwork notice](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/sprites/data/NOTICE.md) credits the capybara separately from the Clawd Stickers artwork by alwinecor and contributors. No Clawd Stickers frames were used.
 

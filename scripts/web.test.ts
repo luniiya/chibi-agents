@@ -51,8 +51,20 @@ test("sprites group into one roster entry per agent", () => {
     "MiniMax",
     "OpenCode",
   ]);
+  const qwen = agents.find((a) => a.name === "Qwen")!;
+  expect(qwen.variants.map((v) => variantLabel(qwen, v))).toEqual([
+    "Qwen Classic",
+    "Qwen Classic · Boss Suit",
+    "Qwen Classic · Coder",
+    "Qwen Classic · Purple Hoodie",
+    "Qwen Classic · Natural",
+    "Qwen Classic · Sailor",
+    "Qwen Classic · Winter",
+    "Qwen Classic · Yukata",
+    "Pastel Chibi",
+  ]);
   expect(agents.flatMap((a) => a.variants)).toHaveLength(sprites.length);
-  for (const name of ["Claude", "Codex / GPT", "Gemini", "Grok", "Qwen"]) {
+  for (const name of ["Claude", "Codex / GPT", "Gemini", "Grok"]) {
     const a = agents.find((a) => a.name === name)!;
     expect(a.variants.map((v) => variantLabel(a, v))).toEqual([
       "Classic",
@@ -160,8 +172,8 @@ test("prompt carries the pose, mirroring and edited palette", () => {
 
 const outline = (rows: string[]) => rows.map((r) => r.replace(/[^.]/g, "#"));
 
-test("all 16 sprites stand still and blink for just one idle tick", () => {
-  expect(sprites).toHaveLength(16);
+test("all sprites stand still and blink for just one idle tick", () => {
+  expect(sprites).toHaveLength(23);
   for (const s of sprites) {
     const idles = animationsOf(s).filter((a) => a.id.startsWith("idle"));
     expect(idles.map((a) => a.id)).toContain("idle");
@@ -178,7 +190,7 @@ test("all 16 sprites stand still and blink for just one idle tick", () => {
       expect(closed, label).not.toEqual(open);
       // Also catch movement inside the silhouette, including clothing and feet.
       const [top, bottom, left, right] =
-        s.id === "qwen-classic"
+        s.family === "qwen" && s.category === "classic"
           ? [12, 14, 7, 24]
           : s.category === "classic"
             ? [4, 9, 3, 12]
