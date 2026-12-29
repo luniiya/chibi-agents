@@ -59,7 +59,9 @@ test("every accessory takes one letter", () => {
     expect(studio(path).look.accessory).toBe(accessory);
     return path;
   });
-  expect(paths).toEqual([..."stgbeh"].map((letter) => "/deepseek?a=" + letter));
+  expect(paths).toEqual(
+    [..."stgbehxwp"].map((letter) => "/deepseek?a=" + letter),
+  );
 });
 
 test("changed colors take five characters each", () => {

@@ -33,6 +33,9 @@ const accessoryCodes: Record<string, string> = {
   kawaii_bow: "b",
   cat_ears: "e",
   mini_halo: "h",
+  santa_hat: "x",
+  witch_hat: "w",
+  propeller_cap: "p",
 };
 // Animation and motion letters must not overlap.
 const animCodes: Record<string, string> = {

@@ -1,6 +1,6 @@
 # Chibi Agents
 
-**An open-source pixel-art sprite library for AI agents.** 23 sprites, 384 animations, 6 accessories. The 13 Classic mascots and 10 Pastel Chibis share 16 animations each, including Walking. Every Classic adds Compacting, and Pip, Gemini Classic and DeepSeek each have a signature move. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
+**An open-source pixel-art sprite library for AI agents.** 23 sprites, 384 animations, 9 accessories. The 13 Classic mascots and 10 Pastel Chibis share 16 animations each, including Walking. Every Classic adds Compacting, and Pip, Gemini Classic and DeepSeek each have a signature move. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
 
 [Run the demo](#run-the-demo) · [Pastel Chibis](#pastel-chibis) · [Classic Mascots](#classic-mascots) · [Contribute a sprite](CONTRIBUTING.md) · [Licenses](#license)
 
@@ -74,7 +74,7 @@ Prompts embed full grids and palettes. Keep packs small if your coding tool has 
 
 ## Gallery
 
-Use the [manifest](agents/index.json) to discover all frame names. Each preview opens the transparent native PNG. Arrows indicate four walking directions. Numbered frames are animation steps. Pastel Chibis other than DeepSeek have no `walk_right` frames, so the demo mirrors `walk_left`.
+Use the [manifest](agents/index.json) to discover all frame names. Each preview opens the transparent native PNG. Arrows indicate four walking directions. Numbered frames are animation steps. All Pastel Chibis have native frames for all four directions.
 
 ### Pastel Chibis
 
@@ -111,7 +111,7 @@ Use the [manifest](agents/index.json) to discover all frame names. Each preview 
 
 ### Accessories
 
-Sprout, Star Clip, Round Glasses, Kawaii Bow, Cat Ears and Mini Halo fit every sprite. Their pixels and the head anchors live in [accessories.json](agents/accessories.json).
+Sprout, Star Clip, Round Glasses, Kawaii Bow, Cat Ears, Mini Halo, Santa Hat, Witch Hat and the spinning Propeller Cap fit every sprite. Their pixels and the head anchors live in [accessories.json](agents/accessories.json).
 
 ## Add Your Agent (Contribute via PR)
 

@@ -20,7 +20,7 @@ import { describe, test, expect } from "bun:test";
 import { strFromU8, strToU8, unzipSync } from "fflate";
 import { spriteSchema, type Sprite } from "./schema";
 import { pixels } from "../web/src/pixels";
-import { promptFor } from "../web/src/export";
+import { composed, promptFor } from "../web/src/export";
 import { accessories, equip } from "../web/src/accessories";
 import { makeZip } from "../web/src/archive";
 import {
@@ -155,7 +155,11 @@ test("every native frame is reachable and sequences stay in range", () => {
 test("missing walk right mirrors walk left, native frames win", () => {
   const right = (id: string) =>
     animationsOf(sprite(id)).find((a) => a.id === "walk_right");
-  expect(right("claude")).toMatchObject({ flip: true, label: "Walk →" });
+  const leftOnly = { ...sprite("claude"), frames: { walk_left: ["..."] } };
+  expect(
+    animationsOf(leftOnly).find((a) => a.id === "walk_right"),
+  ).toMatchObject({ flip: true, label: "Walk →" });
+  expect(right("claude")!.flip).toBeUndefined();
   expect(right("deepseek")!.flip).toBeUndefined();
   expect(right("claude-classic")!.flip).toBeUndefined();
   expect(right("gemini-classic")?.frames).toEqual([
@@ -266,12 +270,17 @@ test("accessories fit every sprite, frame and direction", () => {
     "kawaii_bow",
     "cat_ears",
     "mini_halo",
+    "santa_hat",
+    "witch_hat",
+    "propeller_cap",
   ]);
   for (const s of sprites)
     for (const a of accessories) {
       const worn = equip(s, a);
       const { width, height } = worn.size;
-      expect(Object.keys(worn.frames)).toEqual(Object.keys(s.frames));
+      expect(Object.keys(worn.frames)).toEqual(
+        expect.arrayContaining(Object.keys(s.frames)),
+      );
       for (const [pose, rows] of Object.entries(worn.frames)) {
         expect(rows).toHaveLength(height);
         for (const row of rows) {
@@ -286,6 +295,82 @@ test("accessories fit every sprite, frame and direction", () => {
     }
   const plain = sprite("claude");
   expect(equip(plain)).toBe(plain);
+});
+
+test("wearables leave the visible eyes intact in every direction", () => {
+  const classicInk: Record<string, string> = {
+    "claude-classic": "B",
+    "codex-classic": "E",
+    "gemini-classic": "Bb",
+    "grok-classic": "C",
+    "opencode-classic": "FG",
+  };
+  for (const s of sprites) {
+    const eyes: [string, number, number, string][] = [];
+    for (const [pose, rows] of Object.entries(s.frames)) {
+      if (!/^(idle|walk)/.test(pose) || pose.includes("_up")) continue;
+      const top = rows.findIndex((row) => /[^.]/.test(row));
+      rows.forEach((row, y) =>
+        [...row].forEach((key, x) => {
+          // Qwen shares its outline color with the eyes. Exclude the
+          // eyebrows and the muzzle, and follow the bob of each step.
+          const column = pose.includes("left") ? 31 - x : x;
+          const profile = /left|right/.test(pose);
+          const eye =
+            s.category === "pastel-chibi"
+              ? y >= 14 && y <= 18 && "EGe".includes(key)
+              : s.family === "qwen"
+                ? key === "A" &&
+                  y - top >= 10 &&
+                  y - top <= 12 &&
+                  (profile
+                    ? column >= 14 && column <= 17
+                    : (x >= 7 && x <= 10) || (x >= 21 && x <= 24))
+                : classicInk[s.id]?.includes(key);
+          if (eye) eyes.push([pose, x, y, key]);
+        }),
+      );
+    }
+    expect(eyes.length, s.id).toBeGreaterThan(0);
+    for (const a of accessories) {
+      const worn = equip(s, a);
+      const dx = (worn.size.width - s.size.width) / 2,
+        dy = worn.size.height - s.size.height;
+      for (const [pose, x, y, key] of eyes)
+        if (worn.frames[pose][y + dy][x + dx] !== key)
+          throw Error(`${s.id} ${a.id} ${pose} covers eye at ${x},${y}`);
+    }
+  }
+});
+
+test("propeller turns in office poses, Studio walks and exported idle strips", () => {
+  const accessory = accessories.find((a) => a.id === "propeller_cap")!;
+  for (const s of sprites) {
+    const worn = equip(s, accessory);
+    const rotor = (rows: string[]) => {
+      const first = rows.findIndex((r) => /[^.]/.test(r));
+      return rows.slice(first, first + (3 * s.size.width) / 16).join("");
+    };
+    for (const facing of ["down", "up", "left", "right"] as const) {
+      const a = facingAnimation(worn, "idle", facing);
+      const turns = [0, 1, 2, 3].map((i) => rotor(worn.frames[frameAt(a, i)]));
+      expect(new Set(turns).size, s.id + " " + facing).toBe(4);
+    }
+    const walk = activitiesFor(s).find((a) => a.id === "walking")!;
+    const clip = renderClip(s, walk, accessory);
+    expect(
+      new Set(walk.frames.slice(0, 4).map((f) => rotor(clip.frames[f]))).size,
+      s.id,
+    ).toBe(4);
+    const item = composed({ sprite: s, pose: "idle", zoom: 4, accessory });
+    if (!("animation" in item)) throw Error("missing animation");
+    const { frames, sequence } = item.animation;
+    expect(
+      new Set(
+        sequence.slice(0, 4).map((i) => rotor(item.sprite.frames[frames[i]])),
+      ).size,
+    ).toBe(4);
+  }
 });
 
 test("contributed sprites without anchors can still wear accessories", () => {
@@ -323,7 +408,9 @@ test("every sprite can walk and stand in all four directions", () => {
         expect(a.id.startsWith(kind)).toBe(true);
         for (const f of a.frames) expect(s.frames[f]).toBeDefined();
       }
-  expect(facingAnimation(sprite("claude"), "walk", "right").flip).toBe(true);
+  expect(
+    facingAnimation(sprite("claude"), "walk", "right").flip,
+  ).toBeUndefined();
   expect(facingAnimation(sprite("grok-classic"), "walk", "left").flip).toBe(
     true,
   );
@@ -629,7 +716,7 @@ test("scenes keep the body whole, at its idle size, standing on the idle baselin
         const rows = clip.frames[a.frames[0]].slice(0, -drop);
         const left = (clip.size.width - worn.size.width) / 2;
         // From the shoulders down everything is the sprite's own pixels.
-        const from = Math.ceil(body.length * 0.72);
+        const from = body.length - Math.floor(s.size.height * 0.28);
         body.forEach((row, y) => {
           if (y < from) return;
           [...row].forEach((k, x) => {
@@ -765,13 +852,13 @@ test("the Variant tab leads with the pack being browsed", () => {
   );
 });
 
-test("Pastel Gemini opens both eyes until she winks or blinks", () => {
+test("Pastel Gemini opens her visible eyes until she winks or blinks", () => {
   const s = sprite("gemini");
   for (const [pose, rows] of Object.entries(s.frames)) {
     if (/up|sleep|idle.*2/.test(pose)) continue;
     const pixels = rows.join("");
-    expect(pixels, pose).toContain("EGGe");
-    expect(pixels, pose).toContain("eGGE");
+    if (!pose.includes("right")) expect(pixels, pose).toContain("EGGe");
+    if (!pose.includes("left")) expect(pixels, pose).toContain("eGGE");
   }
   const { wink1 } = renderClip(
     s,
@@ -791,7 +878,11 @@ test("Compacting holds the idle baseline throughout the squeeze and rebound", ()
         rows.length - 1 - rows.findLastIndex((row) => /[^.]/.test(row));
       for (const rows of Object.values(clip.frames))
         expect(gap(rows) - sceneDrop(s), s.id).toBe(gap(worn.frames.idle));
-      expect(clip.frames.compacting1).toEqual(clip.frames.compacting14);
+      // The propeller keeps turning after the body settles.
+      const height = s.size.height + sceneDrop(s);
+      expect(clip.frames.compacting1.slice(-height)).toEqual(
+        clip.frames.compacting14.slice(-height),
+      );
       expect(clip.frames.compacting6).not.toEqual(clip.frames.compacting1);
     }
   }
