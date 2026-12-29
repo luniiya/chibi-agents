@@ -77,22 +77,34 @@ writeFileSync("web/public/showcase-pastel.png", hero);
   save("assets/showcase-classic.png", banner);
 
   // Keep the README lockup self-contained when served through GitHub.
-  function buddy(sprite: Sprite, x: number, y: number, angle: number) {
+  function buddy(sprite: Sprite, name: string) {
     const data = PNG.sync.write(png(sprite, 1)).toString("base64");
-    return `<image width="48" height="48" transform="translate(${x} ${y}) rotate(${angle} 24 24)" href="data:image/png;base64,${data}"/>`;
+    return `<image class="${name}" width="48" height="48" href="data:image/png;base64,${data}"/>`;
   }
   const [pip, codex, gemini] = group;
   writeFileSync(
     "assets/logo-banner.svg",
     `<svg xmlns="http://www.w3.org/2000/svg" width="374" height="96" viewBox="0 0 374 96">
   <style>
-    image { image-rendering: pixelated }
+    image {
+      image-rendering: pixelated;
+      transform-origin: 24px 24px;
+      animation: bloom 760ms cubic-bezier(.22, 1, .36, 1) backwards;
+    }
+    .pip { transform: translate(2px, 27px) rotate(-10deg); --start: 14px }
+    .codex { transform: translate(42px, 19px); --start: 42px; animation-delay: 55ms }
+    .gemini { transform: translate(82px, 27px) rotate(10deg); --start: 70px; animation-delay: 110ms }
+    @keyframes bloom {
+      from { transform: translate(var(--start), 31px) scale(.84); filter: grayscale(1) }
+      65% { filter: grayscale(0) }
+    }
+    @media (prefers-reduced-motion: reduce) { image { animation: none } }
     text { fill: #18181b; font: bold 36px system-ui, sans-serif; letter-spacing: -1px }
     @media (prefers-color-scheme: dark) { text { fill: #fafafa } }
   </style>
-  ${buddy(pip, 2, 27, -10)}
-  ${buddy(gemini, 82, 27, 10)}
-  ${buddy(codex, 42, 19, 0)}
+  ${buddy(pip, "pip")}
+  ${buddy(gemini, "gemini")}
+  ${buddy(codex, "codex")}
   <text x="150" y="60" textLength="220" lengthAdjust="spacingAndGlyphs">chibi-agents</text>
 </svg>
 `,
