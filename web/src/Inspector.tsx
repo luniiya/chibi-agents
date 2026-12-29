@@ -27,6 +27,7 @@ import type { Accessory, Sprite } from "../../scripts/schema";
 import { accessories, accessoryIcon } from "./accessories";
 import { activitiesFor, emotionsFor } from "./activities";
 import { Art, fit } from "./Art";
+import { maxFavorites } from "./favorites";
 import type { Choice } from "./export";
 import { PromptButton, PromptPreview, ZipButton } from "./ExportActions";
 import {
@@ -306,7 +307,7 @@ export function Inspector({
                 <Star />
                 {
                   activities.filter((a) => favorites.includes(a.id)).length
-                } of {activities.length} in Mini-Office
+                } of {Math.min(maxFavorites, activities.length)} in Mini-Office
               </small>
             }
           >

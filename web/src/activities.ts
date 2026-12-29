@@ -3,6 +3,7 @@ import type { Accessory, Sprite } from "../../scripts/schema";
 import { facingAnimation, frameAt, type Animation } from "./library";
 import { equip, inkFor } from "./accessories";
 import { emotions, expressions, faceOf } from "./faces";
+import { headOf, latte, lift, phones, sandwich, wrench } from "./handheld";
 
 export const tickMs = 150;
 const blink = [...Array(17).fill(0), 1];
@@ -56,6 +57,10 @@ const moves: Animation[] = [
   // Confetti needs time to rise and flutter down.
   clip("celebrate", 20),
   clip("walking", 16),
+  clip("eating", 24),
+  clip("assembling", 16),
+  clip("sipping", 24, "Coffee Break"),
+  clip("beats", 16),
 ];
 /** One move of their own, for sprites whose body has something to show off. */
 const signatures: Record<string, Animation> = {
@@ -113,7 +118,13 @@ const scenes = [
   "celebrate",
   "butterfly",
   "wizard",
+  "eating",
+  "assembling",
+  "sipping",
+  "beats",
 ];
+/** Happy while they last, for sprites with a face to show it. */
+const cheerful = ["celebrate", "eating", "sipping", "beats"];
 const cellOf = (sprite: Sprite) => (sprite.size.width < 32 ? 1 : 2);
 /** Rows a scene adds below the sprite's own canvas. */
 export const sceneDrop = (sprite: Sprite) =>
@@ -152,7 +163,11 @@ export function confettiAt(bit: number, frame: number) {
 function bodyFor(id: string, i: number, frames: Sprite["frames"]) {
   if (id === "sleeping") return frames.sleep;
   if (id === "compacting") return frames.idle;
+  if (id === "assembling") return frames[id + (i + 1)];
   if (id === "celebrate") return frames.happy1 ?? frames.idle;
+  // The second happy frame only warms the cheeks.
+  if (cheerful.includes(id))
+    return frames[i % 12 < 6 ? "happy1" : "happy2"] ?? frames.idle;
   // Eyes closed in concentration.
   if (id === "ultrathink") return frames.idle2;
   return frames[i === 6 ? "idle2" : "idle"];
@@ -200,30 +215,31 @@ export function renderClip(
     return { ...worn, frames };
   }
   const isFace = faces.includes(anim);
+  const working = id === "working" || id === "assembling";
   const drawn = expressions(
     sprite,
     isFace
       ? [id as (typeof emotions)[number]]
-      : id === "working"
+      : working
         ? ["focus", "focus2"]
-        : id === "celebrate" && sprite.id !== "gemini-classic"
+        : cheerful.includes(id) && sprite.id !== "gemini-classic"
           ? ["happy"]
           : [],
   );
   const work = Object.keys(sprite.frames).filter((f) => /^work\d*$/.test(f));
   const own: Sprite["frames"] = isFace
     ? Object.fromEntries(anim.frames.map((f) => [f, drawn.frames[f]]))
-    : id === "working"
+    : working
       ? Object.fromEntries(
           anim.frames.map((f, i) => [
             f,
             // With a single work frame, the eyes follow the screen instead.
             work.length < 2 && drawn.frames.focus
-              ? drawn.frames[i < 4 ? "focus" : "focus2"]
+              ? drawn.frames[i % 8 < 4 ? "focus" : "focus2"]
               : sprite.frames[
                   work.length > 1
                     ? work[(i >> 1) % work.length]
-                    : i === 6
+                    : i % 8 === 6
                       ? "idle2"
                       : (work[0] ?? "idle")
                 ],
@@ -251,6 +267,8 @@ export function renderClip(
   const keys = Object.fromEntries(
     Object.entries(colors).map(([k, v]) => [k, ink(v)]),
   );
+  const heart = "r.r/rrr/.r.";
+  const head = headOf(sprite);
   const total = anim.frames.length;
   const frames: Sprite["frames"] = {};
   anim.frames.forEach((name, i) => {
@@ -283,19 +301,92 @@ export function renderClip(
       );
     const turn = (i / total) * Math.PI * 2;
     // Lift in pixels, so a hover can be as fine as the art itself.
-    let lift = 0;
-    if (id === "celebrate") lift = [0, 1, 3, 4, 4, 3, 1, 0][i % 8] * unit;
+    let rise = 0;
+    if (id === "celebrate") rise = [0, 1, 3, 4, 4, 3, 1, 0][i % 8] * unit;
     if (id === "ultrathink")
-      lift = Math.round((1 - Math.cos(turn)) * unit * 0.75);
-    if (id === "butterfly") lift = Math.round((1 - Math.cos(turn)) * 2);
+      rise = Math.round((1 - Math.cos(turn)) * unit * 0.75);
+    if (id === "assembling")
+      rise = Math.min(unit, [0, 0, 1, 1, 2, 1, 0, 0][i % 8]);
+    if (id === "beats") rise = [0, 0, 1, 1][i % 4];
+    if (id === "butterfly") rise = Math.round((1 - Math.cos(turn)) * 2);
     // Tall hats keep the feet down rather than lose their top.
-    lift = Math.max(0, Math.min(lift, canvas.feet * unit - worn.size.height));
-    const feet = canvas.feet * unit - lift;
+    rise = Math.max(0, Math.min(rise, canvas.feet * unit - worn.size.height));
+    const feet = canvas.feet * unit - rise;
     let body = spinningScene ? worn.frames[name] : bodyFor(id, i, worn.frames);
     const top =
       (feet - body.length + body.findIndex((row) => /[^.]/.test(row))) / unit;
 
+    /** Little things drifting up beside the head, `bits` at a time. */
+    const drift = (bits: string[]) =>
+      bits.forEach((bit, j) => {
+        const t = (i / total + j / bits.length) % 1;
+        if (t > 0.9) return;
+        const side = j % 2 ? 28 : 5;
+        stamp(
+          side + Math.sin(t * 9 + j) * 0.8,
+          Math.max(0, top + 9 - 12 * t),
+          bit,
+        );
+      });
+    // Where the sprite's own canvas starts, in pixels.
+    const left = (width - sprite.size.width) / 2,
+      above = feet - sprite.size.height;
+    /** Draws a prop in single pixels, with the first `bitten` columns gone. */
+    const prop = (
+      art: { fine: typeof sandwich.fine; plain: typeof sandwich.fine },
+      x: number,
+      y: number,
+      bitten = 0,
+    ) => {
+      const { rows, ink: inks } = unit > 1 ? art.fine : art.plain;
+      rows.forEach((row, dy) =>
+        [...row].forEach((key, dx) => {
+          // Teeth leave a scalloped edge.
+          const edge = bitten && bitten + (dy % 3 === 1 ? 1 : 0);
+          if (inks[key] && dx >= edge)
+            dot(left + x + dx, above + y + dy, ink(inks[key]));
+        }),
+      );
+    };
+    const middle = sprite.size.width / 2;
+
     switch (id) {
+      case "eating":
+        drift([heart, ".", heart]);
+        break;
+      case "sipping":
+        drift([heart, "w./.w/.w/w.", ".w/w./w./.w"]);
+        break;
+      case "assembling":
+        drift([".b./b.b/.b.", ".y./ywy/.y.", "bbb/.b./.b.", ".y./ywy/.y."]);
+        break;
+      case "beats": {
+        drift([
+          ".pp/.p./pp.",
+          ".yyyy/.y..y/yy.yy",
+          ".cc/.c./cc.",
+          ".llll/.l..l/ll.ll",
+        ]);
+        // The band arches over the head from behind, so hats go on top.
+        const reach = (head.right - head.left) / 2,
+          center = head.left + reach;
+        const arch = (x: number, grow: number) => {
+          const across = Math.abs(x + 0.5 - center) / (reach + grow);
+          if (across >= 1) return head.ear;
+          const tall = head.ear - head.top + grow;
+          return Math.round(head.ear - tall * (1 - across ** 2.6) ** (1 / 2.6));
+        };
+        for (let x = head.left - 3; x < head.right + 3; x++) {
+          const band = (from: number, to: number, color: string) => {
+            for (let y = arch(x, from); y < arch(x, to); y++)
+              dot(left + x, above + y, ink(color));
+          };
+          if (unit > 1) band(3, -1, phones.line);
+          band(unit, 0, phones.base);
+          if (unit > 1) band(2, 1, phones.lit);
+        }
+        break;
+      }
       case "thinking": {
         if (liveBubble) break;
         const y = Math.max(0, Math.min(top - 10, 4)) + (i < 6 ? 0 : 1 / unit);
@@ -435,6 +526,67 @@ export function renderClip(
           dot((width - row.length) / 2 + x, feet - body.length + y, k);
       }),
     );
+    if (id === "eating") {
+      // Three bites, then a happy chew before the next sandwich.
+      const bite = Math.floor(i / 6),
+        beat = i % 6;
+      if (bite < 3) {
+        const eaten = bite + (beat > 2 ? 1 : 0);
+        const size = unit > 1 ? 3 : 1;
+        const up = lift(beat, 1, 4);
+        prop(
+          sandwich,
+          middle - 1 - eaten * size,
+          head.mouth + (unit > 1 ? 2 : 1) - Math.round(up * unit * 1.5),
+          eaten * size,
+        );
+        if (beat > 2)
+          for (let j = 0; j < 4; j++)
+            dot(
+              left + middle + [-3, 4, -1, 2][j] * unit,
+              above + head.mouth + (beat - 2 + (j % 2)) * unit,
+              ink(sandwich.fine.ink[j % 2 ? "b" : "#"]),
+            );
+      }
+    }
+    if (id === "sipping")
+      prop(
+        latte,
+        middle - 3 * unit,
+        head.mouth + unit * 2 - Math.round(lift(i, 7, 17) * unit * 2) - unit,
+      );
+    if (id === "assembling")
+      prop(
+        wrench[(i >> 1) % 2],
+        middle + unit,
+        head.mouth - (unit - 1) - ((i >> 1) % 2 ? 0 : unit),
+      );
+    if (id === "beats") {
+      const w = unit > 1 ? 6 : 2,
+        h = unit > 1 ? 10 : 4;
+      for (const [x, shine] of [
+        [head.left - w / 2, unit > 1 ? 1 : 0],
+        [head.right - w / 2, unit > 1 ? 3 : 1],
+      ])
+        for (let dy = 0; dy < h; dy++)
+          for (let dx = 0; dx < w; dx++) {
+            const rim = dx === 0 || dx === w - 1 || dy === 0 || dy === h - 1;
+            const corner =
+              (dx === 0 || dx === w - 1) && (dy === 0 || dy === h - 1);
+            if (unit > 1 && corner) continue;
+            dot(
+              left + x + dx,
+              above + head.ear - h / 2 + dy,
+              ink(
+                unit > 1 && rim
+                  ? phones.line
+                  : dx === shine
+                    ? phones.lit
+                    : phones.base,
+              ),
+            );
+          }
+    }
     if (id === "wizard") {
       // The brim rests on the flat top of the head.
       stamp(

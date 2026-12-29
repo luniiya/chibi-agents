@@ -37,6 +37,8 @@ bun run build
 bun run dev
 ```
 
+New activities for every character follow the rule in [AGENTS.md](AGENTS.md).
+
 Review your sprite at [http://localhost:7271](http://localhost:7271) on light and dark backgrounds. Check the edges, palette and animation. After editing JSON, rerun `bun run build:sprites` and reload the page.
 
 ## 4. Open a pull request

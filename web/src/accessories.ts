@@ -10,6 +10,41 @@ const GRID = 16;
 // Nest brims below the bonnet, crest or ears, leaving clips and halos alone.
 const tuckedHats = new Set(["santa_hat", "witch_hat", "propeller_cap"]);
 const raisedCrowns = new Set(["deepseek", "glm", "grok", "gpt"]);
+/**
+ * Hats that are part of a sprite's own art, so another hat can take their
+ * place. Their colors turn into hair, `rows` deep from the top of the head.
+ */
+const ownHats: Record<string, { rows: number; hair: Record<string, string> }> =
+  {
+    deepseek: {
+      rows: 11,
+      hair: { W: "c", w: "b", v: "b", u: "h", g: "c", o: "c", y: "c" },
+    },
+  };
+function bareheaded(sprite: Sprite): Sprite {
+  const hat = ownHats[sprite.id];
+  if (!hat) return sprite;
+  const frames = Object.fromEntries(
+    Object.entries(sprite.frames).map(([pose, rows]) => {
+      const top = firstRow(rows);
+      return [
+        pose,
+        rows.map((row, y) =>
+          y > top + hat.rows
+            ? row
+            : row.replace(/./g, (key, x: number) => {
+                const hair = hat.hair[key];
+                if (hair !== "c") return hair ?? key;
+                // Loose strands, like the rest of the hair.
+                if ((x + 2 * y) % 7 === 0) return "b";
+                return (x + 3 * y) % 11 === 0 ? "d" : hair;
+              }),
+        ),
+      ];
+    }),
+  );
+  return { ...sprite, frames };
+}
 type View = "front" | "side" | "back";
 type Pixel = { x: number; y: number; color: string };
 
@@ -142,6 +177,7 @@ export function inkFor(palette: Record<string, string>) {
  */
 export function equip(sprite: Sprite, accessory?: Accessory): Sprite {
   if (!accessory) return sprite;
+  if (tuckedHats.has(accessory.id)) sprite = bareheaded(sprite);
   const cell = sprite.size.width / GRID;
   // Keep the original poses addressable. Short loops need enough distinct
   // poses for a full turn even when the body is stationary or has two steps.

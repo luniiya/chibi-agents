@@ -24,6 +24,18 @@ import {
   type Fabric,
   type Timber,
 } from "./furniture";
+import {
+  beatGlow,
+  bento,
+  cake,
+  equalizer,
+  kitStage,
+  latte,
+  manual,
+  saucer,
+  shelfKit,
+  turntables,
+} from "./props";
 
 export const worlds = [
   { id: "office", name: "Cozy Office" },
@@ -49,7 +61,7 @@ export type Scene = {
   /** Moving parts, `t` in seconds. */
   drift?: (p: Pen, room: Room, t: number) => void;
   glow?: (p: Pen, room: Room, t: number) => void;
-  live: (p: Pen, room: Room, t: number, typing: boolean) => void;
+  live: (p: Pen, room: Room, t: number, busy: boolean) => void;
 };
 
 const deskAt = (p: Pen, room: Room) =>
@@ -391,8 +403,8 @@ const plank: Timber = {
 };
 const blossoms = ["#ffffff", "#ffd94f", "#ff9ec4", "#b99cf2"];
 const field: Scene = {
+  // No dusk: this field is sunny in dark mode too.
   shadow: "#1f4a2a42",
-  dusk: "#26286640",
   sky(p, { w, wall }) {
     const bands = ["#6cc3f7", "#8ad2fa", "#a9e0fb", "#c9eefc", "#e6f8fb"];
     const step = Math.ceil(wall / bands.length);
@@ -477,26 +489,14 @@ const field: Scene = {
     // The tree and the shade it throws over the blanket.
     const tx = room.spots.couch.seat.x + 23;
     p.disc("#2a6a4044", tx - 14, wall + 20, 42, 12);
-    p.rect("#4f321f", tx - 5, wall - 22, 11, 34)
+    p.rect("#4f321f", tx - 5, wall - 36, 11, 48)
       .rect("#4f321f", tx - 8, wall + 9, 17, 4)
-      .rect("#8a5a35", tx - 4, wall - 22, 9, 33)
+      .rect("#8a5a35", tx - 4, wall - 36, 9, 47)
       .rect("#8a5a35", tx - 7, wall + 10, 15, 2)
-      .rect("#b27c4a", tx - 3, wall - 20, 2, 30)
-      .rect("#6d4427", tx + 2, wall - 20, 3, 31);
-    for (let i = 0; i < 6; i++)
-      p.rect("#6d4427", tx - 1 + (i % 2) * 2, wall - 16 + i * 5, 1, 3);
-    const top = wall - 34;
-    foliage(p, tx - 15, top + 7, 15, 12, leaves);
-    foliage(p, tx + 14, top + 6, 15, 12, leaves);
-    foliage(p, tx, top - 4, 21, 17, leaves);
-    foliage(p, tx - 1, top + 9, 14, 9, leaves);
-    for (const [x, y] of [
-      [-18, 8],
-      [12, 9],
-      [-4, -8],
-      [6, 2],
-    ])
-      p.rect("#c43d3d", tx + x, top + y, 3, 3).px("#ff9c8a", [tx + x, top + y]);
+      .rect("#b27c4a", tx - 3, wall - 34, 2, 44)
+      .rect("#6d4427", tx + 2, wall - 34, 3, 45);
+    for (let i = -2; i < 6; i++)
+      p.rect("#6d4427", tx - 1 + Math.abs(i % 2) * 2, wall - 16 + i * 5, 1, 3);
   },
   behind(p, room) {
     // Gingham, a little wider at the near edge.
@@ -532,6 +532,20 @@ const field: Scene = {
       .rect(plank.lit, -29, -10, 58, 1);
   },
   front(p, room) {
+    // The crown hangs over whoever naps below, hats and all.
+    const tx = room.spots.couch.seat.x + 23;
+    const top = room.wall - 48;
+    foliage(p, tx - 15, top + 7, 15, 12, leaves);
+    foliage(p, tx + 14, top + 6, 15, 12, leaves);
+    foliage(p, tx, top - 4, 21, 17, leaves);
+    foliage(p, tx - 1, top + 9, 14, 9, leaves);
+    for (const [x, y] of [
+      [-18, 8],
+      [12, 9],
+      [-4, -8],
+      [6, 2],
+    ])
+      p.rect("#c43d3d", tx + x, top + y, 3, 3).px("#ff9c8a", [tx + x, top + y]);
     // The picnic basket and a slice of watermelon.
     const q = couchAt(p, room);
     q.rect("#1f4a2a33", 17, 9, 19, 3)
@@ -564,7 +578,7 @@ const field: Scene = {
       .rect(plank.dark, -31, 13, 62, 1);
     deskTop(desk, room.spots.desk.w, plank, 7);
     for (const y of [-5, -2]) desk.rect(plank.dark, -31, y, 62, 1);
-    laptop(desk);
+    bento(desk);
     // Lemonade, a glass and a jar of flowers.
     desk
       .outlined("#ffe56b", "#8a7a4a", 14, -14, 9, 11)
@@ -590,8 +604,7 @@ const field: Scene = {
         .rect(color, x - 1, y + 1, 5, 1)
         .px("#e8892f", [x + 1, y + 1]);
   },
-  live(p, room, t, typing) {
-    laptopGlow(deskAt(p, room), typing);
+  live(p, room, t) {
     // Two butterflies on slow loops.
     for (const [i, color] of ["#ffb03a", "#f5f0ff"].entries()) {
       const a = t * 0.5 + i * 2.6;
@@ -825,8 +838,7 @@ const ikea: Scene = {
     deskTop(desk, room.spots.desk.w, c, 5);
     deskLamp(desk.at(-29, -14), [blue, "#2f86d0", "#9ed0f5"]);
     mug(desk.at(-19, -8), "#ffffff", blue);
-    laptop(desk);
-    monitor(desk.at(12, -21));
+    manual(desk);
     // The price, on a string.
     desk
       .rect("#5a4a2a", -3, 4, 1, 3)
@@ -847,11 +859,10 @@ const ikea: Scene = {
         { "#": "#1f2a44" },
       );
   },
-  live(p, room, t, typing) {
+  live(p, room, t, busy) {
     const desk = deskAt(p, room);
     steam(desk.at(-19, -8), t);
-    laptopGlow(desk, typing);
-    monitorGlow(desk.at(12, -21), t, typing);
+    shelfKit(desk.at(12, -20), busy ? kitStage(t) : 2);
   },
 };
 
@@ -1116,9 +1127,8 @@ const cafe: Scene = {
       .outlined("#2e2736", "#1c1620", -14, 14, 28, 4)
       .rect("#5a5066", -12, 15, 22, 1);
     deskTop(desk, room.spots.desk.w, walnut, 9);
-    laptop(desk);
-    mug(desk.at(-22, -8), "#fff8ec", "#5f9480");
-    desk.rect("#e9dccb", -24, -1, 11, 1);
+    saucer(desk);
+    cake(desk.at(-23, -9));
     // A croissant and a candle.
     desk
       .rect("#fff8ec", 14, -3, 13, 2)
@@ -1143,10 +1153,12 @@ const cafe: Scene = {
       .outlined("#f3b45a", "#5a3020", -31, -8, 6, 6)
       .rect("#ffe6a0", -30, -7, 4, 2);
   },
-  live(p, room, t, typing) {
+  live(p, room, t, busy) {
     const desk = deskAt(p, room);
-    steam(desk.at(-22, -8), t);
-    laptopGlow(desk, typing);
+    if (!busy) {
+      latte(desk.at(0, -2));
+      steam(desk.at(-3, -10), t);
+    }
     const flicker = Math.floor(t * 6) % 3;
     desk
       .rect("#ffd98a30", -34, -15, 12, 9)
@@ -1447,15 +1459,17 @@ const rooftop: Scene = {
     }
     deskTop(desk, room.spots.desk.w, crate, 4);
     deskLamp(desk.at(-29, -14), ["#8a5a1c", "#ffb84a", "#ffe6a0"]);
-    mug(desk.at(-19, -8), "#dff3ff", "#8f63bd");
-    laptop(desk);
-    monitor(desk.at(12, -21));
+    mug(desk.at(-22, -8), "#dff3ff", "#8f63bd");
+    monitor(desk.at(18, -21), 14);
   },
-  live(p, room, t, typing) {
+  live(p, room, t, busy) {
     const desk = deskAt(p, room);
-    steam(desk.at(-19, -8), t);
-    laptopGlow(desk, typing);
-    monitorGlow(desk.at(12, -21), t, typing);
+    steam(desk.at(-22, -8), t);
+    turntables(desk, t, busy);
+    if (busy) {
+      equalizer(desk.at(18, -21), t);
+      beatGlow(desk, t);
+    } else monitorGlow(desk.at(18, -21), t, false, 14);
   },
 };
 

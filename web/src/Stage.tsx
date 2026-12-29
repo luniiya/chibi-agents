@@ -10,7 +10,6 @@ import {
   ArrowLeft,
   BookOpen,
   Hand,
-  Laptop,
   Monitor,
   Moon,
   Play,
@@ -30,7 +29,10 @@ import { PromptButton, ShareButton, ZipButton } from "./ExportActions";
 import { Burst, Pills } from "./motion";
 import { PlayRoom, type PlayHandle } from "./PlayRoom";
 import { ClipTiles } from "./Tile";
+import { maxFavorites } from "./favorites";
+import { spots } from "./spots";
 import type { Player } from "./usePlayer";
+import type { WorldId } from "./worlds";
 
 export type Mode = "studio" | "play";
 export type Backdrop = "Auto" | "Light" | "Dark";
@@ -116,6 +118,8 @@ export function Stage({
   toast,
   summary,
   favorites,
+  world,
+  onWorld,
   onGallery,
   canReset,
   onReset,
@@ -138,6 +142,9 @@ export function Stage({
   summary: string;
   /** Up to nine animations for the office menu. */
   favorites: string[];
+  /** The world the office is painted as. */
+  world: WorldId;
+  onWorld: (world: WorldId) => void;
   onGallery: () => void;
   canReset: boolean;
   onReset: () => void;
@@ -283,6 +290,8 @@ export function Stage({
             spriteScale={fit(sprite, 1)}
             dark={!light}
             name={title}
+            place={world}
+            onPlace={onWorld}
           />
         </div>
       )}
@@ -331,17 +340,19 @@ export function Stage({
       {mode === "play" ? (
         <footer key="play-controls" className="game">
           <div className="stage-actions">
-            <button className="glass" onClick={() => room.current?.use("desk")}>
-              <Laptop />
-              Work
-            </button>
-            <button
-              className="glass"
-              onClick={() => room.current?.use("couch")}
-            >
-              <Moon />
-              Sleep
-            </button>
+            {(["desk", "couch"] as const).map((spot) => {
+              const { label, icon: Icon } = spots[world][spot];
+              return (
+                <button
+                  key={spot}
+                  className="glass"
+                  onClick={() => room.current?.use(spot)}
+                >
+                  <Icon />
+                  {label}
+                </button>
+              );
+            })}
             <button
               className="glass"
               onClick={() => room.current?.gesture("wave")}
@@ -374,17 +385,18 @@ export function Stage({
                     room.current?.perform(id);
                   }}
                 >
-                  {Array.from({ length: moves.length - starred.length }).map(
-                    (_, i) => (
-                      <span
-                        key={i}
-                        className="vacant"
-                        title="Star a move in Studio to fill this slot"
-                      >
-                        <Star />
-                      </span>
-                    ),
-                  )}
+                  {Array.from({
+                    length:
+                      Math.min(maxFavorites, moves.length) - starred.length,
+                  }).map((_, i) => (
+                    <span
+                      key={i}
+                      className="vacant"
+                      title="Star a move in Studio to fill this slot"
+                    >
+                      <Star />
+                    </span>
+                  ))}
                 </ClipTiles>
               )}
             </div>

@@ -24,6 +24,7 @@ import {
 } from "./share";
 import { parseFavorites, toggleFavorite } from "./favorites";
 import { usePlayer } from "./usePlayer";
+import { parseWorld, type WorldId } from "./worlds";
 import "./style.css";
 
 export const repo = "https://github.com/luniiya/chibi-agents";
@@ -88,6 +89,8 @@ function App({ originals }: { originals: Sprite[] }) {
   const [favorites, setFavorites] = useState(() =>
     parseFavorites(localStorage.moves),
   );
+  // Lives here, so the picked world outlasts every trip through Studio.
+  const [world, setWorld] = useState(() => parseWorld(localStorage.world));
   const [packed, setPacked] = useState<string[]>([]);
   const [burst, setBurst] = useState(0);
   const [toast, setToast] = useState<{
@@ -111,6 +114,10 @@ function App({ originals }: { originals: Sprite[] }) {
     if (variant === id) return;
     setId(variant);
     setBurst((n) => n + 1);
+  }
+  function repaint(next: WorldId) {
+    setWorld(next);
+    localStorage.world = next;
   }
   function notify(text: string, ok = true) {
     setToast({ id: Date.now(), text, ok });
@@ -258,6 +265,8 @@ function App({ originals }: { originals: Sprite[] }) {
         repo={repo}
         summary={summary}
         favorites={favorites}
+        world={world}
+        onWorld={repaint}
         onMode={switchMode}
         onBackdrop={setBackdrop}
         notify={notify}

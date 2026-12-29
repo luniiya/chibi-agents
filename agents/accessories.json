@@ -287,11 +287,11 @@
           "at": "top",
           "dx": -4,
           "dy": -8,
-          "rows": ["..........", "KSSSKKRHHK", ".KKKWWKKK.", "....KK...."],
+          "rows": [".KKK..KKK.", "KSSSKKRHHK", ".KKKWWKKK.", "....KK...."],
           "cycle": [
-            ["......KHK.", "....KWRK..", "..KSSK....", ".KSKKK...."],
-            ["....KR....", "....KW....", "....SK....", "....KK...."],
-            ["..........", "KHHRKKSSSK", ".KKKWWKKK.", "....KK...."]
+            [".....KKKK.", "...KKRHHK.", ".KSSWWKK..", "..KKKK...."],
+            ["...KKKK...", "...KRHK...", "...KSWK...", "....KK...."],
+            [".KKK..KKK.", "KHHRKKSSSK", ".KKKWWKKK.", "....KK...."]
           ]
         }
       ]

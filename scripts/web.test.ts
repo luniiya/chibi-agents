@@ -38,6 +38,8 @@ import {
 } from "../web/src/play";
 import { Pen, type Surface } from "../web/src/pen";
 import { parseWorld, scenes, worlds } from "../web/src/worlds";
+import { spots } from "../web/src/spots";
+import { headOf } from "../web/src/handheld";
 import {
   allFrames,
   animationsOf,
@@ -373,6 +375,45 @@ test("propeller turns in office poses, Studio walks and exported idle strips", (
   }
 });
 
+test("a hat replaces the beret DeepSeek was drawn with", () => {
+  const s = sprite("deepseek");
+  const beret = (rows: string[]) => {
+    const first = s.frames.idle.findIndex((r) => /[^.]/.test(r));
+    const top = rows.slice(-s.size.height).slice(first, first + 11);
+    return top.join("").match(/[Wwv]/g)?.length ?? 0;
+  };
+  expect(beret(s.frames.idle)).toBeGreaterThan(100);
+  for (const a of accessories) {
+    const worn = equip(s, a);
+    const isHat = ["santa_hat", "witch_hat", "propeller_cap"].includes(a.id);
+    for (const pose of Object.keys(s.frames))
+      if (isHat) expect(beret(worn.frames[pose]), a.id + pose).toBe(0);
+    if (!isHat) expect(beret(worn.frames.idle)).toBeGreaterThan(50);
+  }
+});
+
+test("every propeller blade is outlined and none of it leaves the canvas", () => {
+  const cap = accessories.find((a) => a.id === "propeller_cap")!;
+  const { rows, cycle = [] } = cap.layers.find((l) => l.cycle)!;
+  for (const turn of [rows, ...cycle]) {
+    expect(turn[0]).toMatch(/^[.K]*K[.K]*$/);
+    for (const row of turn) expect(row).toMatch(/^\.*K.*K\.*$/);
+  }
+  for (const s of sprites)
+    for (const a of activitiesFor(s)) {
+      const { frames, palette } = renderClip(s, a, cap);
+      const lids = Object.values(frames).map((rows) => {
+        const lid = rows.find((r) => /[^.]/.test(r))!;
+        return palette[lid.replaceAll(".", "")[0]];
+      });
+      // Scenes may float something above the hat, everything else tops out in ink.
+      if (!clipDrop(s, a.id))
+        expect(new Set(lids), s.id + " " + a.id).toEqual(new Set(["#292445"]));
+      else
+        expect(equip(s, cap).size.height).toBeLessThanOrEqual(sceneDrop(s) * 7);
+    }
+});
+
 test("contributed sprites without anchors can still wear accessories", () => {
   const s = { ...sprite("claude-classic"), id: "newcomer" };
   for (const a of accessories)
@@ -547,6 +588,56 @@ describe("playground", () => {
     for (const bad of [undefined, null, "", "moon", "toString"])
       expect(parseWorld(bad)).toBe("office");
   });
+  test("every seat plays an animation from the library", () => {
+    const seats = worlds.map(({ id }) =>
+      Object.values(spots[id]).map(({ label, clip }) => label + ": " + clip),
+    );
+    expect(seats).toEqual([
+      ["Work: working", "Sleep: sleeping"],
+      ["Picnic: eating", "Nap: sleeping"],
+      ["Assemble: assembling", "Test Sofa: sleeping"],
+      ["Sip Coffee: sipping", "Chill: sleeping"],
+      ["Beats: beats", "Lounge: sleeping"],
+    ]);
+    for (const s of sprites) {
+      const ids = activitiesFor(s).map((a) => a.id);
+      for (const { id } of worlds)
+        for (const { clip } of Object.values(spots[id]))
+          expect(ids, s.id).toContain(clip);
+    }
+  });
+  test("props find the face of every sprite", () => {
+    for (const s of sprites) {
+      const { mouth, ear, top, left, right } = headOf(s);
+      expect(top).toBeLessThan(ear);
+      expect(ear).toBeLessThan(mouth);
+      expect(mouth).toBeLessThan(s.size.height * 0.62);
+      expect(left).toBeLessThan(s.size.width / 4);
+      expect(right).toBeGreaterThan((s.size.width * 3) / 4);
+    }
+  });
+  test("every sprite holds its props in whole pixels", () => {
+    for (const s of sprites)
+      for (const [id, colors] of [
+        ["eating", ["#eeb268", "#4fae4a"]],
+        ["assembling", ["#aeb9cf"]],
+        ["sipping", ["#fffaf0", "#5f9480"]],
+        ["beats", ["#ff7fa8"]],
+      ] as const) {
+        const anim = activitiesFor(s).find((a) => a.id === id)!;
+        const { frames, palette } = renderClip(s, anim);
+        const art = frames[anim.frames[0]].join("");
+        for (const color of colors) {
+          const key = Object.keys(palette).findLast(
+            (k) => palette[k] === color,
+          )!;
+          expect(
+            art.split(key).length,
+            `${s.id} ${id} ${color}`,
+          ).toBeGreaterThan(2);
+        }
+      }
+  });
   test.each([
     [195, 422, 38],
     [289, 181, 20],
@@ -601,6 +692,7 @@ describe("playground", () => {
           (p) => scene.drift?.(p, room, 3.7),
           (p) => scene.glow?.(p, room, 3.7),
           (p) => scene.live(p, room, 3.7, true),
+          (p) => scene.live(p, room, 3.7, false),
         ]);
         return JSON.stringify([...still]);
       });
@@ -715,6 +807,9 @@ test("scenes keep the body whole, at its idle size, standing on the idle baselin
         const body = worn.frames[a.id === "sleeping" ? "sleep" : "idle"];
         const rows = clip.frames[a.frames[0]].slice(0, -drop);
         const left = (clip.size.width - worn.size.width) / 2;
+        // Hands hold these, in front of the body.
+        if (["eating", "assembling", "sipping", "beats"].includes(a.id))
+          continue;
         // From the shoulders down everything is the sprite's own pixels.
         const from = body.length - Math.floor(s.size.height * 0.28);
         body.forEach((row, y) => {
@@ -740,6 +835,10 @@ test("activities are universal, plus a signature move for some", () => {
     "sleeping",
     "celebrate",
     "walking",
+    "eating",
+    "assembling",
+    "sipping",
+    "beats",
   ];
   const own: Record<string, string> = {
     deepseek: "tail_wag",

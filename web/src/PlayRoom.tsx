@@ -3,18 +3,12 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
-  useState,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type Ref,
 } from "react";
 import type { Accessory, Sprite } from "../../scripts/schema";
-import {
-  facingAnimation,
-  frameAt,
-  poseAnimation,
-  type Facing,
-} from "./library";
+import { facingAnimation, frameAt, type Facing } from "./library";
 import { equip } from "./accessories";
 import { drawBubble, messageFor, type BubbleMessage } from "./bubble.ts";
 import { activitiesFor, clipDrop, renderClip, tickMs } from "./activities";
@@ -51,7 +45,9 @@ import {
   paints,
   type Glyph,
 } from "./room";
-import { parseWorld, worlds, type WorldId } from "./worlds";
+import { headOf } from "./handheld";
+import { activityAt } from "./spots";
+import { worlds, type WorldId } from "./worlds";
 import { WorldPicker } from "./WorldPicker";
 
 export type PlayHandle = {
@@ -88,6 +84,13 @@ const keys: Record<string, Facing> = {
 const confetti = ["#ffd34d", "#ff9ec4", "#a99bf5", "#7fd8f5", "#8fdc9a"];
 const codeInk = ["#5fc9a8", "#8f80ec", "#f09a5a"];
 const SPLASH_SECONDS = 0.9;
+/** How far along the character is into the desk chair, from 0 to 1. */
+function atDesk({ seat, hop }: State, room: Room) {
+  const { x, y } = room.spots.desk.seat;
+  if (!hop) return Number(seat === "desk");
+  if (seat === "desk") return hop.t;
+  return hop.from.x === x && hop.from.y === y ? 1 - hop.t : 0;
+}
 const pick = <T,>(list: readonly T[]) =>
   list[Math.floor(Math.random() * list.length)];
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -100,6 +103,8 @@ export function PlayRoom({
   spriteScale,
   dark,
   name,
+  place,
+  onPlace,
   ref,
 }: {
   sprite: Sprite;
@@ -108,12 +113,14 @@ export function PlayRoom({
   spriteScale: number;
   dark: boolean;
   name: string;
+  /** The world the room is painted as. */
+  place: WorldId;
+  onPlace: (world: WorldId) => void;
   ref: Ref<PlayHandle>;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const world = useRef<{ room: Room; state: State; zoom: number } | null>(null);
-  const [place, setPlace] = useState(() => parseWorld(localStorage.world));
   const picker = useRef<HTMLDivElement>(null);
   /** The last frame of the previous world, while paint washes it away. */
   const splash = useRef<{ old: HTMLCanvasElement; t: number } | null>(null);
@@ -134,11 +141,14 @@ export function PlayRoom({
     const clips = new Map<string, Sprite>();
     const idle = sprite.frames.idle;
     const lastRow = idle.findLastIndex((row) => /[^.]/.test(row));
-    const firstRow = idle.findIndex((row) => /[^.]/.test(row));
     return {
       feet: (lastRow + 1) * spriteScale,
+      /** Short characters sit up, to eat over the table instead of under it. */
+      boost: Math.max(
+        0,
+        Math.min(8, 18 - (lastRow + 1 - headOf(plain).mouth) * spriteScale),
+      ),
       under: (idle.length - 1 - lastRow) * spriteScale,
-      tall: (lastRow + 1 - firstRow) * spriteScale,
       /** Scenes are drawn on a taller canvas, `drop` rows deeper at the feet. */
       drop: (id: string) => clipDrop(plain, id) * spriteScale,
       can: (id: string) => activitiesFor(plain).some((a) => a.id === id),
@@ -219,7 +229,6 @@ export function PlayRoom({
     const w = world.current,
       canvas = canvasRef.current;
     if (next === place || !w || !canvas) return;
-    localStorage.world = next;
     if (!reducedMotion()) {
       const old = document.createElement("canvas");
       old.width = canvas.width;
@@ -243,7 +252,7 @@ export function PlayRoom({
         color: paints[i % paints.length],
       });
     }
-    setPlace(next);
+    onPlace(next);
   }
   function use() {
     const w = world.current;
@@ -264,7 +273,10 @@ export function PlayRoom({
       act((s, room) => perform(s, room, id));
       canvasRef.current?.focus({ preventScroll: true });
     },
-    performing: () => world.current?.state.activity?.id,
+    performing() {
+      const s = world.current?.state;
+      return s?.activity?.id ?? activityAt(place, s?.seat ?? null)?.clip;
+    },
   }));
 
   useEffect(() => {
@@ -306,36 +318,25 @@ export function PlayRoom({
     }
     let last = performance.now(),
       clock = 0,
+      seatedAt = 0,
       nextParticle = 0,
       raf = 0;
 
+    /** Code drifts off the keyboard. Everything else is in the animation. */
     function emit(s: State) {
       if (clock < nextParticle || s.hop) return;
-      if (s.seat === "couch") {
-        nextParticle = clock + 0.9;
-        particles.current.push({
-          x: s.x + 14,
-          y: s.y - live.current.look.tall - 1,
-          vx: 5,
-          vy: -11,
-          age: 0,
-          life: 2,
-          glyph: "z",
-          color: live.current.dark ? "#b9aefa" : "#7a6bd0",
-        });
-      } else if (s.seat === "desk") {
-        nextParticle = clock + 0.3;
-        particles.current.push({
-          x: s.x + between(-20, 18),
-          y: s.y - between(8, 26),
-          vx: between(-3, 3),
-          vy: between(-16, -9),
-          age: 0,
-          life: between(0.9, 1.5),
-          glyph: pick(["lt", "gt", "slash", "plus", "dot"] as const),
-          color: pick(codeInk),
-        });
-      }
+      if (activityAt(live.current.place, s.seat)?.clip !== "working") return;
+      nextParticle = clock + 0.3;
+      particles.current.push({
+        x: s.x + between(-20, 18),
+        y: s.y - between(8, 26),
+        vx: between(-3, 3),
+        vy: between(-16, -9),
+        age: 0,
+        life: between(0.9, 1.5),
+        glyph: pick(["lt", "gt", "slash", "plus", "dot"] as const),
+        color: pick(codeInk),
+      });
     }
 
     // Clouds, steam and code hold still for people who prefer that.
@@ -345,20 +346,29 @@ export function PlayRoom({
       g.imageSmoothingEnabled = false;
       const scenery = calm.matches ? 1 : clock;
       const at = drawnAt(s);
-      const seated = s.seat && !s.hop;
-      const anim = seated
-        ? poseAnimation(sprite, s.seat === "desk" ? "work" : "sleep")
-        : facingAnimation(sprite, s.moving ? "walk" : "idle", s.facing);
+      at.y -= Math.round(look.boost * atDesk(s, room));
+      const spot = activityAt(place, s.hop ? null : s.seat);
+      const anim = facingAnimation(
+        sprite,
+        s.moving ? "walk" : "idle",
+        s.facing,
+      );
       const tick = Math.floor(clock / (s.moving ? 0.14 : 0.2));
       const activity =
         !s.hop && s.activity && look.can(s.activity.id) ? s.activity : null;
-      const { canvas: image, head } = activity
-        ? look.clip(activity.id, activity.t)
+      // Seats play the same animations as the menu, only on the furniture.
+      const playing = spot ? { id: spot.clip, t: clock - seatedAt } : activity;
+      const { canvas: image, head } = playing
+        ? look.clip(playing.id, playing.t)
         : look.frame(frameAt(anim, tick), !!anim.flip);
       // Both canvases end the same distance below the feet, plus the drop.
-      const above = activity
-        ? image.height - look.drop(activity.id) - look.under
+      const above = playing
+        ? image.height - look.drop(playing.id) - look.under
         : look.feet;
+      // Drifting Zs must not push the speech bubble around.
+      const crown = spot
+        ? look.feet - look.frame("idle", false).head
+        : above - head;
       const sway = s.gesture ? [0, 1, 0, -1][tick % 4] : 0;
       const bob = s.gesture && tick % 2 ? 1 : 0;
 
@@ -370,7 +380,7 @@ export function PlayRoom({
         );
       drawBehind(g, room, place, dark, scenery);
       if (s.seat) paintCharacter();
-      drawFront(g, room, place, dark, scenery, s.seat === "desk" && !s.hop);
+      drawFront(g, room, place, dark, scenery, !!spot && s.seat === "desk");
       const ground = s.hop ? s.hop.to.y : at.y;
       const inFront = ground >= room.bucket.y;
       if (inFront) drawBucket(g, room);
@@ -398,8 +408,7 @@ export function PlayRoom({
               text: s.gesture.kind === "wave" ? "hi" : "♥",
             }
           : undefined);
-      if (message)
-        drawBubble(g, message, at.x, at.y - above + head - 3 - bob, dark);
+      if (message) drawBubble(g, message, at.x, at.y - crown - 3 - bob, dark);
       if (splash.current)
         drawSplash(g, room, splash.current.old, splash.current.t);
       for (const p of particles.current) {
@@ -432,6 +441,7 @@ export function PlayRoom({
           dt,
         );
         taps.clear();
+        if (!w.state.seat || w.state.hop) seatedAt = clock;
         emit(w.state);
         if (splash.current) {
           splash.current.t += dt / SPLASH_SECONDS;

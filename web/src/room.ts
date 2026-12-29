@@ -63,10 +63,10 @@ export function drawFront(
   world: WorldId,
   dark: boolean,
   t: number,
-  typing: boolean,
+  busy: boolean,
 ) {
   drawLayer(g, room, world, dark, "front");
-  scenes[world].live(new Pen(g), room, t, typing);
+  scenes[world].live(new Pen(g), room, t, busy);
 }
 
 export function drawBucket(g: G, { bucket }: Room) {
