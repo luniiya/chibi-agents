@@ -1,4 +1,7 @@
 import { z } from "zod";
+// The site's CSP forbids eval, and zod would otherwise probe for it with
+// Function(""), which logs a violation on every page load.
+z.config({ jitless: true });
 const label = z
   .string()
   .max(40)

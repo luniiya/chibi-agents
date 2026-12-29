@@ -25,6 +25,9 @@ import {
 import { parseFavorites, toggleFavorite } from "./favorites";
 import { usePlayer } from "./usePlayer";
 import { parseWorld, type WorldId } from "./worlds";
+import { Vim } from "./VimHud";
+import { cycle, dockTabs, packs, tabName, type Act } from "./vimKeys";
+import { copyText } from "./ExportActions";
 import "./style.css";
 
 export const repo = "https://github.com/luniiya/chibi-agents";
@@ -213,6 +216,106 @@ function App({ originals }: { originals: Sprite[] }) {
       : variant.name + " · chibi-agents";
   }, [gallery, variant]);
 
+  function reset() {
+    change({
+      sprite: variant,
+      bubble: undefined,
+      accessory: undefined,
+      pose: "idle",
+      flip: undefined,
+    });
+    player.reset();
+  }
+  function open(next: string, keepMode = true) {
+    show(next);
+    setGallery(false);
+    if (!keepMode) setMode("studio");
+    return originals.find((s) => s.id === next)?.name;
+  }
+  const page = gallery ? "gallery" : mode;
+  // Vim keys and commands land here. A returned line shows in its status bar.
+  async function act(a: Act): Promise<string | void> {
+    switch (a.do) {
+      case "pack":
+        setFilter(a.pack);
+        setGallery(true);
+        return;
+      case "theme":
+        setBackdrop(a.theme);
+        return a.theme === "Auto" ? "Theme follows the system" : a.theme + " theme";
+      case "tab":
+        setTab(a.tab);
+        setGallery(false);
+        if (mode === "play") switchMode("studio");
+        return;
+      case "agent":
+        return "Opened " + open(a.id, !gallery);
+      case "random": {
+        const others = originals.filter((s) => s.id !== id);
+        const next = others[Math.floor(Math.random() * others.length)];
+        return "Say hi to " + open(next.id, !gallery) + "!";
+      }
+      case "side":
+        if (gallery)
+          return setFilter(packs[cycle(packs.length, packs.indexOf(filter), a.dir)]);
+        if (mode === "studio")
+          return setTab(dockTabs[cycle(dockTabs.length, dockTabs.indexOf(tab), a.dir)]);
+        return;
+      case "docs":
+        return location.assign(a.path);
+      case "play":
+        setGallery(false);
+        setMode("play");
+        return;
+      case "studio":
+        setGallery(false);
+        if (mode === "play") switchMode("studio");
+        return;
+      case "gallery":
+        setGallery(true);
+        return;
+      case "toggle":
+        player.toggle();
+        return player.playing ? "Paused" : "Playing";
+      case "reset":
+        if (gallery) return;
+        reset();
+        return "Reset to default";
+      case "share": {
+        let link = location.href;
+        if (!gallery) {
+          settle(url);
+          link = location.origin + studioPath(variant, item, player.view, mode === "play" ? mode : "");
+        }
+        try {
+          await copyText(link);
+          return `"${link.replace(/^https?:\/\//, "")}" written to the clipboard`;
+        } catch {
+          return "Clipboard blocked. Copy the link from the address bar.";
+        }
+      }
+    }
+  }
+  const vimAgents = useMemo(
+    () => originals.map(({ id, name }) => ({ id, name })),
+    [originals],
+  );
+  const vim = (
+    <Vim
+      page={page}
+      where={
+        page === "gallery"
+          ? "gallery · " + (filter === "pastel-chibi" ? "pastel" : filter)
+          : page === "play"
+            ? "mini-office · " + variant.id
+            : variant.id + " · " + tabName(tab).toLowerCase()
+      }
+      agents={vimAgents}
+      sprite={variant.id}
+      act={act}
+    />
+  );
+
   const toastNode = (
     <div className="toasts" role="status">
       {toast && (
@@ -243,6 +346,7 @@ function App({ originals }: { originals: Sprite[] }) {
           setFilter={setFilter}
         />
         {toastNode}
+        {vim}
       </main>
     );
   return (
@@ -278,14 +382,7 @@ function App({ originals }: { originals: Sprite[] }) {
           player.edited
         }
         onReset={() => {
-          change({
-            sprite: variant,
-            bubble: undefined,
-            accessory: undefined,
-            pose: "idle",
-            flip: undefined,
-          });
-          player.reset();
+          reset();
           notify("Reset to default");
         }}
       />
@@ -318,6 +415,7 @@ function App({ originals }: { originals: Sprite[] }) {
         onPack={(ids = originals.map((s) => s.id)) => setPacked(ids)}
         notify={notify}
       />
+      {vim}
     </main>
   );
 }

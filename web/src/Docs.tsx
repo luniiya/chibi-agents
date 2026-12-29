@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -6,6 +6,7 @@ import rehypeSanitize from "rehype-sanitize";
 import { ArrowLeft } from "lucide-react";
 import { HeaderTools } from "./Stage";
 import { useTheme, repo } from "./main";
+import { galleryPath, tabPath } from "./share";
 import readme from "../../README.md?raw";
 import contributing from "../../CONTRIBUTING.md?raw";
 import credits from "../../CREDITS.md?raw";
@@ -14,6 +15,8 @@ import banner from "../../assets/logo-banner.png";
 import poster from "../../assets/try-live-poster.png";
 import classic from "../../assets/showcase-classic.png";
 import pastel from "../../assets/showcase-pastel.png";
+import { Vim } from "./VimHud";
+import { cycle, type Act, type Agent } from "./vimKeys";
 import "./docs.css";
 
 const screenshots = import.meta.glob<string>("../../docs/screenshots/*.png", {
@@ -50,6 +53,47 @@ export function Docs() {
   const current =
     pages.find(([path]) => path === location.pathname.replace(/\/$/, "")) ??
     pages[0];
+  const [agents, setAgents] = useState<Agent[]>([]);
+  useEffect(() => {
+    fetch("/agents/index.json")
+      .then((r) => r.json())
+      .then((index: Agent[]) => setAgents(index.map(({ id, name }) => ({ id, name }))))
+      .catch(() => {});
+  }, []);
+  // The docs have no character, so Vim opens Pip.
+  function act(a: Act) {
+    const id = "claude-classic";
+    const go = (path: string) => location.assign(path);
+    switch (a.do) {
+      case "theme":
+        setBackdrop(a.theme);
+        return a.theme === "Auto" ? "Theme follows the system" : a.theme + " theme";
+      case "pack":
+        return go(galleryPath(a.pack));
+      case "gallery":
+        return go("/");
+      case "docs":
+        return go(a.path);
+      case "side":
+        return go(pages[cycle(pages.length, pages.indexOf(current), a.dir)][0]);
+      case "agent":
+        return go("/" + a.id);
+      case "random":
+        return go("/" + agents[Math.floor(Math.random() * agents.length)]?.id);
+      case "play":
+        return go("/" + id + "/play");
+      case "studio":
+        return go("/" + id);
+      case "tab":
+        return go("/" + id + "/" + tabPath(a.tab));
+      case "share":
+        return navigator.clipboard
+          ?.writeText(location.href)
+          .then(() => "Link copied");
+      default:
+        return "E: Not in the docs, open a character first";
+    }
+  }
   useEffect(() => {
     document.title = current[2] + " · chibi-agents";
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
@@ -105,6 +149,12 @@ export function Docs() {
           {current === pages[3] ? "# " + current[3] : current[3]}
         </Markdown>
       </article>
+      <Vim
+        page="docs"
+        where={"docs · " + current[2].toLowerCase()}
+        agents={agents}
+        act={act}
+      />
     </main>
   );
 }

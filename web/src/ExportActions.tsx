@@ -3,7 +3,7 @@ import { Check, ChevronRight, Copy, Download, Link2 } from "lucide-react";
 import { download, promptFor, type Choice } from "./export";
 import { Burst } from "./motion";
 
-async function copyText(value: string) {
+export async function copyText(value: string) {
   if (navigator.clipboard) return navigator.clipboard.writeText(value);
   // The async clipboard API is unavailable on plain http hosts.
   const el = document.createElement("textarea");

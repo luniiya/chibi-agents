@@ -1796,3 +1796,321 @@ main.gallery > .toasts {
     display: none;
   }
 }
+
+/*
+ * Vim keys. One top layer holds the hint labels and the status bar, so they
+ * sit above open menus. Pastel badges and yellow pixel tags read the same on
+ * both themes.
+ */
+.vim {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--ink);
+  pointer-events: none;
+}
+.pixels {
+  display: block;
+  fill: currentColor;
+  image-rendering: pixelated;
+}
+.vim-hints {
+  position: absolute;
+  inset: 0;
+}
+.vim-tag {
+  fill: #ffd34d;
+}
+.vim-tag-edge,
+.vim-glyph {
+  fill: #18181b;
+}
+.vim-tag-shadow {
+  fill: rgba(24, 24, 27, 0.25);
+}
+.vim-typed {
+  fill: rgba(24, 24, 27, 0.35);
+}
+.vim-target {
+  fill: color-mix(in srgb, #ffd34d 14%, transparent);
+  stroke: #e0a800;
+  stroke-width: 1;
+}
+.vim-pop {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: vim-pop 0.22s var(--spring) backwards;
+}
+.vim-flash {
+  fill: #ffd34d;
+  opacity: 0;
+  animation: vim-flash 0.42s var(--out);
+}
+@keyframes vim-pop {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.6);
+  }
+}
+@keyframes vim-flash {
+  from {
+    opacity: 0.55;
+  }
+}
+
+/* Status bar and command line, bottom left like Vim's. */
+.vim-dock {
+  position: absolute;
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  animation: rise 0.28s var(--out);
+}
+.vim-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 30px;
+  max-width: 100%;
+  padding: 0 11px 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--float);
+  font: 11.5px var(--mono);
+  white-space: nowrap;
+}
+.vim-mode {
+  box-sizing: content-box;
+  padding: 5px 6px;
+  border-radius: 6px;
+  background: #a99bf5;
+  color: #18181b;
+}
+.hint .vim-mode {
+  background: #ffd34d;
+}
+.command .vim-mode {
+  background: #8fdc9a;
+}
+.vim-where {
+  flex-shrink: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.vim-msg {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.vim-msg:empty {
+  display: none;
+}
+.vim-msg.error {
+  color: #d0533f;
+}
+.Dark .vim-msg.error {
+  color: #ff8a75;
+}
+.vim-line kbd {
+  margin: 0;
+}
+.vim-ruler {
+  color: var(--muted);
+}
+.vim-command {
+  display: grid;
+  gap: 6px;
+  width: min(460px, calc(100vw - 24px));
+  pointer-events: auto;
+}
+.vim-command label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--float);
+}
+.vim-colon {
+  color: var(--accent);
+}
+.vim-command input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  caret-color: var(--accent);
+  font: 13px var(--mono);
+}
+.vim-command input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+.vim-menu {
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--float);
+  animation: rise 0.2s var(--out);
+}
+.vim-menu li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  font: 12px var(--mono);
+  cursor: pointer;
+}
+.vim-menu li[aria-selected="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.vim-menu b,
+.vim-menu small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vim-menu b {
+  font-weight: 600;
+}
+.vim-menu small {
+  flex-shrink: 1000;
+}
+
+/* The ? cheatsheet. */
+.vim-help {
+  width: min(720px, calc(100vw - 24px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: var(--float);
+  color: var(--ink);
+  overflow: hidden;
+}
+.vim-help[open] {
+  display: flex;
+  flex-direction: column;
+  animation: view 0.3s var(--out);
+}
+.vim-help::backdrop {
+  background: rgba(10, 10, 14, 0.28);
+}
+.vim-help header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.vim-help header img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.vim-help header div {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+.vim-help header p {
+  color: var(--muted);
+}
+.vim-help header kbd {
+  margin: 0;
+}
+.vim-help-body {
+  outline: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.vim-help section {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.vim-help section.here {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.vim-help h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.vim-here {
+  color: var(--accent);
+}
+.vim-help dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.vim-help dl div {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.vim-help dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.vim-help dt kbd {
+  margin: 0;
+}
+.vim-help dd {
+  margin: 0;
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .vim-help-body {
+    grid-template-columns: 1fr;
+  }
+  .vim-help header img {
+    display: none;
+  }
+}

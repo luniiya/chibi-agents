@@ -203,7 +203,10 @@ export function Stage({
     if (mode !== "play") return;
     const leave = (e: KeyboardEvent) => {
       // The first Escape only closes an open menu.
-      if (e.key === "Escape" && !document.querySelector(":popover-open"))
+      if (
+        e.key === "Escape" &&
+        !document.querySelector(":popover-open:not(.vim)")
+      )
         onMode("studio");
     };
     window.addEventListener("keydown", leave);
@@ -424,7 +427,7 @@ export function Stage({
             </div>
           </div>
           <p>
-            <kbd>WASD</kbd>, <kbd>ZQSD</kbd> or <kbd>Arrows</kbd> to walk{" "}
+            <kbd>WASD</kbd>, <kbd>ZQSD</kbd>, <kbd>HJKL</kbd> or <kbd>Arrows</kbd> to walk{" "}
             <kbd>E</kbd> to interact <kbd>Esc</kbd> to leave
           </p>
         </footer>

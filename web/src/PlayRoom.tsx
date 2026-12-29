@@ -80,6 +80,11 @@ const keys: Record<string, Facing> = {
   ArrowLeft: "left",
   KeyD: "right",
   ArrowRight: "right",
+  // Vim keys walk too.
+  KeyK: "up",
+  KeyJ: "down",
+  KeyH: "left",
+  KeyL: "right",
 };
 const confetti = ["#ffd34d", "#ff9ec4", "#a99bf5", "#7fd8f5", "#8fdc9a"];
 const codeInk = ["#5fc9a8", "#8f80ec", "#f09a5a"];
