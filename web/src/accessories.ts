@@ -7,7 +7,7 @@ export { accessories };
 
 /** Accessories live on a 16px grid. Pastel sprites have twice the detail. */
 const GRID = 16;
-// Nest brims below the bonnet, crest or ears, leaving clips and halos alone.
+// Each accessory cell covers two pixels on Pastel sprites. Tall crowns need a second cell.
 const tuckedHats = new Set(["santa_hat", "witch_hat", "propeller_cap"]);
 const raisedCrowns = new Set(["deepseek", "glm", "grok", "gpt"]);
 /**
@@ -138,7 +138,11 @@ function wornPixels(sprite: Sprite, accessory: Accessory, pose: string) {
   const head = view === "side" ? known!.side! : front;
   const flip = facing === "left" || facing === "up";
   const tuck =
-    raisedCrowns.has(sprite.id) && tuckedHats.has(accessory.id) ? 2 : 0;
+    sprite.category === "pastel-chibi" && tuckedHats.has(accessory.id)
+      ? raisedCrowns.has(sprite.id)
+        ? 2
+        : 1
+      : 0;
   const top = Math.floor(firstRow(rows) / cell) + tuck;
   return place(
     accessory,
