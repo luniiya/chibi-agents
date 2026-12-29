@@ -11,6 +11,7 @@ import contributing from "../../CONTRIBUTING.md?raw";
 import credits from "../../CREDITS.md?raw";
 import license from "../../LICENSE?raw";
 import banner from "../../assets/logo-banner.svg";
+import poster from "../../assets/try-live-poster.png";
 import classic from "../../assets/showcase-classic.png";
 import pastel from "../../assets/showcase-pastel.png";
 import "./docs.css";
@@ -37,6 +38,7 @@ function resolve(url: string) {
   if (url === "assets/showcase-classic.png") return classic;
   if (url === "assets/showcase-pastel.png") return pastel;
   if (url === "assets/logo-banner.svg") return banner;
+  if (url === "assets/try-live-poster.png") return poster;
   if (url.startsWith("docs/screenshots/")) return screenshots["../../" + url];
   if (url.startsWith("agents/")) return "/" + url;
   return (

@@ -4,105 +4,87 @@
 
 ---
 
-<div align="center">
-  <p><strong>Try every agent, animation, hat, and Mini-Office world live in your browser at <a href="https://chibi.luniiya.me">chibi.luniiya.me</a>.</strong></p>
-  <p>Pixel art for AI agents. Give yours a desk, a silly hat and something to do while the tests run.</p>
-  <p>
-    <a href="https://chibi.luniiya.me/claude-classic/play">Play Mini-Office</a> ·
-    <a href="CONTRIBUTING.md">Contribute</a>
-  </p>
-</div>
+<p align="center">
+  <strong>Open-source pixel-art sprites, animations, wearables and speech bubbles for AI agents.</strong><br>
+  <a href="https://chibi.luniiya.me">Try every agent live at chibi.luniiya.me</a> · <a href="CONTRIBUTING.md">Contribute a sprite</a>
+</p>
 
-![The Classic AI agent mascot lineup: Claude Pip, Codex, Gemini, Grok, OpenCode and Qwen](assets/showcase-classic.png)
+[![Try Chibi Agents live at chibi.luniiya.me](assets/try-live-poster.png)](https://chibi.luniiya.me)
 
 ## Classic Mascots
 
-**23 sprites, 1143 animations, 10 accessories.** [Classic Mascots](https://chibi.luniiya.me/classic) are the core pack: Claude's Pip, Codex, Gemini, OpenCode, Grok and the Qwen capybara in eight outfits. Every Classic sprite supports **Compacting** (squeeze and pop back into shape), full directional walks and custom colors.
+**23 sprites, 1143 animations, 10 accessories.** [Classic Mascots](https://chibi.luniiya.me/classic) are the core pack: Claude's Pip, Codex, Gemini, Grok, OpenCode and the Qwen capybara (with eight outfits in the Variant tab). Every Classic sprite supports **Compacting** (squeeze and pop back into shape), full directional walks and custom colors.
 
-## The Studio
+![The Classic AI agent mascot lineup: Claude Pip, Codex, Gemini, Grok, OpenCode and Qwen](assets/showcase-classic.png)
 
-Pick any agent. Change a color, try a hat and watch the animation update live. **Share** saves the look and the move in a short link you can open on your phone.
+## States, one-shot animations and wearables
 
-<p>
-  <img src="docs/screenshots/studio.png" width="75%" alt="Agent customizer beside the desktop palette editor">
-  <img src="docs/screenshots/phone.png" width="22%" alt="Trying a witch hat on Claude in the phone Studio">
-</p>
+Every sprite ships with looping **States** (Working, Thinking, Ultrathink, Sleeping, Eating, Coffee Break, Beats, Hot Bath, 10 subtle face emotions and more) and **one-shot Animations** that play once and return cleanly to idle (Compacting, Celebrate, Hello, Table Slam, Deploy, Delegating, Fired, LGTM, Rubber Duck and more).
 
-## Five worlds in Mini-Office
-
-[Walk into Cozy Office](https://chibi.luniiya.me/claude-classic/play) with the arrow keys or WASD. On a phone, tap the floor or use the joystick. Press **E** by the desk to sit down.
-
-![Pip at the IKEA Showroom with a half-built shelf](docs/screenshots/ikea.png)
-
-Tap the paint bucket to swap the office for Sunny Field, IKEA Showroom, Late-Night Café or Lo-Fi Rooftop. Your agent can take a picnic break, mix beats or figure out which way up the shelf goes.
-
-![Agent on the rug between the desk and the paint bucket in Cozy Office](docs/screenshots/office.png)
-
-## States and one-shot animations
-
-**Working** is a state. Your agent keeps typing until you pick something else.
-
-![Gemini working at a laptop with the States panel open](docs/screenshots/states.png)
-
-**Table Slam** happens once. In Mini-Office your agent goes right back to what it was doing. Studio pauses and replays the slam so you can catch every frame.
-
-![Claude slamming the table beside the one-shot animation picker](docs/screenshots/event.png)
-
-All 23 sprites share 29 office emotes. Try [Delegating](https://chibi.luniiya.me/claude-classic/animations?p=0D) to bring in two tiny helpers.
-
-## Wearables and pixel bubbles
-
-Choose from 10 wearables. Pants + Belt is available on every sprite except Classic Gemini and Classic Grok. Give Pip a spinning Propeller Cap or Pants + Belt, then open **Animations → Bubble**. **Auto** shows each clip’s default message. Choose **Speech** or **Thought** to write your own, or **Off** to hide bubbles. Your message follows you into Mini-Office and stays out of shared links.
-
-![Pip wearing a propeller cap and saying Tests passed! beside the wearables picker](docs/screenshots/bubble.png)
+Mix in 10 pixel wearables (Santa Hat, Witch Hat, spinning Propeller Cap, Pants + Belt, Kawaii Bow, Cat Ears, Glasses, Sprout, Star Clip, Mini Halo) and live speech or thought bubbles.
 
 ## Pastel Chibis
 
-Also included as a bonus pack: [10 Pastel Chibis](https://chibi.luniiya.me/pastel) (GPT, Gemini, GLM, DeepSeek, Claude, Qwen, Grok, Meta, Kimi and MiniMax), walking in all four directions with full back views. See the [sprite manifest](agents/index.json) for frame names and [accessories](agents/accessories.json) for hat positions.
+Also included as a bonus pack: [10 Pastel Chibis](https://chibi.luniiya.me/pastel) (GPT, Gemini, GLM, DeepSeek, Claude, Qwen, Grok, Meta, Kimi and MiniMax), walking in all four directions with full back views.
 
 ![The ten Pastel Chibis lined up under a sky of pixel stars](assets/showcase-pastel.png)
 
-## Quick Start / Exports
+## Use in your app or agent office
 
-1. [Open Studio](https://chibi.luniiya.me/deepseek/animations), pick a move and choose **Download ZIP**. For every move on that character, use **Download All Animations ZIP** under **Export**.
-2. Load `sheet.png` and follow the frame order and timing in `animation.json`. For one-shots, `returnTo` points to the idle frame at the end of the strip.
-3. For a coding agent, **Copy Prompt** puts the frames and palette on your clipboard. Keep packs small if context is tight.
+### 1. Grab ready-to-use assets from the website
 
-Each ZIP includes license notices, `sprite.json` and PNGs at 1×, 4× and 8×. Wearables are drawn into the frames. Bubble text lives separately in `bubble.json` so you can change it with the included [Canvas renderer](web/src/bubble.ts) or [React component](web/src/Bubble.tsx).
+1. Open [chibi.luniiya.me](https://chibi.luniiya.me), pick an agent, tweak colors or add a wearable.
+2. Click **Download ZIP** for the current clip, **Download All Animations ZIP** under **Export** for every clip on that character, or **Download All (MIT)** in the gallery for the whole MIT roster (skipping Qwen Classic).
+3. Or click **Copy Prompt** to paste the customized sprite data and playback instructions straight into your coding agent.
 
-**Download All (MIT)** in the gallery skips every Qwen Classic outfit.
+### 2. Play the exported sprite sheet
 
-## Run with Docker
+Each export includes `sheet.png` (native horizontal strip, nearest-neighbor scaling), `animation.json`, `sprite.json`, `README.md`, and transparent PNGs at 1x, 4x and 8x:
 
-```sh
-git clone https://github.com/luniiya/chibi-agents.git
-cd chibi-agents
-docker compose up -d --build
+```json
+{
+  "id": "deploying",
+  "tickMs": 150,
+  "loop": false,
+  "returnTo": "idle",
+  "frames": ["deploying1", "deploying2", "..."]
+}
 ```
 
-Open [localhost:7271](http://localhost:7271). Set `PORT` to change the host port.
+- Draw frames with `imageSmoothingEnabled = false` (or `image-rendering: pixelated` in CSS).
+- When `loop` is `true`, cycle the strip while the agent stays in that state.
+- When `loop` is `false`, play once and settle on the aligned `idle` frame at the end of `sheet.png`.
 
-## From source
+### 3. Render live speech and thought bubbles
 
-From the repository root with Bun installed, run
+Status text stays separate from the sprite pixels so you can update it dynamically as your agent works. Every ZIP bundles the dependency-free [Canvas renderer](web/src/bubble.ts) and [React component](web/src/Bubble.tsx):
 
-```sh
-bun install
-bun run dev
+```tsx
+<Bubble kind="thought" text="Reviewing your PR..." />
 ```
 
-Visit [localhost:7271](http://localhost:7271). Run `bun run validate` for schema checks, tests and TypeScript. `bun run build` writes the static site to `web/dist/`.
+### 4. Consume raw sprite data directly
+
+Every sprite lives in [`agents/<id>/sprite.json`](agents/index.json) as a plain palette-indexed pixel grid (`"."` is transparent), and wearables live in [`agents/accessories.json`](agents/accessories.json). Recolor any slot at runtime without touching an image editor.
 
 ## Contribute
 
-Got a mascot, a pastel chibi, a wearable or an animation in mind? [Open a pull request](https://github.com/luniiya/chibi-agents/pulls). The [contribution guide](CONTRIBUTING.md) covers pixel grids, previews and how to check your work.
+PRs are wide open! Want to add a new AI mascot, pastel chibi, wearable or animation? Check [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for the sprite format and rules.
+
+To preview locally while contributing (requires [Bun](https://bun.sh)):
+
+```sh
+bun install
+bun run dev        # local preview on localhost:7271
+bun run validate   # schema checks, tests and TypeScript
+```
 
 ## Credits
 
 Qwen Classic and its seven outfits adapt the [clawd-office capybara](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js). This is unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.
 
-The office emotes were redrawn from clawd-office. The [credits](CREDITS.md) cover the inspiration for Studio activities and the original license notices.
+The 29 office emotes were redrawn from clawd-office and contributed under MIT. See [CREDITS.md](CREDITS.md) for full attribution and license notices.
 
 ## License
 
-[MIT](LICENSE) © 2026 Luniiya, except for **Qwen Classic** and its outfits. That artwork uses [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), which requires attribution, noncommercial use and sharing adaptations under the same license.
+[MIT](LICENSE) © 2026 Luniiya, except for **Qwen Classic** and its outfits, which use [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (attribution, noncommercial use and share-alike).
