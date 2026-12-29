@@ -115,7 +115,14 @@ function labelOf(base: string) {
     .join(" ");
 }
 
+// Four open-eye rotor positions, with the original second pose for a blink.
+export const spinningIdle = {
+  frames: ["idle", "idle2", "idle3", "idle4", "idle5"],
+  sequence: [0, 2, 3, 4, 0, 2, 3, 4, 0, 2, 3, 4, 0, 2, 3, 1],
+};
+
 function sequenceOf(base: string, count: number) {
+  if (base.startsWith("idle") && count === 5) return spinningIdle.sequence;
   if (base.startsWith("idle") && count === 2)
     return [0, 0, 0, 0, 0, 0, 0, 0, 1];
   const hold = base.startsWith("walk") ? 1 : 2;

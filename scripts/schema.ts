@@ -74,6 +74,8 @@ const layerSchema = z.strictObject({
   rows: z.array(z.string().min(1)).min(1),
   /** Used on every other walk step. */
   alt: z.array(z.string().min(1)).optional(),
+  /** Additional frames after rows, in playback order. */
+  cycle: z.array(z.array(z.string().min(1)).min(1)).optional(),
   views: z.array(z.enum(["front", "side", "back"])).optional(),
   icon: z.boolean().optional(),
 });
@@ -91,8 +93,8 @@ const accessorySchema = z
     layers: z.array(layerSchema).min(1),
   })
   .superRefine(({ layers, palette }, ctx) => {
-    for (const { rows, alt = [] } of layers)
-      for (const k of new Set([...rows, ...alt].join("")))
+    for (const { rows, alt = [], cycle = [] } of layers)
+      for (const k of new Set([...rows, ...alt, ...cycle.flat()].join("")))
         if (k !== "." && !Object.hasOwn(palette, k))
           ctx.addIssue({ code: "custom", message: "Missing color " + k });
   });
@@ -106,6 +108,8 @@ export const accessoriesSchema = z.strictObject({
       front: headSchema,
       side: headSchema.optional(),
       brightRims: z.boolean().optional(),
+      /** Dedicated eye colors that should show through rims and blush. */
+      eyeInk: z.string().optional(),
     }),
   ),
 });

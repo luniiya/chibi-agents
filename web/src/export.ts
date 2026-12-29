@@ -4,6 +4,7 @@ import { bubbleSources, makeZip } from "./archive";
 import type { Accessory, Sprite } from "../../scripts/schema";
 import license from "../../LICENSE?raw";
 import { equip } from "./accessories";
+import { spinningIdle } from "./library";
 import { pixels } from "./pixels";
 export type Choice = {
   sprite: Sprite;
@@ -18,6 +19,7 @@ export type Choice = {
 export function composed(item: Choice) {
   const anim = activities.find((a) => a.frames.includes(item.pose));
   if (!anim) return { ...item, sprite: equip(item.sprite, item.accessory) };
+  const spin = item.accessory?.id === "propeller_cap" && anim.id === "idle";
   return {
     ...item,
     bubble: messageFor(item.bubble, anim.id),
@@ -28,8 +30,8 @@ export function composed(item: Choice) {
     animation: {
       id: anim.id,
       tickMs,
-      frames: anim.frames,
-      sequence: anim.sequence,
+      frames: spin ? spinningIdle.frames : anim.frames,
+      sequence: spin ? spinningIdle.sequence : anim.sequence,
     },
   };
 }

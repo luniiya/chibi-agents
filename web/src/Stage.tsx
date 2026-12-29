@@ -20,6 +20,7 @@ import {
   Sun,
 } from "lucide-react";
 import { activitiesFor, clipDrop, renderClip, sceneDrop } from "./activities";
+import { spinningIdle } from "./library";
 import { equip } from "./accessories";
 import { Bubble } from "./Bubble.tsx";
 import { bubbleLayout, messageFor } from "./bubble.ts";
@@ -229,7 +230,15 @@ export function Stage({
   const bottom = Math.round(
     feet - (gap + clipDrop(sprite, player.anim.id)) * scale,
   );
-  const rows = clip.frames[player.shown] ?? idle;
+  const shown =
+    accessory?.id === "propeller_cap" &&
+    player.playing &&
+    player.anim.id === "idle"
+      ? spinningIdle.frames[
+          spinningIdle.sequence[player.tick % spinningIdle.sequence.length]
+        ]
+      : player.shown;
+  const rows = clip.frames[shown] ?? idle;
   const first = rows.findIndex((row) => /[^.]/.test(row));
   const bubbleBottom =
     bottom + (rows.length - first - player.offset.y) * scale + 6;
@@ -245,7 +254,7 @@ export function Stage({
           >
             <Art
               sprite={clip}
-              pose={player.shown}
+              pose={shown}
               scale={scale}
               flip={player.mirrored}
               {...player.offset}

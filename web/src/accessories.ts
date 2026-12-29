@@ -35,6 +35,7 @@ function place(
   bright: boolean,
   step: number,
   icon = false,
+  phase = step,
 ): Pixel[] {
   const [x, y] = head.top;
   const [eyeLeft, eyeRight] = head.eyes ?? [
@@ -68,7 +69,9 @@ function place(
           ? l.rows.map((r) =>
               r[0].repeat(Math.max(0, eyeRight[0] - eyeLeft[0] - 5)),
             )
-          : (step % 2 && l.alt) || l.rows;
+          : l.cycle
+            ? [l.rows, ...l.cycle][phase % (1 + l.cycle.length)]
+            : (step % 2 && l.alt) || l.rows;
       return rows.flatMap((row, dy) =>
         [...row].flatMap((ink, dx) =>
           palette[ink]
@@ -83,9 +86,10 @@ function wornPixels(sprite: Sprite, accessory: Accessory, pose: string) {
   const cell = sprite.size.width / GRID;
   const rows = sprite.frames[pose];
   const base = pose.replace(/\d+$/, "");
-  const step = base.startsWith("walk")
-    ? Number(pose.slice(base.length) || 1) - 1
-    : 0;
+  const index = Number(pose.slice(base.length) || 1) - 1;
+  const step = base.startsWith("walk") ? index : 0;
+  // idle2 is the blink. The other three rotor positions use idle3 to idle5.
+  const phase = base.startsWith("idle") ? [0, 3, 1, 2, 3][index] : index;
   const known = heads[sprite.id] ?? heads[sprite.category];
   const front = known?.front ?? outlinedHead(rows);
   const facing = base.match(/_(left|right|up)$/)?.[1];
@@ -94,7 +98,15 @@ function wornPixels(sprite: Sprite, accessory: Accessory, pose: string) {
   const head = view === "side" ? known!.side! : front;
   const flip = facing === "left" || facing === "up";
   const top = Math.floor(firstRow(rows) / cell);
-  return place(accessory, head, view, !!known?.brightRims, step).map((p) => ({
+  return place(
+    accessory,
+    head,
+    view,
+    !!known?.brightRims,
+    step,
+    false,
+    phase,
+  ).map((p) => ({
     ...p,
     x: flip ? GRID - 1 - p.x : p.x,
     y: p.y + top,
@@ -126,6 +138,19 @@ export function inkFor(palette: Record<string, string>) {
 export function equip(sprite: Sprite, accessory?: Accessory): Sprite {
   if (!accessory) return sprite;
   const cell = sprite.size.width / GRID;
+  // Keep the original poses addressable. Short loops need enough distinct
+  // poses for a full turn even when the body is stationary or has two steps.
+  if (accessory.id === "propeller_cap") {
+    const frames = { ...sprite.frames };
+    for (const pose of Object.keys(frames)) {
+      if (!/^(idle|walk|sleep|work)(_[a-z]+)?$/.test(pose)) continue;
+      const body = [frames[pose], frames[pose + "2"] ?? frames[pose]];
+      for (let i = 1; i < 4; i++)
+        frames[pose + (i + 1)] ??= body[pose.startsWith("idle") ? 0 : i % 2];
+      if (pose.startsWith("idle")) frames[pose + "5"] = body[0];
+    }
+    sprite = { ...sprite, frames };
+  }
   const worn = Object.keys(sprite.frames).map(
     (pose) => [pose, wornPixels(sprite, accessory, pose)] as const,
   );
@@ -135,6 +160,7 @@ export function equip(sprite: Sprite, accessory?: Accessory): Sprite {
   const width = sprite.size.width + 2 * padX * cell;
   const palette = { ...sprite.palette };
   const ink = inkFor(palette);
+  const eyeInk = heads[sprite.id]?.eyeInk;
   const frames = Object.fromEntries(
     worn.map(([pose, pixels]) => {
       const side = ".".repeat(padX * cell);
@@ -146,7 +172,8 @@ export function equip(sprite: Sprite, accessory?: Accessory): Sprite {
         for (let dy = 0; dy < cell; dy++)
           for (let dx = 0; dx < cell; dx++) {
             const row = grid[(p.y + padTop) * cell + dy];
-            if (row) row[(p.x + padX) * cell + dx] = ink(p.color);
+            const x = (p.x + padX) * cell + dx;
+            if (row && !eyeInk?.includes(row[x])) row[x] = ink(p.color);
           }
       return [pose, grid.map((row) => row.join(""))];
     }),

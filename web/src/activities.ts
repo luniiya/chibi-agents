@@ -182,8 +182,8 @@ export function renderClip(
   if (id === "walking") {
     const worn = equip(sprite, accessory);
     const directions = [
-      facingAnimation(sprite, "walk", "left"),
-      facingAnimation(sprite, "walk", "right"),
+      facingAnimation(worn, "walk", "left"),
+      facingAnimation(worn, "walk", "right"),
     ];
     const frames = Object.fromEntries(
       anim.frames.map((name, i) => {
@@ -230,8 +230,15 @@ export function renderClip(
           ]),
         )
       : { ...drawn.frames, ...native(["idle", "idle2", "sleep"]) };
+  const spinningScene =
+    accessory?.id === "propeller_cap" && scenes.includes(id);
+  const framesToWear = spinningScene
+    ? Object.fromEntries(
+        anim.frames.map((name, i) => [name, bodyFor(id, i, own)]),
+      )
+    : own;
   const worn = equip(
-    { ...sprite, palette: drawn.palette, frames: own },
+    { ...sprite, palette: drawn.palette, frames: framesToWear },
     accessory,
   );
   if (!scenes.includes(id)) return worn;
@@ -284,7 +291,7 @@ export function renderClip(
     // Tall hats keep the feet down rather than lose their top.
     lift = Math.max(0, Math.min(lift, canvas.feet * unit - worn.size.height));
     const feet = canvas.feet * unit - lift;
-    let body = bodyFor(id, i, worn.frames);
+    let body = spinningScene ? worn.frames[name] : bodyFor(id, i, worn.frames);
     const top =
       (feet - body.length + body.findIndex((row) => /[^.]/.test(row))) / unit;
 
