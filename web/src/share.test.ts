@@ -64,6 +64,12 @@ test("every accessory takes one letter", () => {
   );
 });
 
+test("excluded accessories are ignored in Studio links", () => {
+  for (const id of ["gemini-classic", "grok-classic"])
+    expect(studio("/" + id + "?a=j").look.accessory).toBeUndefined();
+  expect(studio("/claude-classic?a=j").look.accessory?.id).toBe("pants_belt");
+});
+
 test("changed colors take five characters each", () => {
   const s = sprite("gemini");
   const keys = Object.keys(s.palette);

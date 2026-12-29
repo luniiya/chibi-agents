@@ -201,11 +201,13 @@ export function Stage({
   const drop = sceneDrop(sprite);
   const envelope = drop * 8;
   const roomy = box.height > 560;
-  const message =
-    messageFor(item.bubble, player.anim.id) ??
-    (player.playing && player.motion === "wave"
+  const message = messageFor(
+    item.bubble,
+    player.anim.id,
+    player.playing && player.motion === "wave"
       ? { kind: "speech" as const, text: "hi!" }
-      : undefined);
+      : undefined,
+  );
   const bubbleScale = roomy ? 3 : 2;
   const maxWidth = Math.min(
     142,

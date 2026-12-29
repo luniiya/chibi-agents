@@ -15,6 +15,7 @@ export function Tile({
   badge,
   children,
   onClick,
+  onDoubleClick,
 }: {
   index: number;
   active: boolean;
@@ -23,6 +24,7 @@ export function Tile({
   badge?: boolean;
   children: ReactNode;
   onClick: () => void;
+  onDoubleClick?: () => void;
 }) {
   return (
     <button
@@ -30,6 +32,7 @@ export function Tile({
       style={at(index)}
       aria-pressed={active}
       onClick={onClick}
+      onDoubleClick={onDoubleClick}
     >
       {badge && (
         <span className="in-pack" title="In your pack">
@@ -52,6 +55,7 @@ export function ClipTiles({
   active,
   onPick,
   corner,
+  onFavorite,
   labels = {},
   closeUp = false,
   children,
@@ -62,6 +66,7 @@ export function ClipTiles({
   tick: number;
   active?: string;
   onPick: (id: string) => void;
+  onFavorite?: (id: string) => void;
   /** An extra control on top of each tile. */
   corner?: (id: string, label: string) => ReactNode;
   /** Names that differ from the activity's own, by id. */
@@ -87,6 +92,7 @@ export function ClipTiles({
             label={labels[anim.id] ?? anim.label}
             active={active === anim.id}
             onClick={() => onPick(anim.id)}
+            onDoubleClick={onFavorite && (() => onFavorite(anim.id))}
           >
             {!anim.loop && (
               <span className="once" title="Plays once, then back to idle">

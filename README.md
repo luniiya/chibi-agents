@@ -5,9 +5,9 @@
 ---
 
 <div align="center">
+  <p><strong>Try every agent, animation, hat, and Mini-Office world live in your browser at <a href="https://chibi.luniiya.me">chibi.luniiya.me</a>.</strong></p>
   <p>Pixel art for AI agents. Give yours a desk, a silly hat and something to do while the tests run.</p>
   <p>
-    <strong><a href="https://chibi.luniiya.me">Open Chibi Agents</a></strong> ·
     <a href="https://chibi.luniiya.me/claude-classic/play">Play Mini-Office</a> ·
     <a href="CONTRIBUTING.md">Contribute</a>
   </p>
@@ -17,7 +17,7 @@
 
 ## Classic Mascots
 
-**23 sprites, 1143 animations, 10 accessories.** [Classic Mascots](https://chibi.luniiya.me/classic) are the core pack: Claude's Pip, Codex, Gemini, OpenCode, Grok and the Qwen capybara in eight outfits. Every Classic sprite supports **Compacting** (squeeze and pop back into shape), full directional walks and all 10 wearables.
+**23 sprites, 1143 animations, 10 accessories.** [Classic Mascots](https://chibi.luniiya.me/classic) are the core pack: Claude's Pip, Codex, Gemini, OpenCode, Grok and the Qwen capybara in eight outfits. Every Classic sprite supports **Compacting** (squeeze and pop back into shape), full directional walks and custom colors.
 
 ## The Studio
 
@@ -52,7 +52,7 @@ All 23 sprites share 29 office emotes. Try [Delegating](https://chibi.luniiya.me
 
 ## Wearables and pixel bubbles
 
-All 10 wearables fit every sprite. Give Pip a spinning Propeller Cap or Pants + Belt, then open **Animations** and choose **Speech** or **Thought**. Your message follows you into Mini-Office and stays out of shared links.
+Choose from 10 wearables. Pants + Belt is available on every sprite except Classic Gemini and Classic Grok. Give Pip a spinning Propeller Cap or Pants + Belt, then open **Animations → Bubble**. **Auto** shows each clip’s default message. Choose **Speech** or **Thought** to write your own, or **Off** to hide bubbles. Your message follows you into Mini-Office and stays out of shared links.
 
 ![Pip wearing a propeller cap and saying Tests passed! beside the wearables picker](docs/screenshots/bubble.png)
 

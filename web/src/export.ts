@@ -1,5 +1,5 @@
 import { activities, clipDrop, renderClip, tickMs } from "./activities";
-import { messageFor, type BubbleMessage } from "./bubble.ts";
+import { messageFor, type BubbleSetting } from "./bubble.ts";
 import { bubbleSources, makeZip } from "./archive";
 import type { Accessory, Sprite } from "../../scripts/schema";
 import license from "../../LICENSE?raw";
@@ -9,7 +9,7 @@ import { pixels } from "./pixels";
 export type Choice = {
   sprite: Sprite;
   pose: string;
-  bubble?: BubbleMessage;
+  bubble?: BubbleSetting;
   zoom: number;
   /** Mirror the pose horizontally, for directions without native frames. */
   flip?: boolean;

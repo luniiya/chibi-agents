@@ -23,7 +23,7 @@ import { strFromU8, strToU8, unzipSync } from "fflate";
 import { spriteSchema, type Sprite } from "./schema";
 import { pixels } from "../web/src/pixels";
 import { composed, promptFor } from "../web/src/export";
-import { accessories, equip } from "../web/src/accessories";
+import { accessories, accessoriesFor, equip } from "../web/src/accessories";
 import { makeZip } from "../web/src/archive";
 import {
   interact,
@@ -260,7 +260,7 @@ test("Gemini Classic keeps its eye visible and blushes only for Happy and Shy", 
       expect(pink, a.id).toBe(["happy", "shy"].includes(a.id));
     }
   }
-  for (const accessory of accessories) {
+  for (const accessory of accessoriesFor(s)) {
     const worn = equip(s, accessory);
     for (const [pose, rows] of Object.entries(s.frames)) {
       const expected = rows.join("").match(/[Bb]/g);
@@ -269,7 +269,7 @@ test("Gemini Classic keeps its eye visible and blushes only for Happy and Shy", 
   }
 });
 
-test("accessories fit every sprite, frame and direction", () => {
+test("accessories fit every eligible sprite, frame and direction", () => {
   expect(accessories.map((a) => a.id)).toEqual([
     "sprout",
     "star_clip",
@@ -283,7 +283,7 @@ test("accessories fit every sprite, frame and direction", () => {
     "pants_belt",
   ]);
   for (const s of sprites)
-    for (const a of accessories) {
+    for (const a of accessoriesFor(s)) {
       const worn = equip(s, a);
       const { width, height } = worn.size;
       expect(Object.keys(worn.frames)).toEqual(
@@ -340,7 +340,7 @@ test("wearables leave the visible eyes intact in every direction", () => {
       );
     }
     expect(eyes.length, s.id).toBeGreaterThan(0);
-    for (const a of accessories) {
+    for (const a of accessoriesFor(s)) {
       const worn = equip(s, a);
       const dx = (worn.size.width - s.size.width) / 2,
         dy = worn.size.height - s.size.height;
@@ -389,7 +389,7 @@ test("a hat replaces the beret DeepSeek was drawn with", () => {
     return top.join("").match(/[Wwv]/g)?.length ?? 0;
   };
   expect(beret(s.frames.idle)).toBeGreaterThan(100);
-  for (const a of accessories) {
+  for (const a of accessoriesFor(s)) {
     const worn = equip(s, a);
     const isHat = ["santa_hat", "witch_hat", "propeller_cap"].includes(a.id);
     for (const pose of Object.keys(s.frames))
@@ -422,7 +422,7 @@ test("every propeller blade is outlined and none of it leaves the canvas", () =>
 
 test("contributed sprites without anchors can still wear accessories", () => {
   const s = { ...sprite("claude-classic"), id: "newcomer" };
-  for (const a of accessories)
+  for (const a of accessoriesFor(s))
     expect(equip(s, a).frames.idle).not.toEqual(s.frames.idle);
 });
 
@@ -740,7 +740,7 @@ test("every clip moves and stays on its pixel grid with each accessory and custo
     const key = Object.keys(s.palette)[0];
     const edited = { ...s, palette: { ...s.palette, [key]: "#123456" } };
     const clips = clipsFor(s);
-    for (const accessory of [undefined, ...accessories]) {
+    for (const accessory of [undefined, ...accessoriesFor(s)]) {
       const signatures = new Set<string>();
       for (const a of clips) {
         const clip = renderClip(edited, a, accessory);
@@ -850,7 +850,7 @@ test("a sprite with an unknown face keeps to Neutral", () => {
 
 test("scenes keep the body whole, at its idle size, standing on the idle baseline", () => {
   for (const s of sprites)
-    for (const accessory of [undefined, ...accessories]) {
+    for (const accessory of [undefined, ...accessoriesFor(s)]) {
       const drop = sceneDrop(s);
       const worn = equip(s, accessory);
       for (const a of activitiesFor(s)) {
@@ -1098,7 +1098,7 @@ test("Pastel Gemini opens her visible eyes until she winks or blinks", () => {
 test("Compacting holds the idle baseline throughout the squeeze and rebound", () => {
   for (const s of sprites.filter((s) => s.category === "classic")) {
     const a = activitiesFor(s).find((a) => a.id === "compacting")!;
-    for (const accessory of [undefined, ...accessories]) {
+    for (const accessory of [undefined, ...accessoriesFor(s)]) {
       const worn = equip(s, accessory);
       const clip = renderClip(s, a, accessory);
       const gap = (rows: string[]) =>
@@ -1136,8 +1136,22 @@ test("Bubble wraps words, splits long tokens and supplies a live Thinking messag
   expect(bubbleLayout("abcdefghijklmnop", 44).width).toBeLessThanOrEqual(44);
   expect(messageFor(undefined, "thinking")).toEqual({
     kind: "thought",
-    text: "...",
+    text: "Thinking...",
   });
+  for (const [id, text] of Object.entries({
+    compacting: "Compacting...",
+    ultrathink: "Ultrathinking...",
+    deploying: "Deploying...",
+    approved: "LGTM!",
+    debugging: "A bug!",
+  })) {
+    expect(messageFor(undefined, id)?.text).toBe(text);
+    expect(messageFor(null, id)).toBeUndefined();
+    const custom = { kind: "thought" as const, text: "My message" };
+    expect(messageFor(custom, id)).toEqual(custom);
+  }
+  expect(messageFor(undefined, "idle")).toBeUndefined();
+  expect(messageFor(null, "thinking")).toBeUndefined();
   const item = {
     sprite: sprite("gemini-classic"),
     pose: "thinking1",
@@ -1148,7 +1162,7 @@ test("Bubble wraps words, splits long tokens and supplies a live Thinking messag
     await makeZip([item], "license", async () => new Uint8Array()),
   );
   expect(JSON.parse(strFromU8(files["gemini-classic/bubble.json"]))).toEqual({
-    kind: "thought",
+    kind: "speech",
     text: item.bubble.text,
   });
   expect(promptFor([item])).toContain("<Bubble");
@@ -1199,12 +1213,18 @@ test("states loop and animations play once", () => {
     expect(replayFrameAt(reading, t)).toBe(frameAt(reading, t));
 });
 
-test("pants and a belt sit below the face on every sprite", () => {
+test("pants skip the two spheres and sit below the face on eligible sprites", () => {
   const pants = accessories.find((a) => a.id === "pants_belt")!;
   expect(pants.layers).toHaveLength(0);
   const belt = pants.palette[pants.waist!.belt];
   for (const s of sprites) {
     const worn = equip(s, pants);
+    const excluded = ["gemini-classic", "grok-classic"].includes(s.id);
+    expect(accessoriesFor(s).includes(pants)).toBe(!excluded);
+    if (excluded) {
+      expect(worn).toBe(s);
+      continue;
+    }
     const { mouth } = headOf(s);
     for (const pose of ["idle", "walk", "walk_left", "walk_up"]) {
       if (!s.frames[pose]) continue;

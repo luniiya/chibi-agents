@@ -115,6 +115,7 @@ const accessorySchema = z
     palette: inks,
     /** Replaces the palette on characters with dark or busy eyes. */
     brightPalette: inks.optional(),
+    exclude: z.array(z.string()).optional(),
     layers: z.array(layerSchema),
     waist: waistSchema.optional(),
   })

@@ -308,6 +308,7 @@
     {
       "id": "pants_belt",
       "name": "Pants + Belt",
+      "exclude": ["gemini-classic", "grok-classic"],
       "palette": {
         "K": "#1f2747",
         "N": "#5a3622",

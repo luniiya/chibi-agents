@@ -1,6 +1,6 @@
 import { clipsFor } from "./activities";
 import type { Sprite } from "../../scripts/schema";
-import { accessories } from "./accessories";
+import { accessoriesFor } from "./accessories";
 import type { Choice } from "./export";
 import { animationsOf, allFrames, type Filter } from "./library";
 import type { Motion, View } from "./usePlayer";
@@ -267,7 +267,7 @@ export function parseRoute(
     original,
     look: {
       sprite: decodeColors(original, read("c")),
-      accessory: accessories.find(
+      accessory: accessoriesFor(original).find(
         (a) => (accessoryCodes[a.id] ?? a.id) === worn,
       ),
       pose: shared?.pose ?? "idle",

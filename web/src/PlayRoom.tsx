@@ -10,7 +10,7 @@ import {
 import type { Accessory, Sprite } from "../../scripts/schema";
 import { facingAnimation, frameAt, type Facing } from "./library";
 import { equip } from "./accessories";
-import { drawBubble, messageFor, type BubbleMessage } from "./bubble.ts";
+import { drawBubble, messageFor, type BubbleSetting } from "./bubble.ts";
 import { activitiesFor, clipDrop, renderClip, tickMs } from "./activities";
 import { reducedMotion } from "./motion";
 import { pixels } from "./pixels";
@@ -108,7 +108,7 @@ export function PlayRoom({
   ref,
 }: {
   sprite: Sprite;
-  bubble?: BubbleMessage;
+  bubble?: BubbleSetting;
   accessory?: Accessory;
   spriteScale: number;
   dark: boolean;
@@ -404,14 +404,16 @@ export function PlayRoom({
           dark,
         );
       }
-      const message =
-        messageFor(bubble, activity?.id) ??
-        (s.gesture
+      const message = messageFor(
+        bubble,
+        activity?.id,
+        s.gesture
           ? {
               kind: "speech" as const,
               text: s.gesture.kind === "wave" ? "hi" : "♥",
             }
-          : undefined);
+          : undefined,
+      );
       if (message) drawBubble(g, message, at.x, at.y - crown - 3 - bob, dark);
       if (splash.current)
         drawSplash(g, room, splash.current.old, splash.current.t);

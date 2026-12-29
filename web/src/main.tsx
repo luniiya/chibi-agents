@@ -272,7 +272,7 @@ function App({ originals }: { originals: Sprite[] }) {
           return location.origin + studioPath(variant, item, player.view, page);
         }}
         canReset={
-          !!item.bubble ||
+          item.bubble !== undefined ||
           item.sprite !== variant ||
           !!item.accessory ||
           player.edited
@@ -314,6 +314,7 @@ function App({ originals }: { originals: Sprite[] }) {
         onChange={change}
         favorites={favorites}
         onFavorite={favorite}
+        onClearFavorites={() => setFavorites([])}
         onPack={(ids = originals.map((s) => s.id)) => setPacked(ids)}
         notify={notify}
       />

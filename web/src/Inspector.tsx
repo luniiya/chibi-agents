@@ -24,7 +24,7 @@ import {
   X,
 } from "lucide-react";
 import type { Accessory, Sprite } from "../../scripts/schema";
-import { accessories, accessoryIcon } from "./accessories";
+import { accessories, accessoryIcon, canWear } from "./accessories";
 import {
   activitiesFor,
   clipsFor,
@@ -58,7 +58,8 @@ const pairs = <T extends string | number>(
 ) => list.map((v) => [v, format(v)] as const);
 const times = (v: number) => v + "×";
 const sizes = pairs([1, 2, 4, 6, 8], times);
-const icons = accessories.map((a) => [a, accessoryIcon(a)] as const);
+const animationTabs = ["States", "Animations", "Bubble"] as const;
+const allIcons = accessories.map((a) => [a, accessoryIcon(a)] as const);
 
 function Card({
   title,
@@ -102,6 +103,7 @@ export function Inspector({
   onPack,
   favorites,
   onFavorite,
+  onClearFavorites,
   notify,
 }: {
   tab: Tab;
@@ -129,19 +131,24 @@ export function Inspector({
   /** Animations starred for the office menu. */
   favorites: string[];
   onFavorite: (id: string) => void;
+  onClearFavorites: () => void;
   notify: (message: string, ok?: boolean) => void;
 }) {
   const [search, setSearch] = useState("");
   const [packBurst, setPackBurst] = useState(0);
+  const [section, setSection] = useState<(typeof animationTabs)[number]>(
+    player.anim.loop ? "States" : "Animations",
+  );
   const scroller = useRef<HTMLDivElement>(null);
   const items = useMemo(() => [item], [item]);
   const { sprite } = item;
+  const icons = allIcons.filter(([a]) => canWear(sprite, a));
   const shown = agents.filter((a) => matchesAgent(a, filter, search));
   const inPack = packed.includes(sprite.id);
 
   useEffect(() => {
     scroller.current!.scrollTop = 0;
-  }, [tab]);
+  }, [tab, section]);
 
   const contribute = (label: string, index: number) => (
     <a
@@ -278,74 +285,130 @@ export function Inspector({
           <Star />
         </button>
       );
+      const hint = (
+        <p className="star-hint">Double-click to star for Mini-Office</p>
+      );
+      const starred = activities.filter((a) => favorites.includes(a.id)).length;
       return (
         <>
-          <Card title="Bubble">
+          <div className="animation-tabs">
             <Pills
               className="fill"
-              label="Bubble type"
-              options={
-                [
-                  ["off", "Off"],
-                  ["speech", "Speech"],
-                  ["thought", "Thought"],
-                ] as const
-              }
-              value={item.bubble?.kind ?? "off"}
-              onPick={(kind) =>
-                onChange({
-                  bubble:
-                    kind === "off"
-                      ? undefined
-                      : { kind, text: item.bubble?.text ?? "" },
-                })
-              }
+              label="Animation sections"
+              options={pairs(animationTabs)}
+              value={section}
+              onPick={setSection}
             />
-            {item.bubble && (
-              <input
-                className="bubble-input"
-                aria-label="Bubble message"
-                placeholder="Compacting..."
-                maxLength={54}
-                value={item.bubble.text}
-                onChange={(e) =>
+          </div>
+          {section === "Bubble" ? (
+            <Card title="Bubble">
+              <Pills
+                className="fill"
+                label="Bubble type"
+                options={
+                  [
+                    ["auto", "Auto"],
+                    ["off", "Off"],
+                    ["speech", "Speech"],
+                    ["thought", "Thought"],
+                  ] as const
+                }
+                value={
+                  item.bubble === null ? "off" : (item.bubble?.kind ?? "auto")
+                }
+                onPick={(kind) =>
                   onChange({
-                    bubble: { kind: item.bubble!.kind, text: e.target.value },
+                    bubble:
+                      kind === "auto"
+                        ? undefined
+                        : kind === "off"
+                          ? null
+                          : { kind, text: item.bubble?.text ?? "" },
                   })
                 }
               />
-            )}
-          </Card>
-          <Card
-            title="States"
-            aside={<small>{emotions.length + states.length}</small>}
-          >
-            <h4 className="subhead">Emotions</h4>
-            <ClipTiles
-              {...tiles}
-              anims={emotions}
-              labels={{ idle: "Neutral" }}
-              closeUp
-            />
-            <h4 className="subhead">Looping</h4>
-            <ClipTiles {...tiles} anims={states} corner={star} />
-            <p className="note">
-              A state loops until the character moves or does something else.
-            </p>
-          </Card>
-          <Card title="Animations" aside={<small>{oneShots.length}</small>}>
-            <ClipTiles {...tiles} anims={oneShots} corner={star} />
-            <p className="note">
-              Each plays once, then hands back to the state before it.
-            </p>
-            <p className="note starred">
-              <Star />
-              {
-                activities.filter((a) => favorites.includes(a.id)).length
-              } of {Math.min(maxFavorites, activities.length)} starred for the
-              Mini-Office menu
-            </p>
-          </Card>
+              {item.bubble ? (
+                <input
+                  className="bubble-input"
+                  aria-label="Bubble message"
+                  placeholder="Type a message"
+                  maxLength={54}
+                  value={item.bubble.text}
+                  onChange={(e) =>
+                    onChange({
+                      bubble: { kind: item.bubble!.kind, text: e.target.value },
+                    })
+                  }
+                />
+              ) : (
+                <p className="note">
+                  {item.bubble === null
+                    ? "Bubbles are off for this character."
+                    : "Show a clip’s own message when it has one."}
+                </p>
+              )}
+            </Card>
+          ) : (
+            <>
+              <div className="favorite-tools">
+                <span className="starred">
+                  <Star />
+                  {starred}/{Math.min(maxFavorites, activities.length)} in
+                  Mini-Office
+                </span>
+                <button
+                  className="quiet"
+                  disabled={!favorites.length}
+                  onClick={onClearFavorites}
+                >
+                  Unstar all
+                </button>
+              </div>
+              {section === "States" ? (
+                <>
+                  <Card
+                    title="Emotions"
+                    aside={<small>{emotions.length}</small>}
+                  >
+                    <ClipTiles
+                      {...tiles}
+                      anims={emotions}
+                      labels={{ idle: "Neutral" }}
+                      closeUp
+                    />
+                  </Card>
+                  <Card
+                    title="Looping states"
+                    aside={<small>{states.length}</small>}
+                  >
+                    {hint}
+                    <ClipTiles
+                      {...tiles}
+                      anims={states}
+                      corner={star}
+                      onFavorite={onFavorite}
+                    />
+                  </Card>
+                </>
+              ) : (
+                <Card
+                  title="One-shot animations"
+                  aside={<small>{oneShots.length}</small>}
+                >
+                  {hint}
+                  <ClipTiles
+                    {...tiles}
+                    anims={oneShots}
+                    corner={star}
+                    onFavorite={onFavorite}
+                  />
+                  <p className="note">
+                    Each plays once, then hands back to the state before it.
+                  </p>
+                </Card>
+              )}
+            </>
+          )}
         </>
       );
     },

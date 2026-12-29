@@ -1,12 +1,25 @@
 export type BubbleMessage = { kind: "speech" | "thought"; text: string };
 
+/** Undefined follows the clip. Null explicitly silences it. */
+export type BubbleSetting = BubbleMessage | null | undefined;
+
+const defaults = new Map<string, BubbleMessage>([
+  ["compacting", { kind: "speech", text: "Compacting..." }],
+  ["thinking", { kind: "thought", text: "Thinking..." }],
+  ["ultrathink", { kind: "thought", text: "Ultrathinking..." }],
+  ["deploying", { kind: "speech", text: "Deploying..." }],
+  ["approved", { kind: "speech", text: "LGTM!" }],
+  ["debugging", { kind: "speech", text: "A bug!" }],
+]);
+
 export function messageFor(
-  message: BubbleMessage | undefined,
+  message: BubbleSetting,
   activity?: string,
+  gesture?: BubbleMessage,
 ): BubbleMessage | undefined {
-  if (activity === "thinking")
-    return { kind: "thought", text: message?.text.trim() || "..." };
-  return message?.text.trim() ? message : undefined;
+  if (message === null) return;
+  if (message?.text.trim()) return message;
+  return defaults.get(activity ?? "") ?? gesture;
 }
 
 /** Integer rectangles shared by sprite sheets, canvas and the React wrapper. */

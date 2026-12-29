@@ -5,6 +5,11 @@ import source from "../../agents/accessories.json";
 const { accessories, heads } = accessoriesSchema.parse(source);
 export { accessories };
 
+export const canWear = (sprite: Sprite, accessory: Accessory) =>
+  !accessory.exclude?.includes(sprite.id);
+export const accessoriesFor = (sprite: Sprite) =>
+  accessories.filter((a) => canWear(sprite, a));
+
 /** Accessories live on a 16px grid. Pastel sprites have twice the detail. */
 const GRID = 16;
 // Each accessory cell covers two pixels on Pastel sprites. Tall crowns need a second cell.
@@ -395,7 +400,7 @@ export function inkFor(palette: Record<string, string>) {
  * at the sides when something sticks out, so the feet stay bottom center.
  */
 export function equip(sprite: Sprite, accessory?: Accessory): Sprite {
-  if (!accessory) return sprite;
+  if (!accessory || !canWear(sprite, accessory)) return sprite;
   if (tuckedHats.has(accessory.id)) sprite = bareheaded(sprite);
   if (accessory.waist) sprite = dress(sprite, accessory, accessory.waist);
   if (!accessory.layers.length) return sprite;
