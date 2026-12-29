@@ -1,5 +1,6 @@
 import { wordmark } from "../web/src/wordmark";
 import { renderHero } from "./render-hero-banner";
+import { renderClassicShowcase } from "./render-showcase-classic";
 import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import {
@@ -53,6 +54,8 @@ writeFileSync("web/public/showcase-pastel.png", hero);
   const group = ["claude", "codex", "gemini", "grok", "opencode", "qwen"].map(
     (id) => sprites.find((s) => s.id === id + "-classic")!,
   );
+  // The README and X get the office scene, the Gallery carousel keeps the strip.
+  writeFileSync("assets/showcase-classic.png", renderClassicShowcase(group));
   const cell = 150;
   const width = group.length * cell;
   const banner = new PNG({ width, height: cell });
@@ -75,7 +78,7 @@ writeFileSync("web/public/showcase-pastel.png", hero);
           );
       }
   });
-  save("assets/showcase-classic.png", banner);
+  save("assets/showcase-classic-strip.png", banner);
 
   const scale = 4;
   const logo = new PNG({ width: 154 + wordmark.width * scale, height: 96 });

@@ -7,7 +7,7 @@ import { Art, fit } from "./Art";
 import { renderClip } from "./activities";
 import office from "../../assets/cozy-office.png";
 import pastel from "../../assets/showcase-pastel.png";
-import classic from "../../assets/showcase-classic.png";
+import classic from "../../assets/showcase-classic-strip.png";
 import {
   countLabels,
   facingAnimation,
