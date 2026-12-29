@@ -7,6 +7,9 @@ export { accessories };
 
 /** Accessories live on a 16px grid. Pastel sprites have twice the detail. */
 const GRID = 16;
+// Nest brims below the bonnet, crest or ears, leaving clips and halos alone.
+const tuckedHats = new Set(["santa_hat", "witch_hat", "propeller_cap"]);
+const raisedCrowns = new Set(["deepseek", "glm", "grok", "gpt"]);
 type View = "front" | "side" | "back";
 type Pixel = { x: number; y: number; color: string };
 
@@ -97,7 +100,9 @@ function wornPixels(sprite: Sprite, accessory: Accessory, pose: string) {
     facing === "up" ? "back" : facing && known?.side ? "side" : "front";
   const head = view === "side" ? known!.side! : front;
   const flip = facing === "left" || facing === "up";
-  const top = Math.floor(firstRow(rows) / cell);
+  const tuck =
+    raisedCrowns.has(sprite.id) && tuckedHats.has(accessory.id) ? 2 : 0;
+  const top = Math.floor(firstRow(rows) / cell) + tuck;
   return place(
     accessory,
     head,
