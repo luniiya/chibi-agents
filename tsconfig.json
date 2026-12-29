@@ -9,5 +9,5 @@
     "types": ["bun", "vite/client"],
     "allowImportingTsExtensions": true
   },
-  "include": ["scripts", "web/src"]
+  "include": ["scripts", "web/src", "src"]
 }

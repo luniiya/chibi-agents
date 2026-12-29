@@ -1,33 +1,75 @@
 {
   "name": "chibi-agents",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Pixel art AI agent sprites, animations, accessories and speech bubbles for TypeScript and React.",
+  "license": "MIT",
+  "homepage": "https://chibi.luniiya.me",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luniiya/chibi-agents.git"
+  },
+  "keywords": [
+    "pixel-art",
+    "sprites",
+    "animation",
+    "ai-agents",
+    "typescript",
+    "react"
+  ],
   "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "default": "./dist/react.js"
+    }
+  },
+  "files": [
+    "dist",
+    "CREDITS.md"
+  ],
   "scripts": {
     "build:sprites": "bun scripts/build-sprites.ts",
     "validate": "bun run build:sprites && bun test && tsc --noEmit",
     "build": "bun run build:sprites && bun --bun vite build web",
-    "dev": "bun run build:sprites && bun --bun vite web"
+    "dev": "bun run build:sprites && bun --bun vite web",
+    "build:lib": "bun build src/index.ts src/react.ts --outdir dist --target browser --external react --minify && cp src/types/*.d.ts dist/"
   },
-  "dependencies": {
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
     "@fontsource-variable/inter": "^6.0.1",
+    "@types/bun": "^1.5.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "fflate": "^0.8.4",
     "lucide-react": "^1.96.0",
     "pngjs": "^7.0.0",
+    "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "rehype-raw": "^7.0.0",
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "^4.0.1",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@types/bun": "^1.5.0",
-    "@types/pngjs": "^6.0.5",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "prettier": "^3.10.3",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "zod": "^4.6.7"
   }
 }

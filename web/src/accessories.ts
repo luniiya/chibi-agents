@@ -1,8 +1,11 @@
 import type { Accessory, Head, Layer, Sprite } from "../../scripts/schema";
-import { accessoriesSchema } from "../../scripts/schema";
+import type { accessoriesSchema } from "../../scripts/schema";
 import source from "../../agents/accessories.json";
 
-const { accessories, heads } = accessoriesSchema.parse(source);
+// build-sprites validates this file before the site and library ship.
+const { accessories, heads } = source as unknown as ReturnType<
+  typeof accessoriesSchema.parse
+>;
 export { accessories };
 
 export const canWear = (sprite: Sprite, accessory: Accessory) =>
