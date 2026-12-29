@@ -8,7 +8,7 @@ export const spriteSchema = z
     category: z.enum(["classic", "pastel-chibi"]),
     size: z.strictObject({ width: z.number(), height: z.number() }),
     author: label,
-    license: z.literal("MIT"),
+    license: z.enum(["MIT", "CC-BY-NC-SA-4.0"]),
     tags: z.array(label).min(1),
     palette: z.record(
       z
@@ -22,8 +22,15 @@ export const spriteSchema = z
       z.array(z.string()),
     ),
   })
-  .superRefine(({ category, size, frames, palette }, ctx) => {
-    const [w, h] = category === "classic" ? [16, 16] : [32, 34];
+  .superRefine(({ id, category, size, frames, palette, license }, ctx) => {
+    const capybara = id === "qwen-classic";
+    if (license !== (capybara ? "CC-BY-NC-SA-4.0" : "MIT"))
+      fail("Incorrect sprite license");
+    const [w, h] = capybara
+      ? [32, 40]
+      : category === "classic"
+        ? [16, 16]
+        : [32, 34];
     function fail(message: string) {
       ctx.addIssue({ code: "custom", message });
     }

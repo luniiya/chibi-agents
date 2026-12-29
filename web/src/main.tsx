@@ -113,7 +113,7 @@ function App({ originals }: { originals: Sprite[] }) {
   }
   const summary = useMemo(() => {
     const { animations } = countLabels(...originals);
-    return `Open-source library: ${originals.length} sprites, ${animations}, ${accessories.length} accessories. MIT licensed.`;
+    return `Open-source library: ${originals.length} sprites, ${animations}, ${accessories.length} accessories.`;
   }, [originals]);
   const player = usePlayer(item, change, !gallery, opened?.view);
   const packItems = useMemo(

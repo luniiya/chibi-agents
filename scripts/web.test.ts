@@ -52,7 +52,7 @@ test("sprites group into one roster entry per agent", () => {
     "OpenCode",
   ]);
   expect(agents.flatMap((a) => a.variants)).toHaveLength(sprites.length);
-  for (const name of ["Claude", "Codex / GPT", "Gemini", "Grok"]) {
+  for (const name of ["Claude", "Codex / GPT", "Gemini", "Grok", "Qwen"]) {
     const a = agents.find((a) => a.name === name)!;
     expect(a.variants.map((v) => variantLabel(a, v))).toEqual([
       "Classic",
@@ -94,7 +94,7 @@ test("category and search filter agents", () => {
     agents.filter((a) => matchesAgent(a, c, q)).map((a) => a.name);
   expect(names("all")).toHaveLength(11);
   expect(names("pastel-chibi")).toHaveLength(10);
-  expect(names("classic")).toHaveLength(5);
+  expect(names("classic")).toHaveLength(6);
   expect(names("all", " OpenAI ")).toEqual(["Codex / GPT"]);
   expect(names("classic", "deepseek")).toEqual([]);
 });
@@ -138,6 +138,15 @@ test("missing walk right mirrors walk left, native frames win", () => {
     }
 });
 
+test("Qwen Classic keeps its art credit in mixed exports", () => {
+  const item = { sprite: sprite("qwen"), pose: "idle", zoom: 4 };
+  const credit = "tungsten-w/clawd-office";
+  expect(promptFor([item])).not.toContain(credit);
+  const mixed = promptFor([item, { ...item, sprite: sprite("qwen-classic") }]);
+  expect(mixed).toContain(credit);
+  expect(mixed).toContain("CC BY-NC-SA 4.0");
+});
+
 test("prompt carries the pose, mirroring and edited palette", () => {
   const s = sprite("claude-classic");
   const key = Object.keys(s.palette)[0];
@@ -151,8 +160,8 @@ test("prompt carries the pose, mirroring and edited palette", () => {
 
 const outline = (rows: string[]) => rows.map((r) => r.replace(/[^.]/g, "#"));
 
-test("all 15 sprites stand still and blink for just one idle tick", () => {
-  expect(sprites).toHaveLength(15);
+test("all 16 sprites stand still and blink for just one idle tick", () => {
+  expect(sprites).toHaveLength(16);
   for (const s of sprites) {
     const idles = animationsOf(s).filter((a) => a.id.startsWith("idle"));
     expect(idles.map((a) => a.id)).toContain("idle");
@@ -169,7 +178,11 @@ test("all 15 sprites stand still and blink for just one idle tick", () => {
       expect(closed, label).not.toEqual(open);
       // Also catch movement inside the silhouette, including clothing and feet.
       const [top, bottom, left, right] =
-        s.category === "classic" ? [4, 9, 3, 12] : [14, 18, 5, 25];
+        s.id === "qwen-classic"
+          ? [12, 14, 7, 24]
+          : s.category === "classic"
+            ? [4, 9, 3, 12]
+            : [14, 18, 5, 25];
       const outsideEyes = (rows: string[]) =>
         rows.map((row, y) =>
           y < top || y > bottom
@@ -299,6 +312,15 @@ describe("playground", () => {
     expect(s.x).toBeLessThan(room.w);
     expect(s.y).toBeLessThan(room.h);
     expect(run(s, 0.1).moving).toBe(false);
+  });
+  test("analog steering scales speed and caps diagonals", () => {
+    const start = spawn(room);
+    const travel = (x: number, y: number) => {
+      const end = step(start, room, { x, y }, 0.05);
+      return Math.hypot(end.x - start.x, end.y - start.y);
+    };
+    expect(travel(0.3, 0.4)).toBeCloseTo(travel(1, 0) / 2);
+    expect(travel(1, 1)).toBeCloseTo(travel(1, 0));
   });
   test("tapping walks there", () => {
     const s = run(walkTo(spawn(room), room, { x: 40, y: 120 }), 5);

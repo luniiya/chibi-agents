@@ -161,7 +161,8 @@ export function step(s: State, room: Room, input: Point, dt: number): State {
   const dy = target ? target.y - s.y : input.y;
   const distance = Math.hypot(dx, dy);
   if (!steering && !target) return s.moving ? { ...s, moving: false } : s;
-  const reach = SPEED * dt;
+  // Preserve partial stick deflection while capping diagonal keyboard speed.
+  const reach = SPEED * dt * (target ? 1 : Math.min(1, distance));
   if (target && distance <= reach) {
     const arrived = { ...s, x: target.x, y: target.y, target: null };
     return target.spot

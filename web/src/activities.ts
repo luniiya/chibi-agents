@@ -76,7 +76,7 @@ export function renderClip(worn: Sprite, anim: Animation): Sprite {
       ...worn,
       frames: { idle: worn.frames.idle, idle2: worn.frames.idle2 },
     };
-  const unit = worn.category === "classic" ? 1 : 2;
+  const unit = worn.size.width < 32 ? 1 : 2;
   const width = 36 * unit,
     height = 32 * unit;
   const palette = { ...worn.palette },
@@ -128,7 +128,7 @@ export function renderClip(worn: Sprite, anim: Animation): Sprite {
       case "wizard":
         lift = Math.min(
           Math.floor(hop / 2),
-          19 - Math.ceil(worn.size.height / unit),
+          Math.max(-4, 19 - Math.ceil(worn.size.height / unit)),
         );
         break;
       case "ultrathink":
@@ -163,7 +163,7 @@ export function renderClip(worn: Sprite, anim: Animation): Sprite {
         lift = i < 4 ? 0 : -1;
         break;
     }
-    const feet = 28 - lift;
+    const feet = Math.max(28 - lift, Math.ceil(worn.size.height / unit));
     const closed =
       ["sleeping", "annoyed"].includes(id) || (id === "yawn" && hop > 1);
     const body = worn.frames[closed ? "idle2" : "idle"];
@@ -373,11 +373,13 @@ export function renderClip(worn: Sprite, anim: Animation): Sprite {
         break;
       case "annoyed": {
         const [left, right, y] =
-          worn.id === "deepseek"
-            ? [13, 18, 17]
-            : worn.id === "opencode-classic"
-              ? [15, 20, 15]
-              : [15, 20, 17];
+          worn.id === "qwen-classic"
+            ? [14, 21, 14]
+            : worn.id === "deepseek"
+              ? [13, 18, 17]
+              : worn.id === "opencode-classic"
+                ? [15, 20, 15]
+                : [15, 20, 17];
         const brow =
           worn.id === "codex-classic"
             ? "c"

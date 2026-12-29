@@ -1,11 +1,11 @@
 # Chibi Agents
 
-**An open-source pixel-art sprite library for AI agents.** 15 sprites, 300 animations, 6 accessories. Each of the 5 Classic Mascots and 10 Pastel Chibis has 20 expressive animations. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
+**An open-source pixel-art sprite library for AI agents.** 16 sprites, 320 animations, 6 accessories. Each of the 6 Classic Mascots and 10 Pastel Chibis has 20 expressive animations. Pick an agent and variant, inspect every animation, then download a ZIP or copy a prompt for your codebase.
 
-[Run the demo](#run-the-demo) · [Pastel Chibis](#pastel-chibis) · [Classic Mascots](#classic-mascots) · [Contribute a sprite](CONTRIBUTING.md) · [MIT](LICENSE)
+[Run the demo](#run-the-demo) · [Pastel Chibis](#pastel-chibis) · [Classic Mascots](#classic-mascots) · [Contribute a sprite](CONTRIBUTING.md) · [Licenses](#license)
 
 ![GPT, Gemini, GLM, DeepSeek, Claude, Qwen, Grok, Meta, Kimi and MiniMax](assets/showcase-pastel.png)
-![Claude, Codex, Gemini, OpenCode and Grok Classic](assets/showcase-classic.png)
+![Claude, Codex, Gemini, OpenCode, Grok and Qwen Classic](assets/showcase-classic.png)
 
 ## Run the demo
 
@@ -36,8 +36,8 @@ Visit [http://localhost:7271](http://localhost:7271). Run `bun run validate` for
 - **Animate** your character in **Animations**. Pick a live tile under Working or Moods, then adjust speed, zoom and backdrop below the tiles.
 - **Dress up** with an accessory and click any color to change it. Edits last until you reset or reload.
 - **Share** a short link that restores the character, accessory, colors and animation. Everything lives in the URL, for example `/deepseek?a=s`.
-- **Play in Mini-Office** to walk your character around with WASD, arrow keys, a tap or the on-screen pad. Press E at the desk or couch.
-- **Export** a ZIP or a codebase prompt for one character, or collect several in a pack. A ZIP has the MIT license and a folder per sprite with frames in `sprite.json`, a horizontal PNG strip of the selected animation, playback order and timing in `animation.json`, and the chosen frame at 1×, 4× and 8×. Accessories are drawn into every frame and included as `accessory.json`.
+- **Play in Mini-Office** to walk your character around with WASD, arrow keys, a tap or the on-screen joystick. Press E at the desk or couch.
+- **Export** a ZIP or a codebase prompt for one character, or collect several in a pack. A ZIP has the applicable license notices and a folder per sprite with frames in `sprite.json`, a horizontal PNG strip of the selected animation, playback order and timing in `animation.json`, and the chosen frame at 1×, 4× and 8×. Accessories are drawn into every frame and included as `accessory.json`.
 
 ### Links
 
@@ -80,6 +80,7 @@ Use the [manifest](agents/index.json) to discover all frame names. Each preview 
 | [<img src="agents/gemini-classic/preview.png" width="48" alt="Gemini Classic">](agents/gemini-classic/1x.png) | **Gemini Classic** | classic | 16×16 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/gemini-classic/sprite.json) |
 | [<img src="agents/opencode-classic/preview.png" width="48" alt="OpenCode Classic">](agents/opencode-classic/1x.png) | **OpenCode Classic** | classic | 16×16 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/opencode-classic/sprite.json) |
 | [<img src="agents/grok-classic/preview.png" width="48" alt="Grok Classic">](agents/grok-classic/1x.png) | **Grok Classic** | classic | 16×16 | Idle, work, sleep, walk | [sprite.json](agents/grok-classic/sprite.json) |
+| [<img src="agents/qwen-classic/preview.png" width="48" alt="Qwen Classic">](agents/qwen-classic/1x.png) | **Qwen Classic** | classic | 32×40 | Idle, work, sleep, walk ↓ ← → ↑ | [sprite.json](agents/qwen-classic/sprite.json) |
 
 ### Accessories
 
@@ -91,8 +92,10 @@ Copy a matching `sprite.json` into `agents/<your-agent>/`, change its metadata, 
 
 ## Credits
 
+Qwen Classic adapts the capybara from [tungsten-w/clawd-office](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js) at commit `ada8592`. This is unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.
+
 The Studio activities were inspired by [KebeliSamet0/clawd](https://github.com/KebeliSamet0/clawd) (MIT License). See [CREDITS.md](CREDITS.md) for attribution and license text.
 
 ## License
 
-[MIT](LICENSE) © 2026 Luniiya. Include the license when redistributing the library.
+Qwen Classic artwork is distributed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) with attribution, noncommercial use and share-alike terms. The rest of the library is [MIT](LICENSE) © 2026 Luniiya. Include the license when redistributing the library.

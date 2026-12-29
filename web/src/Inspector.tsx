@@ -447,7 +447,9 @@ export function Inspector({
           <PromptPreview items={items} />
           <p className="note">
             Includes {player.anim.label} as a PNG strip with timing, a still at
-            1×, 4× and 8×, sprite JSON and the MIT license.
+            1×, 4× and 8×, sprite JSON and license information.
+            {sprite.license === "CC-BY-NC-SA-4.0" &&
+              " Qwen Classic by tungsten-w/clawd-office is for noncommercial use under CC BY-NC-SA 4.0."}
           </p>
         </Card>
         <Card

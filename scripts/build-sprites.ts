@@ -9,7 +9,7 @@ import {
 } from "./schema";
 import { pixels } from "../web/src/pixels";
 const order =
-  "gpt gemini glm deepseek claude qwen grok meta kimi minimax claude-classic codex-classic gemini-classic opencode-classic grok-classic".split(
+  "gpt gemini glm deepseek claude qwen grok meta kimi minimax claude-classic codex-classic gemini-classic opencode-classic grok-classic qwen-classic".split(
     " ",
   );
 const sprites: Sprite[] = [];
@@ -50,7 +50,7 @@ mkdirSync("web/public", { recursive: true });
 writeFileSync("web/public/showcase-pastel.png", hero);
 {
   const group = sprites.filter((s) => s.category === "classic");
-  const cols = 5;
+  const cols = 6;
   const cell = 150;
   const width = cols * cell,
     height = Math.ceil(group.length / cols) * cell;
@@ -61,7 +61,7 @@ writeFileSync("web/public/showcase-pastel.png", hero);
       i * 4,
     );
   group.forEach((s, i) => {
-    const p = png(s, 6);
+    const p = png(s, 96 / s.size.width);
     const count = Math.min(cols, group.length - Math.floor(i / cols) * cols);
     const left =
       (width - count * cell) / 2 + (i % cols) * cell + (cell - p.width) / 2;

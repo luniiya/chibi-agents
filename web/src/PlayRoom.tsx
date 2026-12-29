@@ -6,12 +6,6 @@ import {
   type PointerEvent as ReactPointerEvent,
   type Ref,
 } from "react";
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-} from "lucide-react";
 import type { Sprite } from "../../scripts/schema";
 import {
   facingAnimation,
@@ -100,7 +94,13 @@ export function PlayRoom({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const world = useRef<{ room: Room; state: State; zoom: number } | null>(null);
   const particles = useRef<Particle[]>([]);
-  const held = useRef(new Set<Facing>());
+  const joystick = useRef<HTMLDivElement>(null);
+  const stick = useRef<{
+    id: number;
+    center: Point;
+    radius: number;
+    input: Point;
+  } | null>(null);
   const look = useMemo(() => {
     const cache = new Map<string, HTMLCanvasElement>();
     const idle = sprite.frames.idle;
@@ -294,9 +294,7 @@ export function PlayRoom({
     const taps = new Set<Facing>();
     const pressed = new Map<string, Facing>();
     const active = (dir: Facing) =>
-      held.current.has(dir) ||
-      taps.has(dir) ||
-      Array.from(pressed.values()).includes(dir);
+      taps.has(dir) || Array.from(pressed.values()).includes(dir);
     function loop(now: number) {
       // The first frame can be stamped before this effect ran.
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
@@ -307,7 +305,7 @@ export function PlayRoom({
         w.state = step(
           w.state,
           w.room,
-          {
+          stick.current?.input ?? {
             x: Number(active("right")) - Number(active("left")),
             y: Number(active("down")) - Number(active("up")),
           },
@@ -361,7 +359,7 @@ export function PlayRoom({
       pressed.delete(e.code || e.key);
     }
     const release = () => {
-      held.current.clear();
+      resetStick();
       taps.clear();
       pressed.clear();
     };
@@ -389,23 +387,27 @@ export function PlayRoom({
     const spot = spotAt(w.room, point);
     act((s, room) => (spot ? useSpot(s, room, spot) : walkTo(s, room, point)));
   }
-  const pad = (direction: Facing, Icon: typeof ChevronUp) => (
-    <button
-      type="button"
-      className={"pad-" + direction}
-      aria-label={"Walk " + direction}
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-        held.current.add(direction);
-      }}
-      onPointerUp={() => held.current.delete(direction)}
-      onPointerCancel={() => held.current.delete(direction)}
-      onLostPointerCapture={() => held.current.delete(direction)}
-      onContextMenu={(e) => e.preventDefault()}
-    >
-      <Icon />
-    </button>
-  );
+  function steer(e: ReactPointerEvent<HTMLDivElement>) {
+    const drag = stick.current;
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.center.x;
+    const dy = e.clientY - drag.center.y;
+    const scale = Math.max(drag.radius, Math.hypot(dx, dy));
+    const x = dx / scale;
+    const y = dy / scale;
+    drag.input = Math.hypot(dx, dy) < 3 ? { x: 0, y: 0 } : { x, y };
+    e.currentTarget.style.setProperty("--x", x * drag.radius + "px");
+    e.currentTarget.style.setProperty("--y", y * drag.radius + "px");
+  }
+
+  function resetStick(e?: ReactPointerEvent<HTMLDivElement>) {
+    if (e && stick.current?.id !== e.pointerId) return;
+    stick.current = null;
+    joystick.current?.removeAttribute("data-dragging");
+    joystick.current?.style.removeProperty("--x");
+    joystick.current?.style.removeProperty("--y");
+  }
+
   return (
     <div className="playroom" ref={wrapRef}>
       <canvas
@@ -415,11 +417,35 @@ export function PlayRoom({
         aria-label={`${name} in a small office. Walk with WASD, ZQSD or the arrow keys, press E to interact.`}
         onPointerDown={tap}
       />
-      <div className="dpad">
-        {pad("up", ChevronUp)}
-        {pad("left", ChevronLeft)}
-        {pad("right", ChevronRight)}
-        {pad("down", ChevronDown)}
+      <div
+        ref={joystick}
+        className="joystick"
+        role="group"
+        aria-label="Drag to walk"
+        onPointerDown={(e) => {
+          if (stick.current || e.button !== 0) return;
+          const ring = e.currentTarget;
+          ring.setPointerCapture(e.pointerId);
+          const rect = ring.getBoundingClientRect();
+          stick.current = {
+            id: e.pointerId,
+            center: {
+              x: rect.left + rect.width / 2,
+              y: rect.top + rect.height / 2,
+            },
+            radius: (rect.width - ring.firstElementChild!.clientWidth) / 2,
+            input: { x: 0, y: 0 },
+          };
+          ring.dataset.dragging = "";
+          steer(e);
+        }}
+        onPointerMove={steer}
+        onPointerUp={resetStick}
+        onPointerCancel={resetStick}
+        onLostPointerCapture={resetStick}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <span />
       </div>
       <button className="interact" aria-label="Interact" onClick={use}>
         E

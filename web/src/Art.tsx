@@ -51,4 +51,4 @@ export const Art = memo(function Art({
 
 /** Scale that brings 16px and 32px sprites to a similar on-screen size. */
 export const fit = (sprite: Sprite, pastelScale: number) =>
-  sprite.category === "classic" ? pastelScale * 2 : pastelScale;
+  sprite.size.width < 32 ? pastelScale * 2 : pastelScale;

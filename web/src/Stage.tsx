@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { activities, renderClip } from "./activities";
 import { equip } from "./accessories";
-import { Art } from "./Art";
+import { Art, fit } from "./Art";
 import type { Choice } from "./export";
 import { PromptButton, ShareButton, ZipButton } from "./ExportActions";
 import { Burst, Pills } from "./motion";
@@ -254,7 +254,7 @@ export function Stage({
           <PlayRoom
             ref={room}
             sprite={worn}
-            spriteScale={sprite.category === "classic" ? 2 : 1}
+            spriteScale={fit(sprite, 1)}
             dark={!light}
             name={title}
           />

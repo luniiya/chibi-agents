@@ -61,6 +61,18 @@ main.Dark {
 }
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+pre,
+pre *,
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 h1,
 h2,
@@ -124,7 +136,6 @@ a {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
   transition:
     background 0.15s,
     border-color 0.15s,
@@ -595,9 +606,9 @@ kbd {
 .playroom canvas {
   outline: none;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
 }
-.dpad,
+.joystick,
 .interact {
   display: none;
 }
@@ -1245,51 +1256,50 @@ main.gallery > .toasts {
 }
 
 @media (pointer: coarse), (max-width: 860px) {
-  .dpad {
+  .joystick,
+  .interact {
     position: absolute;
     z-index: 1;
-    left: 16px;
-    bottom: 84px;
     display: grid;
-    grid-template: repeat(3, 48px) / repeat(3, 48px);
-    pointer-events: none;
-  }
-  .dpad button,
-  .interact {
+    place-items: center;
+    bottom: calc(68px + max(16px, env(safe-area-inset-bottom)));
     padding: 0;
+    border-radius: 50%;
     background: var(--glass);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--float);
     touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
   }
-  .dpad button {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    pointer-events: auto;
+  .joystick {
+    left: max(20px, env(safe-area-inset-left));
+    width: 104px;
+    height: 104px;
+    background: color-mix(in srgb, var(--glass) 55%, transparent);
+    border: 1px solid #ffffff80;
+    cursor: grab;
   }
-  .pad-up {
-    grid-area: 1 / 2;
+  .joystick span {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow:
+      var(--float),
+      inset 0 0 0 1px var(--line);
+    pointer-events: none;
+    transform: translate(var(--x, 0px), var(--y, 0px));
+    transition: transform 180ms var(--spring);
   }
-  .pad-left {
-    grid-area: 2 / 1;
-  }
-  .pad-right {
-    grid-area: 2 / 3;
-  }
-  .pad-down {
-    grid-area: 3 / 2;
+  .joystick[data-dragging] span {
+    transition: none;
   }
   .interact {
-    position: absolute;
-    z-index: 1;
-    right: 24px;
-    bottom: 124px;
+    right: max(24px, env(safe-area-inset-right));
+    bottom: calc(88px + max(16px, env(safe-area-inset-bottom)));
     width: 64px;
     height: 64px;
-    border-radius: 50%;
-    font-size: 15px;
+    font-size: 16px;
+    font-weight: 650;
   }
 }
 /* Phones: the stage stays on top, the inspector becomes a drawer below. */

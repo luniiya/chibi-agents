@@ -184,6 +184,22 @@
     }
   ],
   "heads": {
+    "qwen-classic": {
+      "front": {
+        "top": [7, 1],
+        "tuft": [7, 0],
+        "ears": [[3, 2], [12, 2]],
+        "pin": [12, 3],
+        "eyes": [[4, 6], [11, 6]]
+      },
+      "side": {
+        "top": [8, 1],
+        "tuft": [8, 0],
+        "ears": [[5, 2], [10, 2]],
+        "pin": [6, 3],
+        "eyes": [[7, 6], [7, 6]]
+      }
+    },
     "pastel-chibi": {
       "brightRims": true,
       "front": {

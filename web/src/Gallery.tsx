@@ -106,8 +106,7 @@ export function Gallery({
             <h2>Chibi Agents</h2>
             <p>
               {originals.length} pixel sprites for AI agents, with{" "}
-              {library.animations} and {accessories.length} accessories. MIT
-              licensed.
+              {library.animations} and {accessories.length} accessories.
             </p>
           </div>
           <div className="hero-actions">
