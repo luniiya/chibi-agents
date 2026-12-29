@@ -39,6 +39,7 @@ export type Scene = {
   };
   /** The middle column of the sprite, in its own pixels. */
   middle: number;
+  heldBox?: Prop;
   /** Rows of palette letters split by "/". */
   stamp: (x: number, y: number, art: string) => void;
   /** A prop at its own resolution, placed in the sprite's own pixels. */
@@ -474,7 +475,10 @@ export const office: Record<string, Office> = {
       drops(s, s.top + 6, 6, 3);
       s.stamp(10, 28, "..TTTTTTTTTTTT../TTTttTTTTTTttTTT");
     },
-    front: (s) => s.prop(box, s.middle - 5 * s.unit, s.head.mouth + 2 * s.unit),
+    front: (s) => {
+      if (s.heldBox) s.prop(s.heldBox, s.middle - 6, s.head.mouth);
+      else s.prop(box, s.middle - 5 * s.unit, s.head.mouth + 2 * s.unit);
+    },
   },
   table_tennis: {
     label: "Ping-Pong",

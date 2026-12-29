@@ -436,6 +436,23 @@ export const box: Prop = {
     ink: cardboard,
   },
 };
+/** Pip curls both nubs around the sides of the box. */
+export function pipBox(palette: Sprite["palette"]): Prop {
+  return {
+    fine: box.fine,
+    plain: {
+      rows: [
+        "..G.G.......",
+        "A..g...ww..A",
+        "AAANNttNNAAA",
+        "CCnnnttnnnCC",
+        ".nnnnnnnnnn.",
+        ".##########.",
+      ],
+      ink: { ...cardboard, A: palette.A, C: palette.C },
+    },
+  };
+}
 const wood = { "#": "#5a1f24", r: "#d1404a", R: "#f0737a", n: "#b98a55" };
 export const paddle: Prop = {
   fine: {

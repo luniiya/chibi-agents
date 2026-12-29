@@ -4,7 +4,15 @@ import { facingAnimation, frameAt, type Animation } from "./library";
 import { equip, inkFor } from "./accessories";
 import { emotions, expressions, faceOf } from "./faces";
 import { office, officeColors, officeIds, type Scene } from "./office";
-import { headOf, latte, lift, phones, sandwich, wrench } from "./handheld";
+import {
+  headOf,
+  latte,
+  lift,
+  phones,
+  pipBox,
+  sandwich,
+  wrench,
+} from "./handheld";
 
 export const tickMs = 150;
 const blink = [...Array(17).fill(0), 1];
@@ -342,6 +350,11 @@ export function renderClip(
   };
   const heart = "r.r/rrr/.r.";
   const head = headOf(sprite);
+  const heldBox =
+    id === "fired" && sprite.id === "claude-classic"
+      ? pipBox(sprite.palette)
+      : undefined;
+  if (id === "beats" && sprite.id === "claude-classic") head.ear--;
   const total = anim.frames.length;
   const frames: Sprite["frames"] = {};
   // Reuse one buffer per clip. Each palette key occupies one UTF-16 code unit.
@@ -435,6 +448,7 @@ export function renderClip(
       top,
       unit,
       head,
+      heldBox,
       middle,
       stamp: (x, y, art) => stamp(x, y, art, officeKeys),
       prop: (art, x, y) => prop(art, x + shift, y),
