@@ -5,12 +5,13 @@ const label = z
   .regex(/^[a-zA-Z0-9 ·+_./()-]+$/)
   .trim()
   .min(1);
+const categorySchema = z.enum(["classic", "pastel-chibi"]);
 export const spriteSchema = z
   .strictObject({
     id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
     name: label,
     family: label,
-    category: z.enum(["classic", "pastel-chibi"]),
+    category: categorySchema,
     size: z.strictObject({ width: z.number(), height: z.number() }),
     author: label,
     license: z.enum(["MIT", "CC-BY-NC-SA-4.0"]),
@@ -64,6 +65,7 @@ const headSchema = z.strictObject({
   blush: z.boolean().optional(),
 });
 const layerSchema = z.strictObject({
+  category: categorySchema.optional(),
   at: z.enum([
     "top",
     "tuft",

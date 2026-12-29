@@ -80,7 +80,7 @@ function App({ originals }: { originals: Sprite[] }) {
   );
   const [gallery, setGallery] = useState(!opened);
   const [mode, setMode] = useState<Mode>(opened?.play ? "play" : "studio");
-  const [tab, setTab] = useState<Tab>(opened?.tab ?? "Agents");
+  const [tab, setTab] = useState<Tab>(opened?.tab ?? "Variant");
   const { light, backdrop, setBackdrop } = useTheme();
   const [filter, setFilter] = useState<Filter>(
     first.page === "gallery" ? first.pack : first.original.category,
@@ -235,13 +235,7 @@ function App({ originals }: { originals: Sprite[] }) {
           notify={notify}
           pick={(sprite) => {
             show(sprite.id);
-            // With several outfits in this pack, choosing one comes next.
-            const outfits = agents
-              .find((a) => a.variants.includes(sprite))!
-              .variants.filter(
-                (v) => filter === "all" || v.category === filter,
-              );
-            setTab(outfits.length > 1 ? "Variant" : "Agents");
+            setTab("Variant");
             setMode("studio");
             setGallery(false);
           }}

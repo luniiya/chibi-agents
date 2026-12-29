@@ -111,6 +111,15 @@
       },
       "layers": [
         {
+          "category": "classic",
+          "at": "top",
+          "dx": -3,
+          "dy": -3,
+          "rows": [".mm..mm.", "mWPmmPWm", "mPpRRpPm", "mPpmmPpm", ".mm..mm."],
+          "icon": false
+        },
+        {
+          "category": "pastel-chibi",
           "at": "pin",
           "dx": -5,
           "dy": -4,

@@ -72,7 +72,7 @@ function place(
   view: View,
   bright: boolean,
   step: number,
-  icon = false,
+  category: Sprite["category"] | "icon",
   phase = step,
 ): Pixel[] {
   const [x, y] = head.top;
@@ -96,7 +96,9 @@ function place(
     .filter(
       (l) =>
         (!l.views || l.views.includes(view)) &&
-        !(icon && l.icon === false) &&
+        (category === "icon"
+          ? l.icon !== false
+          : !l.category || l.category === category) &&
         !(hideCheeks && l.at.startsWith("eye_")),
     )
     .flatMap((l) => {
@@ -144,7 +146,7 @@ function wornPixels(sprite: Sprite, accessory: Accessory, pose: string) {
     view,
     !!known?.brightRims,
     step,
-    false,
+    sprite.category,
     phase,
   ).map((p) => ({
     ...p,
@@ -450,7 +452,14 @@ export function accessoryIcon(accessory: Accessory): Sprite {
           accessory.palette[k] ? [{ x, y, color: accessory.palette[k] }] : [],
         ),
       )
-    : place(accessory, heads["claude-classic"].front, "front", false, 0, true);
+    : place(
+        accessory,
+        heads["claude-classic"].front,
+        "front",
+        false,
+        0,
+        "icon",
+      );
   const xs = pixels.map((p) => p.x),
     ys = pixels.map((p) => p.y);
   const [left, top] = [Math.min(...xs), Math.min(...ys)];

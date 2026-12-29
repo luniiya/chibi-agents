@@ -188,7 +188,10 @@ test("every inspector tab has a path that keeps the look", () => {
     expect(route.look.accessory).toBe(accessory);
     return path;
   });
-  expect(paths[0]).toBe("/deepseek?a=e");
+  expect(paths[0]).toBe("/deepseek/agents?a=e");
+  expect(paths[1]).toBe("/deepseek?a=e");
+  expect(studio("/deepseek/variant?a=e")).toEqual(studio(paths[1]));
+  expect(studio("/deepseek/wear?a=e")).toEqual(studio(paths[3]));
   for (const alias of ["poses", "emotions"])
     expect(studio(`/deepseek/${alias}?a=e`)).toEqual(studio(paths[2]));
   expect(paths[4]).toBe("/deepseek/colors?a=e");

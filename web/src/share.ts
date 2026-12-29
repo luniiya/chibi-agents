@@ -126,13 +126,19 @@ const packPaths: Record<Filter, string> = {
   all: "all",
 };
 const tabPaths: Record<Tab, string> = {
-  Agents: "",
-  Variant: "variant",
+  Agents: "agents",
+  Variant: "",
   Animations: "animations",
   Accessories: "accessories",
   Colors: "colors",
   Export: "export",
 };
+const tabAliases = new Map<string, Tab>([
+  ["variant", "Variant"],
+  ["wear", "Accessories"],
+  ["poses", "Animations"],
+  ["emotions", "Animations"],
+]);
 export const tabPath = (tab: Tab) => tabPaths[tab];
 const base64 =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -247,9 +253,7 @@ export function parseRoute(
   const read = (key: string) => params.get(key) ?? "";
   const [id, sub, ...rest] = pathname.split("/").filter(Boolean);
   const original = sprites.find((s) => s.id === id);
-  const tab = ["poses", "emotions"].includes(sub)
-    ? "Animations"
-    : keyOf(tabPaths, sub ?? "");
+  const tab = tabAliases.get(sub) ?? keyOf(tabPaths, sub ?? "");
   const play = sub === "play";
   if (!original || rest.length || !(tab || play))
     return {
@@ -270,7 +274,7 @@ export function parseRoute(
       flip: shared?.flip,
     },
     view: shared?.view,
-    tab: tab ?? "Agents",
+    tab: tab ?? "Variant",
     play,
   };
 }
