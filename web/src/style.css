@@ -631,6 +631,59 @@ kbd {
 .interact {
   display: none;
 }
+/* The paint bucket's card of worlds. */
+.worlds {
+  position: fixed;
+  inset: auto 0 116px;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 132px);
+  margin: 0 auto;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--float);
+  color: var(--ink);
+}
+.worlds:popover-open {
+  animation: rise 0.24s var(--out);
+}
+.worlds h2 {
+  padding: 5px 8px 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.worlds > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.worlds button {
+  flex-direction: column;
+  gap: 5px;
+  width: 112px;
+  height: auto;
+  padding: 5px 5px 7px;
+  border-color: transparent;
+  border-radius: 14px;
+  background: none;
+  font-size: 11.5px;
+}
+.worlds button:hover {
+  background: var(--soft);
+}
+.worlds button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.worlds canvas {
+  width: 100px;
+  height: 70px;
+  border-radius: 8px;
+}
 
 /* Actions */
 .action,
@@ -1386,7 +1439,8 @@ main.gallery > .toasts {
   .stage .game .stage-actions {
     gap: 6px;
   }
-  .moves {
+  .moves,
+  .worlds {
     bottom: calc(50px + max(16px, env(safe-area-inset-bottom)));
     max-height: calc(100dvh - 82px);
   }

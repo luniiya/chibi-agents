@@ -26,6 +26,8 @@ import { makeZip } from "../web/src/archive";
 import {
   interact,
   makeRoom,
+  nearby,
+  overBucket,
   perform,
   spawn,
   spotAt,
@@ -34,6 +36,8 @@ import {
   walkTo,
   type State,
 } from "../web/src/play";
+import { Pen, type Surface } from "../web/src/pen";
+import { parseWorld, scenes, worlds } from "../web/src/worlds";
 import {
   allFrames,
   animationsOf,
@@ -415,6 +419,107 @@ describe("playground", () => {
     expect(up).toMatchObject(room.spots.couch.approach);
     expect(up.activity?.id).toBe("celebrate");
   });
+  test("the paint bucket is in reach on foot, clear of the seats and the start", () => {
+    // Small, desktop, phone and landscape phone.
+    for (const [w, h, reserve] of [
+      [200, 140, 6],
+      [288, 180, 20],
+      [195, 422, 38],
+      [422, 195, 38],
+    ] as const) {
+      const room = makeRoom(w, h, reserve);
+      const start = spawn(room);
+      expect(nearby(start, room)).toBeNull();
+      for (const spot of ["desk", "couch"] as const) {
+        const at = { ...start, ...room.spots[spot].approach };
+        expect(nearby(at, room)).toBe(spot);
+      }
+      let s = walkTo(start, room, room.bucket);
+      for (let t = 0; t < 8; t += 0.016) s = step(s, room, still, 0.016);
+      expect(s).toMatchObject(room.bucket);
+      expect(nearby(s, room)).toBe("bucket");
+      const { x, y } = room.bucket;
+      expect(overBucket(room, { x, y: y - 10 })).toBe(true);
+      expect(overBucket(room, start)).toBe(false);
+      expect(spotAt(room, { x, y: y - 10 })).toBeNull();
+    }
+  });
+  test("interacting at the bucket stops there without a sparkle or a seat", () => {
+    const s = { ...spawn(room), ...room.bucket, moving: true };
+    expect(interact(s, room)).toMatchObject({
+      ...room.bucket,
+      moving: false,
+      gesture: null,
+      seat: null,
+      target: null,
+    });
+  });
+  test("a saved world is restored, anything else is the office", () => {
+    expect(worlds).toHaveLength(5);
+    for (const { id } of worlds) expect(parseWorld(id)).toBe(id);
+    for (const bad of [undefined, null, "", "moon", "toString"])
+      expect(parseWorld(bad)).toBe("office");
+  });
+  test.each([
+    [195, 422, 38],
+    [289, 181, 20],
+  ])(
+    "every world is flat whole pixels, fills a %d by %d room and has both spots",
+    (w, h, reserve) => {
+      const room = makeRoom(w, h, reserve);
+      const pictures = worlds.map(({ id }) => {
+        const scene = scenes[id];
+        const paint = (draw: ((p: Pen) => void)[]) => {
+          const canvas = new Map<number, string>();
+          const each = ([x, y, w, h]: number[], put: (at: number) => void) => {
+            expect([x, y, w, h].every(Number.isInteger)).toBe(true);
+            for (let j = Math.max(0, y); j < Math.min(room.h, y + h); j++)
+              for (let i = Math.max(0, x); i < Math.min(room.w, x + w); i++)
+                put(j * room.w + i);
+          };
+          const surface: Surface = {
+            fillStyle: "",
+            fillRect(...box) {
+              const color = this.fillStyle as string;
+              expect(color).toMatch(/^#[0-9a-f]{6}([0-9a-f]{2})?$/);
+              each(box, (at) => canvas.set(at, color));
+            },
+            clearRect: (...box) => each(box, (at) => canvas.delete(at)),
+          };
+          for (const layer of draw) layer(new Pen(surface));
+          return canvas;
+        };
+        const still = paint([(p) => scene.back(p, room)]);
+        const sky = paint([(p) => scene.sky?.(p, room)]);
+        for (let at = 0; at < room.w * room.h; at++)
+          if (!still.has(at) && !sky.has(at))
+            throw Error(id + " has a hole at " + at);
+        const front = paint([
+          (p) => scene.behind(p, room),
+          (p) => scene.front(p, room),
+        ]);
+        for (const { seat, w } of Object.values(room.spots)) {
+          const drawn = [...front.keys()].filter((at) => {
+            const x = at % room.w,
+              y = Math.floor(at / room.w);
+            return (
+              Math.abs(x - seat.x) <= w / 2 &&
+              y > seat.y - 30 &&
+              y < seat.y + 20
+            );
+          });
+          expect(drawn.length).toBeGreaterThan(900);
+        }
+        paint([
+          (p) => scene.drift?.(p, room, 3.7),
+          (p) => scene.glow?.(p, room, 3.7),
+          (p) => scene.live(p, room, 3.7, true),
+        ]);
+        return JSON.stringify([...still]);
+      });
+      expect(new Set(pictures).size).toBe(worlds.length);
+    },
+  );
 });
 
 test("every clip moves and stays on its pixel grid with each accessory and custom colors", () => {

@@ -179,8 +179,8 @@ export function Stage({
   useEffect(() => {
     if (mode !== "play") return;
     const leave = (e: KeyboardEvent) => {
-      // The first Escape only closes the menu.
-      if (e.key === "Escape" && !menu.current?.matches(":popover-open"))
+      // The first Escape only closes an open menu.
+      if (e.key === "Escape" && !document.querySelector(":popover-open"))
         onMode("studio");
     };
     window.addEventListener("keydown", leave);

@@ -3,6 +3,8 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type Ref,
 } from "react";
@@ -23,7 +25,8 @@ import {
   gesture,
   interact,
   makeRoom,
-  nearbySpot,
+  nearby,
+  overBucket,
   perform,
   refit,
   spawn,
@@ -39,14 +42,17 @@ import {
 } from "./play";
 import {
   drawBehind,
+  drawBucket,
   drawFront,
   drawGlyph,
-  drawRoom,
   drawShadow,
-  spotLabel,
-  themeFor,
+  drawSplash,
+  labelAt,
+  paints,
   type Glyph,
 } from "./room";
+import { parseWorld, worlds, type WorldId } from "./worlds";
+import { WorldPicker } from "./WorldPicker";
 
 export type PlayHandle = {
   gesture: (kind: Gesture) => void;
@@ -63,6 +69,8 @@ type Particle = Point & {
   life: number;
   glyph: Glyph;
   color: string;
+  /** Pulls paint back down. */
+  fall?: number;
 };
 
 const keys: Record<string, Facing> = {
@@ -79,6 +87,7 @@ const keys: Record<string, Facing> = {
 };
 const confetti = ["#ffd34d", "#ff9ec4", "#a99bf5", "#7fd8f5", "#8fdc9a"];
 const codeInk = ["#5fc9a8", "#8f80ec", "#f09a5a"];
+const SPLASH_SECONDS = 0.9;
 const pick = <T,>(list: readonly T[]) =>
   list[Math.floor(Math.random() * list.length)];
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -104,6 +113,10 @@ export function PlayRoom({
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const world = useRef<{ room: Room; state: State; zoom: number } | null>(null);
+  const [place, setPlace] = useState(() => parseWorld(localStorage.world));
+  const picker = useRef<HTMLDivElement>(null);
+  /** The last frame of the previous world, while paint washes it away. */
+  const splash = useRef<{ old: HTMLCanvasElement; t: number } | null>(null);
   const particles = useRef<Particle[]>([]);
   const joystick = useRef<HTMLDivElement>(null);
   const stick = useRef<{
@@ -164,8 +177,8 @@ export function PlayRoom({
     };
   }, [plain, accessory, sprite, spriteScale]);
   // The loop reads these, so restyling the character never restarts it.
-  const live = useRef({ sprite, look, dark, bubble });
-  live.current = { sprite, look, dark, bubble };
+  const live = useRef({ sprite, look, dark, bubble, place });
+  live.current = { sprite, look, dark, bubble, place };
 
   function act(change: (s: State, room: Room) => State) {
     if (world.current)
@@ -193,7 +206,48 @@ export function PlayRoom({
     act((s, room) => gesture(s, room, kind));
     if (kind === "sparkle") burst();
   }
+  function openPicker(toggle = false) {
+    const card = picker.current;
+    if (!card) return;
+    const open = card.matches(":popover-open");
+    if (!open) card.showPopover();
+    else if (toggle) card.hidePopover();
+  }
+  function repaint(next: WorldId) {
+    picker.current?.hidePopover();
+    canvasRef.current?.focus({ preventScroll: true });
+    const w = world.current,
+      canvas = canvasRef.current;
+    if (next === place || !w || !canvas) return;
+    localStorage.world = next;
+    if (!reducedMotion()) {
+      const old = document.createElement("canvas");
+      old.width = canvas.width;
+      old.height = canvas.height;
+      old.getContext("2d")!.drawImage(canvas, 0, 0);
+      splash.current = { old, t: 0 };
+    }
+    const { bucket } = w.room;
+    for (let i = 0; i < 72; i++) {
+      const angle = -Math.PI * between(0.05, 0.95);
+      const force = between(30, 150);
+      particles.current.push({
+        x: bucket.x + between(-6, 6),
+        y: bucket.y - 16,
+        vx: Math.cos(angle) * force,
+        vy: Math.sin(angle) * force,
+        fall: 170,
+        age: 0,
+        life: between(0.7, 1.6),
+        glyph: pick(["blob", "splat", "plus", "dot"] as const),
+        color: paints[i % paints.length],
+      });
+    }
+    setPlace(next);
+  }
   function use() {
+    const w = world.current;
+    if (w && nearby(w.state, w.room) === "bucket") openPicker(true);
     act(interact);
     if (world.current?.state.gesture?.kind === "sparkle") burst();
   }
@@ -235,6 +289,8 @@ export function PlayRoom({
         // Keep the feet clear of the buttons along the bottom.
         Math.round((clientWidth >= 640 ? 100 : 76) / zoom),
       );
+      // The saved frame no longer fits.
+      splash.current = null;
       canvas.width = room.w;
       canvas.height = room.h;
       canvas.style.width = room.w * zoom + "px";
@@ -282,9 +338,12 @@ export function PlayRoom({
       }
     }
 
+    // Clouds, steam and code hold still for people who prefer that.
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
     function draw(s: State, room: Room) {
-      const { sprite, look, dark, bubble } = live.current;
-      const c = themeFor(dark);
+      const { sprite, look, dark, bubble, place } = live.current;
+      g.imageSmoothingEnabled = false;
+      const scenery = calm.matches ? 1 : clock;
       const at = drawnAt(s);
       const seated = s.seat && !s.hop;
       const anim = seated
@@ -309,13 +368,20 @@ export function PlayRoom({
           at.x - Math.floor(image.width / 2) + sway,
           at.y - above - bob,
         );
-      drawRoom(g, room, c);
-      drawBehind(g, room, c);
+      drawBehind(g, room, place, dark, scenery);
       if (s.seat) paintCharacter();
-      drawFront(g, room, c, s.seat === "desk" && tick % 2 === 0);
-      const near = nearbySpot(s, room);
+      drawFront(g, room, place, dark, scenery, s.seat === "desk" && !s.hop);
+      const ground = s.hop ? s.hop.to.y : at.y;
+      const inFront = ground >= room.bucket.y;
+      if (inFront) drawBucket(g, room);
+      if (!s.seat) {
+        drawShadow(g, place, at.x, ground);
+        paintCharacter();
+      }
+      if (!inFront) drawBucket(g, room);
+      const near = nearby(s, room);
       if (near && !s.hop && !s.target && !s.gesture && !activity) {
-        const label = spotLabel(room, near);
+        const label = labelAt(room, near);
         drawBubble(
           g,
           { kind: "speech", text: "E" },
@@ -323,11 +389,6 @@ export function PlayRoom({
           label.y - (tick % 4 < 2 ? 0 : 1),
           dark,
         );
-      }
-      if (!s.seat) {
-        const ground = s.hop ? s.hop.to.y : at.y;
-        drawShadow(g, c, at.x, ground);
-        paintCharacter();
       }
       const message =
         messageFor(bubble, activity?.id) ??
@@ -339,6 +400,8 @@ export function PlayRoom({
           : undefined);
       if (message)
         drawBubble(g, message, at.x, at.y - above + head - 3 - bob, dark);
+      if (splash.current)
+        drawSplash(g, room, splash.current.old, splash.current.t);
       for (const p of particles.current) {
         // Fade by blinking out, so every pixel stays fully opaque.
         const left = 1 - p.age / p.life;
@@ -370,6 +433,10 @@ export function PlayRoom({
         );
         taps.clear();
         emit(w.state);
+        if (splash.current) {
+          splash.current.t += dt / SPLASH_SECONDS;
+          if (splash.current.t >= 1) splash.current = null;
+        }
         const still = reducedMotion();
         particles.current = particles.current
           .map((p) => ({
@@ -377,6 +444,7 @@ export function PlayRoom({
             age: p.age + dt,
             x: still ? p.x : p.x + p.vx * dt,
             y: still ? p.y : p.y + p.vy * dt,
+            vy: p.vy + (p.fall ?? 0) * dt,
           }))
           .filter((p) => p.age < p.life);
         draw(w.state, w.room);
@@ -433,14 +501,18 @@ export function PlayRoom({
     // The loop only touches refs.
   }, []);
 
+  function pointAt(e: ReactMouseEvent<HTMLCanvasElement>, zoom: number) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) / zoom,
+      y: (e.clientY - rect.top) / zoom,
+    };
+  }
   function tap(e: ReactPointerEvent<HTMLCanvasElement>) {
     const w = world.current;
     if (!w) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const point = {
-      x: (e.clientX - rect.left) / w.zoom,
-      y: (e.clientY - rect.top) / w.zoom,
-    };
+    const point = pointAt(e, w.zoom);
+    if (overBucket(w.room, point)) return;
     const spot = spotAt(w.room, point);
     act((s, room) => (spot ? useSpot(s, room, spot) : walkTo(s, room, point)));
   }
@@ -471,8 +543,13 @@ export function PlayRoom({
         ref={canvasRef}
         tabIndex={0}
         role="application"
-        aria-label={`${name} in a small office. Walk with WASD, ZQSD or the arrow keys, press E to interact.`}
+        aria-label={`${name} in the ${worlds.find((w) => w.id === place)!.name}. Walk with WASD, ZQSD or the arrow keys, press E to interact. The paint bucket changes the world.`}
         onPointerDown={tap}
+        onClick={(e) => {
+          // Opening on the click keeps the same tap from dismissing the card.
+          const w = world.current;
+          if (w && overBucket(w.room, pointAt(e, w.zoom))) openPicker();
+        }}
       />
       <div
         ref={joystick}
@@ -507,6 +584,7 @@ export function PlayRoom({
       <button className="interact" aria-label="Interact" onClick={use}>
         E
       </button>
+      <WorldPicker ref={picker} value={place} dark={dark} onPick={repaint} />
     </div>
   );
 }

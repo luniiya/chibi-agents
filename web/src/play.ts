@@ -2,6 +2,8 @@ import type { Facing } from "./library";
 
 /** Playground rules, free of any drawing. Positions are feet, in room pixels. */
 export type SpotId = "desk" | "couch";
+/** Everything E can reach. The paint bucket opens the world picker. */
+export type Thing = SpotId | "bucket";
 export type Point = { x: number; y: number };
 export type Room = {
   w: number;
@@ -11,6 +13,8 @@ export type Room = {
   /** Lowest row the feet can reach. */
   floor: number;
   spots: Record<SpotId, { seat: Point; approach: Point; w: number }>;
+  /** Where the paint bucket stands. */
+  bucket: Point;
 };
 export type Gesture = "sparkle" | "wave";
 export type State = Point & {
@@ -46,7 +50,11 @@ export function makeRoom(w: number, h: number, reserve = 6): Room {
     h,
     wall,
     floor,
-    spots: { desk: spot(0.26, 54), couch: spot(0.73, 62) },
+    spots: { desk: spot(0.26, 64), couch: spot(0.73, 70) },
+    bucket: {
+      x: Math.round(w * 0.87),
+      y: Math.round(wall + (floor - wall) * 0.6),
+    },
   };
 }
 
@@ -133,20 +141,33 @@ export function perform(s: State, room: Room, id: string): State {
   };
 }
 
-export function nearbySpot(s: State, room: Room): SpotId | null {
+/** The closest thing in reach of a standing character. */
+export function nearby(s: State, room: Room): Thing | null {
   if (s.seat) return null;
-  for (const id of ["desk", "couch"] as const) {
-    const { approach } = room.spots[id];
-    if (Math.hypot(s.x - approach.x, s.y - approach.y) < REACH) return id;
+  let best: Thing | null = null;
+  let reach = REACH;
+  for (const id of ["desk", "couch", "bucket"] as const) {
+    const p = id === "bucket" ? room.bucket : room.spots[id].approach;
+    const distance = Math.hypot(s.x - p.x, s.y - p.y);
+    if (distance < reach) [best, reach] = [id, distance];
   }
-  return null;
+  return best;
 }
 
 /** E or Space: get up, use what is in reach, or sparkle. */
 export function interact(s: State, room: Room): State {
   if (s.seat) return stand(s, room);
-  const spot = nearbySpot(s, room);
-  return spot ? useSpot(s, room, spot) : gesture(s, room, "sparkle");
+  const thing = nearby(s, room);
+  // The picker is up to the view, the character only stops for it.
+  if (thing === "bucket") return { ...s, moving: false, target: null };
+  return thing ? useSpot(s, room, thing) : gesture(s, room, "sparkle");
+}
+
+/** Whether a point is on the paint bucket, with some room for thumbs. */
+export function overBucket({ bucket }: Room, p: Point) {
+  return (
+    Math.abs(p.x - bucket.x) <= 13 && p.y > bucket.y - 28 && p.y < bucket.y + 6
+  );
 }
 
 /** The furniture under a point, if any. */

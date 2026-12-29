@@ -36,7 +36,7 @@ Visit [http://localhost:7271](http://localhost:7271). Run `bun run validate` for
 - **Animate** your character in **Animations**. Pick an emotion or activity. Walking cycles left and right. Classic mascots can squeeze and pop with Compacting. Star activities for the Mini-Office menu.
 - **Dress up** with an accessory and click any color to change it. Edits last until you reset or reload.
 - **Share** a short link that restores the character, accessory, colors and animation. For example, try `/deepseek?a=s`.
-- **Play in Mini-Office** to walk your character around with WASD, arrow keys, a tap or the on-screen joystick. Press E at the desk or couch.
+- **Play in Mini-Office** to walk your character around with WASD, arrow keys, a tap or the on-screen joystick. Press E at the desk or couch. Press E at the paint bucket, or tap it, to repaint the place as one of five worlds: Cozy Office, Sunny Field, IKEA Showroom, Late-Night Café or Lo-Fi Rooftop.
 - **Export** a ZIP or a codebase prompt for one character, or collect several in a pack. A ZIP has the applicable license notices and a folder per sprite with frames in `sprite.json`, a horizontal PNG strip of the selected animation, playback order and timing in `animation.json`, and the chosen frame at 1×, 4× and 8×. Accessories are drawn into every frame and included as `accessory.json`.
 
 ### Pixel bubbles
