@@ -19,6 +19,7 @@ import qwen_classic_coder from "../agents/qwen-classic-coder/sprite.json";
 import qwen_classic_hoodie from "../agents/qwen-classic-hoodie/sprite.json";
 import qwen_classic_natural from "../agents/qwen-classic-natural/sprite.json";
 import qwen_classic_sailor from "../agents/qwen-classic-sailor/sprite.json";
+import qwen_classic_unsensored from "../agents/qwen-classic-unsensored/sprite.json";
 import qwen_classic_winter from "../agents/qwen-classic-winter/sprite.json";
 import qwen_classic_yukata from "../agents/qwen-classic-yukata/sprite.json";
 export default [
@@ -43,6 +44,7 @@ export default [
   qwen_classic_hoodie,
   qwen_classic_natural,
   qwen_classic_sailor,
+  qwen_classic_unsensored,
   qwen_classic_winter,
   qwen_classic_yukata,
 ];

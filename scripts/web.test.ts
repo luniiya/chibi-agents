@@ -91,6 +91,7 @@ test("sprites group into one roster entry per agent", () => {
     "Qwen Classic · Purple Hoodie",
     "Qwen Classic · Natural",
     "Qwen Classic · Sailor",
+    "Qwen Classic · Unsensored",
     "Qwen Classic · Winter",
     "Qwen Classic · Yukata",
     "Pastel Chibi",
@@ -209,7 +210,7 @@ test("prompt carries the pose, mirroring and edited palette", () => {
 const outline = (rows: string[]) => rows.map((r) => r.replace(/[^.]/g, "#"));
 
 test("all sprites stand still and blink for just one idle tick", () => {
-  expect(sprites).toHaveLength(23);
+  expect(sprites).toHaveLength(24);
   for (const s of sprites) {
     const idles = animationsOf(s).filter((a) => a.id.startsWith("idle"));
     expect(idles.map((a) => a.id)).toContain("idle");
@@ -329,7 +330,7 @@ test("wearables leave the visible eyes intact in every direction", () => {
       const top = rows.findIndex((row) => /[^.]/.test(row));
       rows.forEach((row, y) =>
         [...row].forEach((key, x) => {
-          // Qwen shares its outline color with the eyes. Exclude the
+          // Most Qwen outfits share their outline color with the eyes. Exclude the
           // eyebrows and the muzzle, and follow the bob of each step.
           const column = pose.includes("left") ? 31 - x : x;
           const profile = /left|right/.test(pose);
@@ -337,7 +338,7 @@ test("wearables leave the visible eyes intact in every direction", () => {
             s.category === "pastel-chibi"
               ? y >= 14 && y <= 18 && "EGe".includes(key)
               : s.family === "qwen"
-                ? key === "A" &&
+                ? key === s.frames.idle[12][7] &&
                   y - top >= 10 &&
                   y - top <= 12 &&
                   (profile
