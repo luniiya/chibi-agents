@@ -20,7 +20,7 @@ This library is community-built and we want to grow it together. Missing your fa
 
 ## Classic Mascots
 
-**23 sprites, 1143 animations, 19 accessories.** [Classic Mascots](https://chibi.luniiya.me/classic) are the core pack: Claude's Pip, Codex, Gemini, Grok, OpenCode and the Qwen capybara (with eight outfits in the Variant tab). Every Classic sprite supports **Compacting** (squeeze and pop back into shape), full directional walks and custom colors.
+**24 sprites, 1193 animations, 19 accessories.** [Classic Mascots](https://chibi.luniiya.me/classic) are the core pack: Claude's Pip, Codex, Gemini, Grok, OpenCode and the Qwen capybara (with nine outfits in the Variant tab). Every Classic sprite supports **Compacting** (squeeze and pop back into shape), full directional walks and custom colors.
 
 ![The Classic mascots hanging out in the Cozy Office: Claude Pip, Codex and Grok on the rug, Gemini sipping coffee on the couch, OpenCode working at the desk and Qwen nearby](assets/showcase-classic.png)
 
@@ -112,7 +112,7 @@ Every sprite lives in [`agents/<id>/sprite.json`](agents/index.json) as a plain 
 
 ## Credits
 
-Qwen Classic and its seven outfits adapt the [clawd-office capybara](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js). This is unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.
+Qwen Classic and its eight outfits adapt the [clawd-office capybara](https://github.com/tungsten-w/clawd-office/blob/ada8592/internal/web/static/qwen.js). This is unofficial fan work. The Qwen mascot and logo belong to Alibaba Cloud.
 
 The 29 office emotes were redrawn from clawd-office and contributed under MIT. See [CREDITS.md](CREDITS.md) for full attribution and license notices.
 

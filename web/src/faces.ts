@@ -307,9 +307,10 @@ const gemini: Face = {
 };
 /** The capybara, in every outfit. */
 const capybara: Face = (() => {
+  // E is the eye ink: the outline on most outfits, red on Unsensored.
   const eyes = (l: string, r = mirrored(l)): Patch[] => [
-    [6, 11, l],
-    [20, 11, r],
+    [6, 11, l.replaceAll("A", "E")],
+    [20, 11, r.replaceAll("A", "E")],
   ];
   const cheeks = (l: string): Patch[] => [
     [5, 16, l],
@@ -322,14 +323,14 @@ const capybara: Face = (() => {
   const smile = mouth("..AA../A.AA.A/.A..A.");
   return {
     // Outfits have their own palettes, so the fur is known by its place.
-    keys: { A: [11, 17], B: [10, 17], C: [12, 17] },
+    keys: { A: [11, 17], B: [10, 17], C: [12, 17], E: [7, 12] },
     inks: { "1": "#ffffff", "2": "#8fd8ff", "3": "#d19c80" },
-    bare: ({ frames }, { A, B, C }) =>
+    bare: ({ frames }, { A, B, C, E }) =>
       [
         [7, 12, 10, 14],
         [21, 12, 24, 14],
       ]
-        .reduce((rows, box) => wipe(rows, box, { [A]: B }), frames.idle)
+        .reduce((rows, box) => wipe(rows, box, { [A]: B, [E]: B }), frames.idle)
         .map((row, y) =>
           y < 16 || y > 18
             ? row

@@ -921,6 +921,55 @@
     ]
   },
   {
+    "id": "qwen-classic-unsensored",
+    "name": "Qwen Classic · Unsensored",
+    "family": "qwen",
+    "category": "classic",
+    "size": {
+      "width": 32,
+      "height": 40
+    },
+    "author": "tungsten-w/clawd-office",
+    "license": "CC-BY-NC-SA-4.0",
+    "tags": [
+      "qwen",
+      "capybara",
+      "mascot",
+      "unsensored",
+      "uncensored",
+      "evil",
+      "self-hosted"
+    ],
+    "poses": [
+      "idle",
+      "idle2",
+      "walk_down",
+      "walk_down2",
+      "walk_down3",
+      "walk_down4",
+      "idle_left",
+      "idle_left2",
+      "walk_left",
+      "walk_left2",
+      "walk_left3",
+      "walk_left4",
+      "idle_right",
+      "idle_right2",
+      "walk_right",
+      "walk_right2",
+      "walk_right3",
+      "walk_right4",
+      "idle_up",
+      "walk_up",
+      "walk_up2",
+      "walk_up3",
+      "walk_up4",
+      "work",
+      "work2",
+      "sleep"
+    ]
+  },
+  {
     "id": "qwen-classic-winter",
     "name": "Qwen Classic · Winter",
     "family": "qwen",
